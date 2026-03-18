@@ -21,12 +21,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-+3r1c&7gv-^f=50onda+y4ziv2fi+ad8=1!7-hq8lm%1bjn(ai'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'chave-insegura-apenas-para-dev-local')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ["*"]
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost').split(',')
 
 CKEDITOR_BASEPATH = "/staticfiles/ckeditor/ckeditor/"
 
@@ -77,10 +76,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
 ]
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://localhost:8000",
-    "http://localhost:8000",
-]
+CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:8000').split(',')
 
 ROOT_URLCONF = 'TCC_DjangoScrumKipo.urls'
 
@@ -109,7 +105,7 @@ WSGI_APPLICATION = 'TCC_DjangoScrumKipo.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': BASE_DIR / 'database' / 'db.sqlite3',
     }
 }
 
@@ -147,17 +143,16 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
-
-STATIC_URL = '/staticfiles/'
-STATIC_ROOT = 'staticfiles'
+# Arquivos Estáticos (CSS, JS, Imagens do Admin)
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'kipo_playground/static')
 ]
 
+# Mídia (Arquivos de upload, como o CKEditor)
 MEDIA_URL = '/media/' 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'kipo_playground/media/')
-
-STATIC_URL = os.path.join(BASE_DIR, 'kipo_playground/static/') 
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field

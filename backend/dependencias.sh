@@ -22,6 +22,7 @@ source venv/bin/activate
 
 echo "Instalando setuptools e wheel..."
 pip install --upgrade setuptools wheel
+pip install "setuptools==81.0.0"
 
 echo "Instalando todas as dependências do requirements.txt..."
 pip install -r requirements.txt

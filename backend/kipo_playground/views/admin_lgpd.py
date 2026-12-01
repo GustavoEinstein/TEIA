@@ -537,7 +537,7 @@ def api_admin_lgpd_run_backup(request):
     if not request.user.is_superuser:
         return Response({'erro': 'Acesso restrito ao administrador Master.'}, status=403)
 
-    from .management.commands.backup_db import run_backup_programmatic
+    from ..management.commands.backup_db import run_backup_programmatic
 
     db_only = bool(request.data.get('db_only', False))
     try:

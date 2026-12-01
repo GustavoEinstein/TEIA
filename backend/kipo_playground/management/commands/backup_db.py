@@ -78,6 +78,10 @@ class Command(BaseCommand):
         parser.add_argument('--list', action='store_true', help='Lista backups locais existentes')
         parser.add_argument('--restore', type=str, metavar='ARQUIVO', help='Restaura backup (EXIGE --confirm)')
         parser.add_argument('--test-restore', type=str, metavar='ARQUIVO', help='Testa restore em banco temporário')
+        parser.add_argument('--decrypt', type=str, metavar='ARQUIVO_ENC', help='Descriptografa um arquivo .enc usando BACKUP_ENCRYPTION_KEY')
+        parser.add_argument('--output', type=str, default=None, help='Caminho de saída para --decrypt')
+        parser.add_argument('--decompress', action='store_true', help='Usado com --decrypt: também descompacta .sqlite3.gz para .sqlite3')
+        parser.add_argument('--verify', action='store_true', help='Após criar o backup, valida integridade com teste de restauração')
         parser.add_argument('--rotate', action='store_true', help='Aplica rotação 7/4/12/5 local e limpeza no Drive')
         parser.add_argument('--confirm', action='store_true', help='Confirma restauração destrutiva')
         parser.add_argument('--output-dir', type=str, default=None, help='Diretório de saída (padrão: ./backups/)')
@@ -390,6 +394,15 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS('\n✅ BACKUP CONCLUÍDO'))
         self.stdout.write(f'   Arquivos: {len(backup_files)} • Tamanho total: {total_size / 1024 / 1024:.2f} MB')
+
+        if options.get('verify') and not media_only:
+            db_candidates = [f for f in backup_files if any(s in Path(f).name for s in ('.sqlite3', '.dump'))]
+            if db_candidates:
+                verify_result = self.handle_test_restore({'test_restore': db_candidates[0]})
+                entry['verify_ok'] = True
+                entry['verify_result'] = verify_result
+                self._save_metadata()
+
         return entry
 
     # ============================================================
@@ -701,12 +714,42 @@ class Command(BaseCommand):
         return {'kept': len(kept_backups), 'removed_files': removed_files, 'freed_bytes': freed_bytes}
 
     # ============================================================
+    # DECRYPT (Descriptografa arquivo .enc baixado do Drive)
+    # ============================================================
+    def handle_decrypt(self, options) -> str:
+        source = Path(options['decrypt'])
+        if not source.is_absolute() and not source.exists():
+            source = self.backup_root / source
+        if not source.exists():
+            raise CommandError(f'Arquivo não encontrado: {source}')
+        if source.suffix != '.enc':
+            raise CommandError(f'O arquivo informado não termina com .enc: {source}')
+
+        out_arg = options.get('output')
+        target = Path(out_arg) if out_arg else source.with_suffix('')
+        target.parent.mkdir(parents=True, exist_ok=True)
+
+        decrypt_file_fernet(source, self.encryption_key, target)
+        self.stdout.write(self.style.SUCCESS(f'✅ Arquivo descriptografado salvo em: {target}'))
+
+        if options.get('decompress') and target.suffix == '.gz' and not target.name.endswith('.tar.gz'):
+            plain_path = target.with_suffix('')
+            with gzip.open(target, 'rb') as f_in, open(plain_path, 'wb') as f_out:
+                shutil.copyfileobj(f_in, f_out)
+            self.stdout.write(self.style.SUCCESS(f'✅ Arquivo descompactado salvo em: {plain_path}'))
+            return str(plain_path)
+
+        return str(target)
+
+    # ============================================================
     # MAIN HANDLE
     # ============================================================
     def handle(self, *args, **options):
         self._init_runtime(options.get('output_dir'))
         if options['list']:
             self.handle_list(options)
+        elif options['decrypt']:
+            self.handle_decrypt(options)
         elif options['restore']:
             self.handle_restore(options)
         elif options['test_restore']:

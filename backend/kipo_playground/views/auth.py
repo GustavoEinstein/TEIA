@@ -1043,9 +1043,20 @@ def api_password_reset_request(request):
         }
 
         html_content = render_to_string('emails/password_reset_email.html', context)
-        text_content = strip_tags(html_content)
+        text_content = render_to_string('emails/password_reset_email.txt', context)
 
-        msg = EmailMultiAlternatives(subject, text_content, from_email, to)
+        reply_to = [settings.EMAIL_HOST_USER] if settings.EMAIL_HOST_USER else None
+        msg = EmailMultiAlternatives(
+            subject,
+            text_content,
+            from_email,
+            to,
+            reply_to=reply_to,
+            headers={
+                'Auto-Submitted': 'auto-generated',
+                'X-Auto-Response-Suppress': 'OOF, AutoReply',
+            },
+        )
         msg.attach_alternative(html_content, "text/html")
         msg.send(fail_silently=False)
 

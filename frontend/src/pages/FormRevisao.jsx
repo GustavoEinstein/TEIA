@@ -23,6 +23,7 @@ import {
   Terminal,
   ExternalLink,
   Package,
+  User,
 } from "lucide-react"
 
 const Revisao = () => {

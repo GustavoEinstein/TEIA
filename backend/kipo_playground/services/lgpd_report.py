@@ -24,7 +24,7 @@ from ..models import (
     SolicitacaoExclusao,
 )
 from ..security import mask_email
-from .google_drive import GoogleDriveNotConfiguredError, upload_bytes_to_drive
+from .google_drive import GoogleDriveNotConfiguredError, prune_drive_folder, upload_bytes_to_drive
 from .lgpd import APPROVED_STATUSES, get_retention_policy, registrar_auditoria_lgpd
 
 
@@ -82,7 +82,9 @@ def build_lgpd_audit_payload(days: int = 30) -> dict:
         if is_limbo:
             limbo_lista.append(entry)
 
-    logs_periodo = LogAuditoriaLGPD.objects.filter(criado_em__gte=inicio_periodo)[:150]
+    logs_qs = LogAuditoriaLGPD.objects.filter(criado_em__gte=inicio_periodo)
+    total_eventos_periodo = logs_qs.count()
+    logs_periodo = logs_qs[:150]
     auditoria_lista = [
         {
             'data': timezone.localtime(log.criado_em).strftime('%d/%m/%Y %H:%M'),
@@ -93,6 +95,7 @@ def build_lgpd_audit_payload(days: int = 30) -> dict:
         }
         for log in logs_periodo
     ]
+    trilha_truncada = total_eventos_periodo > len(auditoria_lista)
 
     metricas = {
         'usuarios_ativos': User.objects.filter(is_active=True).count(),
@@ -107,7 +110,9 @@ def build_lgpd_audit_payload(days: int = 30) -> dict:
             Notificacao.objects.filter(lida=True, data_criacao__lt=cutoff_lidas).count()
             + Notificacao.objects.filter(lida=False, data_criacao__lt=cutoff_nao_lidas).count()
         ),
-        'eventos_auditoria_periodo': len(auditoria_lista),
+        'eventos_auditoria_periodo': total_eventos_periodo,
+        'eventos_auditoria_exibidos': len(auditoria_lista),
+        'trilha_auditoria_truncada': trilha_truncada,
     }
 
     politica = {
@@ -191,6 +196,8 @@ def generate_and_upload_audit_report(
                 {'type': 'pdf', 'id': pdf_up.get('id'), 'name': pdf_up.get('name'), 'link': pdf_up.get('webViewLink')},
                 {'type': 'json', 'id': json_up.get('id'), 'name': json_up.get('name'), 'link': json_up.get('webViewLink')},
             ]
+            max_audit_files = getattr(settings, 'AUDIT_DRIVE_MAX_FILES', 60)
+            prune_drive_folder(folder_id, prefix='teia_auditoria_lgpd_', keep_count=max_audit_files)
         except GoogleDriveNotConfiguredError as exc:
             drive_error = str(exc)
         except Exception as exc:

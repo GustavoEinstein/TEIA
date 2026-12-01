@@ -816,7 +816,7 @@ class GeradorPlanoAulaView(APIView):
 
             # Usa o provedor LLM configurado para classificação também
             try:
-                from .services.llm import get_llm_provider
+                from ..services.llm import get_llm_provider
                 provider = get_llm_provider()
                 # Chamada simples para classificação
                 response = provider.client.chat.completions.create(

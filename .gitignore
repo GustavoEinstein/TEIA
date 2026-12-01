@@ -1,5 +1,6 @@
 # Logs
-logs
+logs/
+backend/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -22,6 +23,8 @@ __pycache__/
 # Virtual environments
 /venv/
 /.venv/
+venv/
+backend/venv/
 
 # Editor directories and files
 .vscode/*
@@ -34,46 +37,64 @@ __pycache__/
 *.sln
 *.sw?
 
-# Environment files
-.env*
+# Environment files (NUNCA commitar segredos)
+.env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 
 # Security audit report (não commitar para não expor vulnerabilidades)
 SECURITY_AUDIT_REPORT.md
 
-# Project data / databases
+# Dados de produção, bancos SQLite, mídia e estáticos coletados (NUNCA commitar)
+dados_db/
+media_files/
+static_files/
+backend/static_files/
+backend/staticfiles/
+backend/kipo_playground/media/
 db.sqlite3
-backend/**/*.sqlite3
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.dump
+*.sql
+*.sql.gz
 
-# Backend app cache
-backend/**/__pycache__/
-backend/**/*.pyc
-backend/**/*.pyo
-backend/**/*.pyd
+# Backups locais, relatórios exportados e credenciais/chaves (NUNCA commitar)
+backups/
+backend/backups/
+relatorios/
+secrets/
+*gdrive_token*.json
+*client_secret*.json
+*service_account*.json
+teia_backup_*
+backup_metadata.json
+teia_auditoria_lgpd_*.pdf
+teia_auditoria_lgpd_*.json
+*.enc
+*.key
+*.pem
 
-# Legacy frontend caches from older tree names
+# Legacy frontend caches / arquivos locais do servidor
 kipo_playground/__pycache__
 kipo_playground/migrations/__pycache__
 TCC_DjangoScrumKipo/__pycache__
-# Cache from the backend tree
 backend/kipo_playground/__pycache__
 backend/kipo_playground/migrations/__pycache__
 backend/TCC_DjangoScrumKipo/__pycache__
-
-# Legacy environment alias
-venv
 frontend/public/unb.png_Zone.Identifier
+link.txt
+Modelfile
 
 # AI Agents
 .claude/
 .aider*
 .cline/
 .opencode/
-
-# Backups locais e credenciais Google Drive (NUNCA commitar)
-backups/
-secrets/
-*gdrive_token*.json
-*client_secret*.json
-*service_account*.json
-*.enc

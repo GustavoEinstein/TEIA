@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import api from "./services/api"
-import { useParams, useNavigate, useOutletContext } from "react-router-dom"
+import { useParams, useNavigate } from "react-router-dom"
 import Swal from "sweetalert2"
 import {
   ArrowLeft,
@@ -24,12 +24,13 @@ import {
   UserCheck,
   EyeOff,
   Sparkles,
+  GitMerge,
+  ExternalLink,
 } from "lucide-react"
 
 const EditarProducao = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { isMobile } = useOutletContext() || { isMobile: false }
 
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -67,6 +68,7 @@ const EditarProducao = () => {
 
   const [existingFile, setExistingFile] = useState(null)
   const [isDraftStatus, setIsDraftStatus] = useState(false)
+  const [producaoBase, setProducaoBase] = useState(null)
 
   useEffect(() => {
     const loadData = async () => {
@@ -86,6 +88,7 @@ const EditarProducao = () => {
         setIsDraftStatus(
           d.status === "Rascunho" || d.status === "Correção solicitada",
         )
+        setProducaoBase(d.producao_base || null)
 
         setFormData({
           titulo: d.titulo || "",
@@ -106,7 +109,7 @@ const EditarProducao = () => {
         })
 
         if (d.arquivo) setExistingFile(d.arquivo)
-      } catch (error) {
+      } catch {
         Swal.fire("Erro", "Erro ao carregar dados da produção.", "error")
         navigate("/dashboard/minhas-producoes")
       } finally {
@@ -193,7 +196,7 @@ const EditarProducao = () => {
         confirmButtonColor: "#1565C0",
       })
       navigate("/dashboard/minhas-producoes")
-    } catch (error) {
+    } catch {
       Swal.fire("Erro", "Erro ao atualizar produção.", "error")
     } finally {
       setSubmitting(false)
@@ -240,6 +243,40 @@ const EditarProducao = () => {
 
         {/* Formulário */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10">
+          {/* Banner Prática Inspirada / Adaptação */}
+          {producaoBase && (
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 p-5 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="bg-white dark:bg-slate-800 p-3 rounded-full shrink-0 shadow-sm border border-blue-100 dark:border-blue-800/60">
+                <GitMerge
+                  size={22}
+                  className="text-[#1565C0] dark:text-blue-400"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-black text-[#1565C0] dark:text-blue-400 uppercase tracking-wider mb-1">
+                  Prática Inspirada (Adaptação / Releitura)
+                </p>
+                <p className="text-sm text-slate-700 dark:text-slate-300 m-0 leading-relaxed">
+                  Esta produção está sendo feita com inspiração na prática{" "}
+                  <a
+                    href={`/dashboard/producao/${producaoBase.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-extrabold text-[#1565C0] dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    "{producaoBase.titulo}" <ExternalLink size={13} />
+                  </a>
+                  {producaoBase.autor ? (
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {" "}(por {producaoBase.autor})
+                    </span>
+                  ) : null}
+                  .
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Esquerda (Ficha Técnica) */}
             <div className="lg:col-span-4 flex flex-col gap-6">

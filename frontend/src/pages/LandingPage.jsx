@@ -18,7 +18,6 @@ import {
   Globe,
 } from "lucide-react"
 import ThemeToggle from "../components/ThemeToggle"
-import CookieConsentBanner from "../components/CookieConsentBanner"
 
 // Ícone Oficial
 const SpiderWebIcon = ({
@@ -563,6 +562,12 @@ const LandingPage = () => {
                 >
                   Política de Privacidade
                 </Link>
+                <Link
+                  to="/retencao"
+                  className="text-left hover:text-white transition-colors no-underline"
+                >
+                  Política de Retenção
+                </Link>
               </div>
             </div>
           </div>
@@ -583,6 +588,12 @@ const LandingPage = () => {
                   className="hover:text-white transition-colors no-underline flex items-center gap-1"
                 >
                   <Shield size={12} /> Política de Privacidade
+                </Link>
+                <Link
+                  to="/retencao"
+                  className="hover:text-white transition-colors no-underline flex items-center gap-1"
+                >
+                  <Scale size={12} /> Política de Retenção
                 </Link>
                 <Link
                   to="/termos"
@@ -671,9 +682,6 @@ const LandingPage = () => {
           </div>
         </div>
       )}
-
-      {/* Cookie Consent Banner - apenas na Landing Page */}
-      <CookieConsentBanner />
     </div>
   )
 }

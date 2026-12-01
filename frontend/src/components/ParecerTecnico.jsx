@@ -1,38 +1,43 @@
 import React from "react"
 import {
-  Star,
   BarChart3,
   CheckCircle2,
-  ShieldAlert,
-  ThumbsUp,
   AlertTriangle,
   User,
+  ThumbsUp,
+  Star,
 } from "lucide-react"
 
+/**
+ * Componente compartilhado para exibir pareceres e notas da revisão duplo-cego.
+ * Utilizado em DetalharProducao.jsx e FormRevisao.jsx.
+ */
 const ParecerTecnico = ({ producao }) => {
   if (
     !producao ||
-    (!producao.revisao_realizada &&
-      (!producao.avaliacoes_detalhadas ||
-        producao.avaliacoes_detalhadas.length === 0))
-  )
+    !producao.avaliacoes_detalhadas ||
+    producao.avaliacoes_detalhadas.length === 0
+  ) {
     return null
+  }
 
-  const avaliacoes = producao.avaliacoes_detalhadas || []
+  const avaliacoes = producao.avaliacoes_detalhadas
 
   return (
-    <div style={styles.container}>
-      <div style={styles.mainHeader}>
-        <BarChart3 size={24} color="var(--text-info)" />
+    <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">
+      <div className="flex items-center gap-3 mb-6">
+        <BarChart3 size={24} className="text-[#1565C0] dark:text-blue-400" />
         <div>
-          <h3 style={styles.mainTitle}>Histórico de Revisão</h3>
-          <p style={styles.mainSubtitle}>
-            Veja o detalhamento do que os avaliadores acharam da sua prática.
+          <h3 className="text-xl font-extrabold text-slate-800 dark:text-white m-0">
+            Histórico de Revisão
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 m-0">
+            Detalhamento dos avaliadores sobre esta prática.
           </p>
         </div>
       </div>
 
-      <div style={styles.cardsWrapper}>
+      <div className="flex flex-col gap-6">
         {avaliacoes.map((aval) => (
           <ReviewCard key={aval.ordem} avaliacao={aval} />
         ))}
@@ -43,58 +48,92 @@ const ParecerTecnico = ({ producao }) => {
 
 const ReviewCard = ({ avaliacao }) => {
   const isAprovado = avaliacao.aprovado
-  const { notas, pontos_fortes, pontos_melhoria, ordem } = avaliacao
+  const { notas = {}, pontos_fortes, pontos_melhoria, ordem } = avaliacao
 
   return (
-    <div style={styles.card(isAprovado)}>
-      <div style={styles.header(isAprovado)}>
-        <div style={styles.headerTitle(isAprovado)}>
-          {isAprovado ? <CheckCircle2 size={22} /> : <ShieldAlert size={22} />}
+    <div
+      className={`rounded-xl border overflow-hidden bg-white dark:bg-slate-900 ${
+        isAprovado
+          ? "border-emerald-200 dark:border-emerald-800/50"
+          : "border-red-200 dark:border-red-800/50"
+      }`}
+    >
+      <div
+        className={`px-6 py-4 flex justify-between items-center ${
+          isAprovado
+            ? "bg-emerald-50 dark:bg-emerald-900/20 border-b border-emerald-200 dark:border-emerald-800/50"
+            : "bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800/50"
+        }`}
+      >
+        <div
+          className={`flex items-center gap-2 font-black text-sm ${
+            isAprovado
+              ? "text-emerald-700 dark:text-emerald-400"
+              : "text-red-700 dark:text-red-400"
+          }`}
+        >
+          {isAprovado ? (
+            <CheckCircle2 size={20} />
+          ) : (
+            <AlertTriangle size={20} />
+          )}
           <span>PARECER DO {ordem}º AVALIADOR</span>
         </div>
-        <div style={styles.badge(isAprovado)}>
-          {isAprovado ? "APROVADO" : "AJUSTES NECESSÁRIOS"}
+        <div
+          className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest border ${
+            isAprovado
+              ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700"
+              : "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-300 dark:border-red-700"
+          }`}
+        >
+          {isAprovado ? "APROVADO" : "AJUSTES"}
         </div>
       </div>
 
-      <div style={styles.content}>
-        <div style={styles.sectionTitle}>
-          <BarChart3 size={16} color="var(--text-muted)" /> Notas Atribuídas
+      <div className="p-6">
+        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <BarChart3 size={16} /> Notas Atribuídas
+        </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <ScoreItem label="Coerência Pedagógica" valor={notas.coerencia || 0} />
+          <ScoreItem label="Qualidade do Prompt" valor={notas.qualidade || 0} />
+          <ScoreItem label="Metodologia Ativa" valor={notas.metodologia || 0} />
+          <ScoreItem label="Critérios de Avaliação" valor={notas.avaliacao || 0} />
+          <ScoreItem label="Inclusão" valor={notas.inclusao || 0} />
+          <ScoreItem label="Inovação" valor={notas.inovacao || 0} />
         </div>
-        <div style={styles.gridScores}>
-          <ScoreItem label="Coerência Pedagógica" valor={notas.coerencia} />
-          <ScoreItem label="Qualidade do Prompt" valor={notas.qualidade} />
-          <ScoreItem label="Metodologia Ativa" valor={notas.metodologia} />
-          <ScoreItem label="Critérios de Avaliação" valor={notas.avaliacao} />
-          <ScoreItem label="Inclusão e Acessibilidade" valor={notas.inclusao} />
-          <ScoreItem label="Inovação e Criatividade" valor={notas.inovacao} />
-        </div>
-        <hr style={styles.divider} />
-        <div style={styles.sectionTitle}>
-          <User size={16} color="var(--text-muted)" /> Comentários do Revisor
-        </div>
-        <div style={styles.feedbackGrid}>
+
+        <hr className="border-slate-100 dark:border-slate-800 mb-6" />
+        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <User size={16} /> Comentários do Revisor
+        </h4>
+
+        <div className="flex flex-col gap-4">
           {pontos_fortes && (
-            <div style={styles.feedbackBoxSuccess}>
-              <div style={styles.feedbackLabelSuccess}>
+            <div className="bg-emerald-50 dark:bg-emerald-900/10 border-l-4 border-emerald-500 p-4 rounded-r-lg">
+              <div className="flex items-center gap-2 text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-2">
                 <ThumbsUp size={16} /> Pontos Fortes
               </div>
-              <div style={styles.feedbackTextSuccess}>{pontos_fortes}</div>
+              <p className="text-sm text-emerald-800 dark:text-emerald-300 m-0 whitespace-pre-line">
+                {pontos_fortes}
+              </p>
             </div>
           )}
           {pontos_melhoria && (
-            <div style={styles.feedbackBoxDanger}>
-              <div style={styles.feedbackLabelDanger}>
-                <AlertTriangle size={16} /> Sugestões de Melhoria
+            <div className="bg-red-50 dark:bg-red-900/10 border-l-4 border-red-500 p-4 rounded-r-lg">
+              <div className="flex items-center gap-2 text-xs font-black text-red-700 dark:text-red-400 uppercase tracking-widest mb-2">
+                <AlertTriangle size={16} /> Melhorias
               </div>
-              <div style={styles.feedbackTextDanger}>{pontos_melhoria}</div>
+              <p className="text-sm text-red-800 dark:text-red-300 m-0 whitespace-pre-line">
+                {pontos_melhoria}
+              </p>
             </div>
           )}
           {!pontos_fortes && !pontos_melhoria && avaliacao.feedback_texto && (
-            <div style={styles.feedbackBoxNeutral}>
-              <div style={styles.feedbackTextNeutral}>
+            <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-slate-400 p-4 rounded-r-lg">
+              <p className="text-sm text-slate-600 dark:text-slate-300 m-0 whitespace-pre-line">
                 {avaliacao.feedback_texto}
-              </div>
+              </p>
             </div>
           )}
         </div>
@@ -104,202 +143,35 @@ const ReviewCard = ({ avaliacao }) => {
 }
 
 const ScoreItem = ({ label, valor }) => (
-  <div style={styles.scoreRow}>
-    <span style={styles.label}>{label}</span>
-    <div style={styles.starsContainer}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          size={14}
-          fill={
-            star <= valor
-              ? valor <= 2
-                ? "var(--text-danger)"
-                : "#FFB300"
-              : "var(--bg-main)"
-          }
-          color="transparent"
-          style={{ marginRight: 2 }}
-        />
-      ))}
+  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+    <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+      {label}
+    </span>
+    <div className="flex items-center gap-2">
+      <div className="flex" aria-label={`Nota ${valor} de 5`}>
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star
+            key={star}
+            size={14}
+            className={
+              star <= valor
+                ? valor <= 2
+                  ? "fill-red-500 text-red-500"
+                  : "fill-amber-400 text-amber-400"
+                : "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
+            }
+          />
+        ))}
+      </div>
       <span
-        style={{
-          ...styles.numberValue,
-          color: valor <= 2 ? "var(--text-danger)" : "var(--text-success)",
-        }}
+        className={`text-xs font-black ${
+          valor <= 2 ? "text-red-600" : "text-emerald-600"
+        }`}
       >
         {valor}/5
       </span>
     </div>
   </div>
 )
-
-const styles = {
-  container: {
-    marginTop: "40px",
-    borderTop: "1px solid var(--border-color)",
-    paddingTop: "30px",
-  },
-  mainHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginBottom: "20px",
-  },
-  mainTitle: {
-    fontSize: "20px",
-    fontWeight: "800",
-    color: "var(--text-primary)",
-    margin: "0 0 4px 0",
-  },
-  mainSubtitle: { fontSize: "14px", color: "var(--text-muted)", margin: 0 },
-  cardsWrapper: { display: "flex", flexDirection: "column", gap: "20px" },
-  card: (aprovado) => ({
-    backgroundColor: "var(--bg-card)",
-    borderRadius: "12px",
-    border: aprovado
-      ? "1px solid var(--border-success)"
-      : "1px solid var(--border-danger)",
-    boxShadow: "0 4px 15px rgba(0,0,0,0.05)",
-    overflow: "hidden",
-  }),
-  header: (aprovado) => ({
-    backgroundColor: aprovado ? "var(--bg-success)" : "var(--bg-danger)",
-    padding: "15px 25px",
-    borderBottom: aprovado
-      ? "1px solid var(--border-success)"
-      : "1px solid var(--border-danger)",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "10px",
-  }),
-  headerTitle: (aprovado) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    fontSize: "15px",
-    fontWeight: "900",
-    letterSpacing: "0.5px",
-    color: aprovado ? "var(--text-success)" : "var(--text-danger)",
-  }),
-  badge: (aprovado) => ({
-    fontSize: "11px",
-    fontWeight: "800",
-    letterSpacing: "1px",
-    backgroundColor: aprovado ? "var(--bg-success)" : "var(--bg-danger)",
-    color: aprovado ? "var(--text-success)" : "var(--text-danger)",
-    padding: "6px 12px",
-    borderRadius: "20px",
-    border: aprovado
-      ? "1px solid var(--text-success)"
-      : "1px solid var(--text-danger)",
-  }),
-  content: { padding: "25px" },
-  sectionTitle: {
-    fontSize: "13px",
-    fontWeight: "800",
-    color: "var(--text-muted)",
-    marginBottom: "15px",
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    textTransform: "uppercase",
-    letterSpacing: "0.5px",
-  },
-  gridScores: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-    gap: "12px 30px",
-  },
-  scoreRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "var(--bg-alt)",
-    padding: "8px 12px",
-    borderRadius: "8px",
-    border: "1px solid var(--border-color)",
-  },
-  label: {
-    fontSize: "13px",
-    color: "var(--text-secondary)",
-    fontWeight: "600",
-  },
-  starsContainer: { display: "flex", alignItems: "center" },
-  numberValue: {
-    fontSize: "13px",
-    fontWeight: "800",
-    marginLeft: "8px",
-    minWidth: "25px",
-    textAlign: "right",
-  },
-  divider: {
-    border: "none",
-    borderTop: "1px dashed var(--border-color)",
-    margin: "25px 0",
-  },
-  feedbackGrid: { display: "flex", flexDirection: "column", gap: "15px" },
-  feedbackBoxSuccess: {
-    backgroundColor: "var(--bg-success)",
-    borderRadius: "8px",
-    padding: "15px",
-    borderLeft: "4px solid var(--text-success)",
-  },
-  feedbackLabelSuccess: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    fontSize: "13px",
-    fontWeight: "800",
-    color: "var(--text-success)",
-    marginBottom: "8px",
-    textTransform: "uppercase",
-  },
-  feedbackTextSuccess: {
-    fontSize: "14px",
-    color: "var(--text-success)",
-    lineHeight: "1.6",
-    whiteSpace: "pre-wrap",
-    fontFamily: "inherit",
-  },
-  feedbackBoxDanger: {
-    backgroundColor: "var(--bg-danger)",
-    borderRadius: "8px",
-    padding: "15px",
-    borderLeft: "4px solid var(--text-danger)",
-  },
-  feedbackLabelDanger: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    fontSize: "13px",
-    fontWeight: "800",
-    color: "var(--text-danger)",
-    marginBottom: "8px",
-    textTransform: "uppercase",
-  },
-  feedbackTextDanger: {
-    fontSize: "14px",
-    color: "var(--text-danger)",
-    lineHeight: "1.6",
-    whiteSpace: "pre-wrap",
-    fontFamily: "inherit",
-  },
-  feedbackBoxNeutral: {
-    backgroundColor: "var(--bg-alt)",
-    borderRadius: "8px",
-    padding: "15px",
-    borderLeft: "4px solid var(--border-info)",
-  },
-  feedbackTextNeutral: {
-    fontSize: "14px",
-    color: "var(--text-secondary)",
-    lineHeight: "1.6",
-    whiteSpace: "pre-wrap",
-    fontFamily: "inherit",
-  },
-}
 
 export default ParecerTecnico

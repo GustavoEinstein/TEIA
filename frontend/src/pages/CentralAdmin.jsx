@@ -1,17 +1,37 @@
-import React, { useState } from "react"
-import { useNavigate, useOutletContext } from "react-router-dom"
+import React, { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import {
   ShieldAlert, UserCheck, Settings, ChevronRight, Database,
-  Trophy, ExternalLink, Book, FileText, Award
+  Trophy, ExternalLink, Book, FileText, Award, Scale, BarChart3
 } from "lucide-react"
 import CertificateGenerator from "../components/CertificateGenerator"
+import { useAuth } from "../context/AuthContext"
+import api from "../services/api"
 
 export default function CentralAdmin() {
   const navigate = useNavigate()
-  const context = useOutletContext()
-  const isMobile = context ? context.isMobile : false
+  const { user } = useAuth()
 
   const [showCertificateModal, setShowCertificateModal] = useState(false)
+  const [pendingCount, setPendingCount] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    const loadPending = async () => {
+      try {
+        const res = await api.get("api/admin/pending-users/")
+        if (active && Array.isArray(res.data)) setPendingCount(res.data.length)
+      } catch {
+        // silencioso
+      }
+    }
+    loadPending()
+    window.addEventListener("aprovacoesAtualizadas", loadPending)
+    return () => {
+      active = false
+      window.removeEventListener("aprovacoesAtualizadas", loadPending)
+    }
+  }, [])
 
   const handleCertificateSuccess = (professorName) => {
     console.log(`Certificado gerado para: ${professorName}`)
@@ -45,8 +65,15 @@ export default function CentralAdmin() {
               <UserCheck size={32} className="text-emerald-600 dark:text-emerald-400" />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white mb-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Aprovação de Contas</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Analise e aprove novos professores que solicitaram acesso.</p>
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Aprovação de Contas</h3>
+                {pendingCount > 0 && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700/60">
+                    {pendingCount} pendente{pendingCount > 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Analise e aprove novos professores individualmente ou em lote.</p>
             </div>
             <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-emerald-500 transition-colors" />
           </div>
@@ -84,7 +111,7 @@ export default function CentralAdmin() {
             <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-orange-500 transition-colors" />
           </div>
 
-          <div onClick={() => window.open("https://docs.google.com/document/d/SEU_LINK_AQUI", "_blank")} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-blue-300 dark:hover:border-blue-700 transition-all group">
+          <div onClick={() => window.open("https://github.com/GustavoEinstein/TEIA", "_blank", "noopener,noreferrer")} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-blue-300 dark:hover:border-blue-700 transition-all group">
             <div className="w-16 h-16 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <Book size={32} className="text-[#1565C0] dark:text-blue-400" />
             </div>
@@ -117,6 +144,40 @@ export default function CentralAdmin() {
             </div>
             <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-violet-500 transition-colors" />
           </div>
+
+          {/* LGPD, Exclusões, Limbo 30 Dias e Política de Retenção (Exclusivo Master) */}
+          {user?.is_superuser && (
+            <div onClick={() => navigate("/dashboard/admin/lgpd")} className="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all group">
+              <div className="w-16 h-16 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Scale size={32} className="text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">LGPD, Exclusões & Retenção</h3>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">Master</span>
+                </div>
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Pedidos de exclusão, quarentena de 30 dias (limbo), anonimização e política de retenção.</p>
+              </div>
+              <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 transition-colors" />
+            </div>
+          )}
+
+          {/* Dashboard de Impacto Pedagógico (Exclusivo Master / Coordenação UnB) */}
+          {user?.is_superuser && (
+            <div onClick={() => navigate("/dashboard/admin/impacto")} className="bg-white dark:bg-slate-900 border border-sky-200 dark:border-sky-800/60 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-sky-400 dark:hover:border-sky-600 transition-all group">
+              <div className="w-16 h-16 rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-100 dark:border-sky-800/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <BarChart3 size={32} className="text-[#1565C0] dark:text-sky-400" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-[#1565C0] dark:group-hover:text-sky-400 transition-colors">Impacto Pedagógico</h3>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-[#1565C0] dark:text-sky-300">Master</span>
+                </div>
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Indicadores UnB, cobertura BNCC, uso de IA, escolas atendidas e relatórios PDF/CSV.</p>
+              </div>
+              <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1565C0] transition-colors" />
+            </div>
+          )}
 
         </div>
 

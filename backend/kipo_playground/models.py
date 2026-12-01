@@ -45,8 +45,41 @@ class Profile(models.Model):
     consent_ip = models.GenericIPAddressField(null=True, blank=True, help_text="IP do usuário no momento do consentimento (auditoria)")
     consent_user_agent = models.TextField(null=True, blank=True, help_text="User-Agent no momento do consentimento (auditoria)")
 
-    # --- CAMPO DE GAMIFICAÇÃO ---
+    # --- CAMPO DE GAMIFICAÇÃO E OPT-OUT DE RANKING (LGPD ART. 18 / DPIA) ---
     pontos = models.IntegerField(default=0)
+    aparecer_no_ranking = models.BooleanField(
+        default=True,
+        help_text="Se False, oculta o perfil do ranking público (direito de oposição ao perfilamento - Art. 18 LGPD)."
+    )
+
+    # --- CONGELAMENTO DE CONTA ---
+    is_frozen = models.BooleanField(default=False, help_text="Se a conta está congelada (pausada temporariamente)")
+    frozen_at = models.DateTimeField(null=True, blank=True, help_text="Quando a conta foi congelada")
+    freeze_reason = models.TextField(null=True, blank=True, help_text="Motivo do congelamento")
+
+    # --- EXCLUSÃO DE CONTA E LIMBO (QUARENTENA 30 DIAS - LGPD ART. 18) ---
+    in_deletion_limbo = models.BooleanField(default=False, help_text="Se a conta está em quarentena (limbo) aguardando exclusão definitiva")
+    deletion_reason = models.TextField(null=True, blank=True, help_text="Motivo da exclusão da conta (LGPD Art. 18)")
+    deletion_requested_at = models.DateTimeField(null=True, blank=True, help_text="Quando a exclusão foi solicitada")
+    deletion_scheduled_for = models.DateTimeField(null=True, blank=True, help_text="Data prevista para exclusão definitiva após período de arrependimento")
+
+    # --- ONBOARDING E PREFERÊNCIAS DE E-MAIL (OPT-IN) ---
+    onboarding_concluido = models.BooleanField(
+        default=False,
+        help_text="Indica se o docente concluiu o guia de boas-vindas do 1º acesso."
+    )
+    notif_email_aprovacao_conta = models.BooleanField(
+        default=True,
+        help_text="Opt-in: receber e-mail quando a conta for aprovada."
+    )
+    notif_email_revisao_producao = models.BooleanField(
+        default=True,
+        help_text="Opt-in: receber e-mail quando uma prática for revisada ou aprovada."
+    )
+    notif_email_forum_respostas = models.BooleanField(
+        default=True,
+        help_text="Opt-in: receber e-mail quando houver nova resposta em tópico do fórum."
+    )
 
     def get_nivel(self):
         """Retorna o título baseado em uma curva de dificuldade crescente"""
@@ -152,6 +185,7 @@ class Producao(models.Model):
     
     # --- CONTROLE DE EXIBIÇÃO DE NOME (PADRÃO OCULTO/ANÔNIMO) ---
     exibir_autor = models.BooleanField(default=False, help_text="Se True, exibe o nome do autor publicamente após aprovação.")
+    is_anonymized = models.BooleanField(default=False, help_text="Se True, passou por anonimização irreversível (Art. 12 LGPD).")
     
     link_material = models.URLField(max_length=500, null=True, blank=True, verbose_name="Link Externo do Material")
     
@@ -169,15 +203,63 @@ class Producao(models.Model):
     
     def get_nome_autor_exibicao(self):
         """
-        Retorna o nome do autor apenas se exibir_autor for True e a prática estiver aprovada.
+        Retorna o nome do autor apenas se exibir_autor for True, a prática estiver aprovada,
+        houver autor vinculado e a conta não estiver em limbo de exclusão.
         Caso contrário, retorna None para que o frontend oculte o card de autoria.
         """
+        if not self.user or self.is_anonymized:
+            return None
+        profile = getattr(self.user, 'profile', None)
+        if profile and profile.in_deletion_limbo:
+            return None
         if self.exibir_autor and self.status in ['Aprovado', 'Concluído']:
             return self.user.get_full_name() or self.user.first_name or self.user.username
         return None
 
+    class Meta:
+        indexes = [
+            models.Index(fields=['status', '-data_criacao'], name='idx_prod_status_data'),
+            models.Index(fields=['disciplina', 'status'], name='idx_prod_disc_status'),
+            models.Index(fields=['nivel', 'status'], name='idx_prod_nivel_status'),
+        ]
+
     def __str__(self):
-        return f"{self.titulo} - {self.user.username} ({self.status})"
+        autor_nome = self.user.username if self.user else "Autor Anonimizado"
+        return f"{self.titulo} - {autor_nome} ({self.status})"
+
+
+class CurtidaProducao(models.Model):
+    """Curtida real de um docente em uma produção aprovada da comunidade."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='curtidas_producoes')
+    producao = models.ForeignKey(Producao, on_delete=models.CASCADE, related_name='curtidas')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'producao')
+        indexes = [
+            models.Index(fields=['producao', 'user'], name='idx_curtida_prod_user'),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} curtiu #{self.producao_id}"
+
+
+class FavoritoProducao(models.Model):
+    """Produção salva ('Salvar para minha aula') pelo docente."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='favoritos_producoes')
+    producao = models.ForeignKey(Producao, on_delete=models.CASCADE, related_name='favoritos')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'producao')
+        ordering = ['-criado_em']
+        indexes = [
+            models.Index(fields=['user', '-criado_em'], name='idx_fav_user_data'),
+            models.Index(fields=['producao'], name='idx_fav_prod'),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} salvou #{self.producao_id}"
 
 # ============================================================================
 # 5. SISTEMA DE REVISÃO
@@ -292,6 +374,10 @@ class ConfiguracaoXP(models.Model):
     xp_aprovacao = models.IntegerField(default=50)
     xp_topico = models.IntegerField(default=5)
     xp_comentario = models.IntegerField(default=5)
+    min_aprovacoes_revisao = models.IntegerField(
+        default=2,
+        help_text="Número mínimo de aprovações duplo-cego para publicar uma produção na comunidade (1 a 3)."
+    )
 
     def save(self, *args, **kwargs):
         self.pk = 1 
@@ -328,6 +414,105 @@ class Notificacao(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.titulo}"
+
+
+# ============================================================================
+# 10. GOVERNANÇA LGPD — SOLICITAÇÕES DE EXCLUSÃO, RETENÇÃO E AUDITORIA
+# ============================================================================
+class SolicitacaoExclusao(models.Model):
+    STATUS_CHOICES = (
+        ('em_limbo', 'Em Limbo (Quarentena)'),
+        ('cancelada', 'Cancelada (Conta Restaurada)'),
+        ('concluida', 'Exclusão Definitiva Concluída'),
+    )
+
+    protocolo = models.CharField(max_length=32, unique=True)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='solicitacoes_exclusao',
+        help_text="Nulo após a exclusão definitiva da conta."
+    )
+    user_hash = models.CharField(
+        max_length=64,
+        help_text="Hash SHA-256 irreversível para rastreabilidade de auditoria sem PII."
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='em_limbo')
+    motivo = models.TextField(blank=True, null=True)
+    solicitado_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField(help_text="Data limite do período de arrependimento (limbo)")
+    cancelado_em = models.DateTimeField(null=True, blank=True)
+    concluido_em = models.DateTimeField(null=True, blank=True)
+    cancelado_por = models.CharField(max_length=50, blank=True, null=True, help_text="'titular' ou 'admin:<username>'")
+    executado_por = models.CharField(max_length=150, blank=True, null=True, help_text="'sistema_automatico' ou username do Master")
+
+    # Contadores de impacto para comprovação LGPD
+    producoes_aprovadas_anonimizadas = models.IntegerField(default=0)
+    producoes_nao_aprovadas_excluidas = models.IntegerField(default=0)
+    avaliacoes_anonimizadas = models.IntegerField(default=0)
+    topicos_anonimizados = models.IntegerField(default=0)
+    comentarios_anonimizados = models.IntegerField(default=0)
+
+    # Backup temporário das produções que exibiam autor antes do limbo (limpo na exclusão definitiva)
+    exibir_autor_backup = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ['-solicitado_em']
+
+    def __str__(self):
+        return f"{self.protocolo} ({self.status})"
+
+
+class PoliticaRetencao(models.Model):
+    """Parâmetros configuráveis da Política de Retenção de Dados (Singleton pk=1)."""
+    dias_limbo_exclusao = models.IntegerField(default=30, help_text="Dias de quarentena/arrependimento antes da exclusão definitiva")
+    dias_retencao_logs_acesso = models.IntegerField(default=180, help_text="Mínimo legal: 180 dias (Art. 15 Marco Civil da Internet)")
+    dias_retencao_notificacoes_lidas = models.IntegerField(default=90)
+    dias_retencao_notificacoes_nao_lidas = models.IntegerField(default=365)
+    dias_retencao_rascunhos_inativos = models.IntegerField(default=90)
+    anos_retencao_consentimentos = models.IntegerField(default=5, help_text="Comprovação de consentimento (Art. 8º LGPD)")
+    anos_retencao_auditoria_admin = models.IntegerField(default=2)
+    anos_retencao_crm_diario = models.IntegerField(default=5)
+    ultima_limpeza_em = models.DateTimeField(null=True, blank=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+    atualizado_por = models.CharField(max_length=150, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super(PoliticaRetencao, self).save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Política de Retenção T.E.I.A (Limbo: {self.dias_limbo_exclusao}d)"
+
+
+class LogAuditoriaLGPD(models.Model):
+    ACOES_CHOICES = (
+        ('SOLICITACAO_EXCLUSAO', 'Solicitação de Exclusão (Entrada no Limbo)'),
+        ('CANCELAMENTO_EXCLUSAO', 'Cancelamento pelo Titular (Retorno no Login)'),
+        ('RESTAURACAO_ADMIN', 'Restauração pelo Administrador Master'),
+        ('EXCLUSAO_DEFINITIVA', 'Exclusão Definitiva e Anonimização'),
+        ('EXCLUSAO_ADMIN_DIRETA', 'Exclusão Administrativa com Anonimização'),
+        ('LIMPEZA_RETENCAO', 'Execução de Política de Retenção'),
+        ('ATUALIZACAO_POLITICA', 'Atualização da Política de Retenção'),
+        ('EXPORTACAO_DADOS', 'Exportação de Dados (Portabilidade Art. 18)'),
+        ('BACKUP_SISTEMA', 'Backup do Banco de Dados / Mídia'),
+        ('RELATORIO_AUDITORIA', 'Emissão de Relatório de Auditoria LGPD'),
+    )
+
+    acao = models.CharField(max_length=40, choices=ACOES_CHOICES)
+    protocolo = models.CharField(max_length=40, blank=True, null=True)
+    ator = models.CharField(max_length=150, help_text="'titular', 'sistema_automatico' ou username do admin")
+    detalhes = models.TextField()
+    metadados = models.JSONField(default=dict, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em']
+
+    def __str__(self):
+        return f"[{self.acao}] {self.protocolo or '-'} ({self.criado_em:%Y-%m-%d})"
 
 # ============================================================================
 # SIGNALS

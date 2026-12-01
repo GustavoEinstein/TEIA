@@ -1,0 +1,293 @@
+"""Views do domínio: revisao."""
+
+import json
+import logging
+import os
+import re
+import traceback
+import requests
+
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.contrib.auth.tokens import default_token_generator
+from django.core.cache import cache
+from django.core.mail import EmailMultiAlternatives, send_mail
+from django.db.models import Count, Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.template.loader import render_to_string
+from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.html import strip_tags
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.views.decorators.csrf import csrf_exempt
+
+from rest_framework import status
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+    throttle_classes,
+)
+from rest_framework.exceptions import APIException, AuthenticationFailed
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.serializers import (
+    TokenObtainPairSerializer,
+    TokenRefreshSerializer,
+)
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from weasyprint import HTML
+
+from ..models import (
+    Avaliacao,
+    Comentario,
+    ConfiguracaoXP,
+    Conquista,
+    ConquistaUsuario,
+    CurtidaProducao,
+    DiarioOperacao,
+    Disciplina,
+    Escola,
+    FavoritoProducao,
+    LogAuditoriaLGPD,
+    NotaDiario,
+    Notificacao,
+    PoliticaRetencao,
+    Producao,
+    Profile,
+    RegistroXP,
+    SolicitacaoExclusao,
+    Topico,
+)
+from ..security import (
+    ALLOWED_EXTENSIONS,
+    AICatalogThrottle,
+    AIPlannerThrottle,
+    PasswordResetConfirmThrottle,
+    PasswordResetRequestThrottle,
+    RegisterThrottle,
+    consume_password_reset_token,
+    get_ollama_url,
+    mask_email,
+    mask_phone,
+    sanitize_crm_data,
+    store_password_reset_token,
+    validate_file_upload,
+    validate_multiple_files,
+    validate_ollama_url,
+)
+from ..serializers import (
+    ConfiguracaoXPSerializer,
+    DisciplinaSerializer,
+    EscolaSerializer,
+    NotificacaoSerializer,
+    NotificationPreferencesSerializer,
+    ProducaoFeedItemSerializer,
+)
+from ..services.google_drive import get_drive_config_status
+from ..services.lgpd import (
+    APPROVED_STATUSES,
+    cancelar_exclusao_limbo,
+    colocar_conta_em_limbo,
+    executar_exclusao_definitiva,
+    executar_limpeza_retencao,
+    get_client_ip,
+    get_retention_policy,
+    processar_limbo_expirado,
+    registrar_auditoria_lgpd,
+)
+from ..services.lgpd_report import (
+    generate_and_upload_audit_report,
+    generate_lgpd_audit_pdf_and_json,
+)
+from ..services.llm import get_llm_provider
+
+from .helpers import adicionar_xp, enviar_email_notificacao_optin
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_list_review_queue(request):
+    user = request.user
+    
+    try:
+        minha_disciplina = user.profile.disciplina
+    except:
+        minha_disciplina = 'Outra'
+
+    producoes_para_revisar = Producao.objects.filter(
+        disciplina=minha_disciplina,
+        status='Em revisão'
+    ).exclude(user=user).exclude(user__isnull=True).exclude(
+        user__profile__in_deletion_limbo=True
+    ).exclude(avaliacoes__revisor=user).order_by('data_criacao')
+
+    config_xp, _ = ConfiguracaoXP.objects.get_or_create(pk=1)
+    min_aprovacoes = max(1, config_xp.min_aprovacoes_revisao)
+
+    lista = []
+    for p in producoes_para_revisar:
+        aprovacoes_atuais = p.avaliacoes.filter(aprovado=True).count()
+        lista.append({
+            'id': p.id,
+            'titulo': p.titulo,
+            'disciplina': p.disciplina,
+            'nivel': p.nivel,
+            'categoria': p.categoria,
+            'data': p.data_criacao.strftime('%d/%m/%Y'),
+            'modelo_ia': p.modelo_ia,
+            'aprovacoes_atuais': aprovacoes_atuais,
+            'aprovacoes_necessarias': min_aprovacoes,
+        })
+    
+    return Response(lista)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_submit_review(request, pk):
+    try:
+        p = Producao.objects.get(id=pk)
+        
+        if p.user == request.user:
+            return Response({'erro': 'Não pode avaliar a sua própria produção.'}, status=403)
+            
+        if p.status != 'Em revisão':
+            return Response({'erro': 'Esta produção não está disponível para avaliação.'}, status=400)
+            
+        if Avaliacao.objects.filter(producao=p, revisor=request.user).exists():
+            return Response({'erro': 'Você já avaliou esta produção.'}, status=400)
+        
+        data = request.data
+        
+        aprovado_raw = data.get('aprovado')
+        if isinstance(aprovado_raw, str):
+            aprovado = aprovado_raw.lower() in ['true', '1', 't', 'y', 'yes']
+        else:
+            aprovado = bool(aprovado_raw)
+            
+        pontos_fortes = data.get('pontos_fortes', '')
+        pontos_melhoria = data.get('pontos_melhoria', '')
+        
+        feedback_texto = f"PONTOS FORTES:\n{pontos_fortes}\n\nSUGESTÕES DE MELHORIA:\n{pontos_melhoria}"
+        
+        Avaliacao.objects.create(
+            producao=p,
+            revisor=request.user,
+            aprovado=aprovado,
+            feedback_revisao=feedback_texto,
+            nota_coerencia=int(data.get('nota_coerencia', 0)),
+            nota_qualidade=int(data.get('nota_qualidade', 0)),
+            nota_metodologia=int(data.get('nota_metodologia', 0)),
+            nota_avaliacao=int(data.get('nota_avaliacao', 0)),
+            nota_inclusao=int(data.get('nota_inclusao', 0)),
+            nota_inovacao=int(data.get('nota_inovacao', 0))
+        )
+
+        config_xp, _ = ConfiguracaoXP.objects.get_or_create(pk=1)
+
+        perfil_revisor = request.user.profile
+        adicionar_xp(perfil_revisor, config_xp.xp_revisao, f"Revisão da produção: {p.titulo}")
+
+        min_aprovacoes = max(1, config_xp.min_aprovacoes_revisao)
+
+        if not aprovado:
+            p.status = 'Correção solicitada'
+            msg_response = f'Sua avaliação foi registrada. Você ganhou +{config_xp.xp_revisao} XP! A produção foi devolvida ao autor para correção.'
+
+            if p.user:
+                Notificacao.objects.create(
+                    user=p.user,
+                    titulo="Correção solicitada na revisão",
+                    mensagem=f"Sua prática '{p.titulo}' recebeu sugestões de melhoria na revisão por pares.",
+                    tipo='AVALIACAO',
+                )
+                nome_autor = p.user.first_name.split()[0].title() if p.user.first_name else "Professor(a)"
+                enviar_email_notificacao_optin(
+                    p.user,
+                    'notif_email_revisao_producao',
+                    f"Ação Necessária: Sua produção '{p.titulo}' precisa de ajustes",
+                    f"Olá, {nome_autor}.\n\nSua prática '{p.titulo}' recebeu um parecer da revisão por pares sugerindo melhorias. Acesse o T.E.I.A para visualizar o feedback e reenviar.",
+                )
+            total_aprovacoes = p.avaliacoes.filter(aprovado=True).count()
+        else:
+            total_aprovacoes = p.avaliacoes.filter(aprovado=True).count()
+
+            if total_aprovacoes >= min_aprovacoes:
+                p.status = 'Aprovado'
+                msg_response = (
+                    f'Revisão registrada! Você ganhou +{config_xp.xp_revisao} XP. '
+                    f'A produção atingiu {total_aprovacoes}/{min_aprovacoes} aprovações e foi publicada na comunidade.'
+                )
+                if p.user and hasattr(p.user, 'profile'):
+                    Notificacao.objects.create(
+                        user=p.user,
+                        titulo="Prática aprovada e publicada!",
+                        mensagem=f"Sua prática '{p.titulo}' atingiu {total_aprovacoes}/{min_aprovacoes} aprovações e já está publicada na Comunidade T.E.I.A.",
+                        tipo='AVALIACAO',
+                    )
+                    adicionar_xp(p.user.profile, config_xp.xp_aprovacao, f"Produção aprovada pela comunidade: {p.titulo}")
+                    nome_autor = p.user.first_name.split()[0].title() if p.user.first_name else "Professor(a)"
+                    enviar_email_notificacao_optin(
+                        p.user,
+                        'notif_email_revisao_producao',
+                        f"Parabéns! Sua prática '{p.titulo}' foi aprovada no T.E.I.A",
+                        f"Olá, {nome_autor}!\n\nSua prática '{p.titulo}' foi aprovada na revisão por pares e já está publicada na Comunidade T.E.I.A (+{config_xp.xp_aprovacao} XP).",
+                    )
+            else:
+                p.status = 'Em revisão'
+                faltam = min_aprovacoes - total_aprovacoes
+                msg_response = (
+                    f'Revisão registrada! Você ganhou +{config_xp.xp_revisao} XP. '
+                    f'A prática agora tem {total_aprovacoes}/{min_aprovacoes} aprovações (falta {faltam} parecer para publicação).'
+                )
+                if p.user:
+                    Notificacao.objects.create(
+                        user=p.user,
+                        titulo="1ª aprovação recebida!",
+                        mensagem=f"Sua prática '{p.titulo}' recebeu aprovação ({total_aprovacoes}/{min_aprovacoes}). Falta {faltam} parecer para publicação.",
+                        tipo='AVALIACAO',
+                    )
+
+        p.save()
+        return Response({
+            'mensagem': msg_response,
+            'xp_ganho': config_xp.xp_revisao,
+            'status': p.status,
+            'aprovacoes_atuais': total_aprovacoes,
+            'aprovacoes_necessarias': min_aprovacoes,
+        })
+        
+    except Producao.DoesNotExist:
+        return Response({'erro': 'Produção não encontrada'}, status=404)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_review_history(request):
+    user = request.user
+    avaliacoes = Avaliacao.objects.filter(revisor=user).select_related('producao').order_by('-data_avaliacao')
+    
+    lista = []
+    for a in avaliacoes:
+        veredito_final = "APROVADO" if a.aprovado else "REJEITADO"
+        lista.append({
+            'id': a.producao.id,
+            'titulo': a.producao.titulo,
+            'disciplina': a.producao.disciplina,
+            'nivel': a.producao.nivel or '',
+            'modelo_ia': a.producao.modelo_ia or '',
+            'status_atual': a.producao.status,
+            'data_revisao': a.data_avaliacao.strftime('%d/%m/%Y') if a.data_avaliacao else 'Data n/d',
+            'meu_veredito': veredito_final,
+            'autor_anonimo': f"Prof. de {a.producao.disciplina}"
+        })
+    
+    return Response(lista)
+

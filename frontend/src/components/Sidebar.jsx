@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react"
 import { NavLink } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
+import api from "../services/api"
 import {
   LayoutDashboard, FilePlus2, FolderOpen, Scale,
   LifeBuoy, MessageSquare, Settings, Trophy,
-  ClipboardList, X, PanelLeftClose, PanelLeftOpen
+  ClipboardList, X, PanelLeftClose, PanelLeftOpen,
+  User,
 } from "lucide-react"
 
 const SpiderWebIcon = ({ size = 24, className = "" }) => (
@@ -20,29 +22,63 @@ const SpiderWebIcon = ({ size = 24, className = "" }) => (
   </svg>
 )
 
-const MIN_WIDTH = 200
-const MAX_WIDTH = 440
-const DEFAULT_WIDTH = 280
+const MIN_WIDTH = 210
+const MAX_WIDTH = 400
+const DEFAULT_WIDTH = 276
 
 export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
   const { user, isAuthenticated } = useAuth()
-  const isSuperUser = isAuthenticated && user?.is_superuser === true
+  const isAdmin = isAuthenticated && Boolean(user?.is_superuser || user?.is_staff)
 
-  // Estado local caso o componente pai não controle o recolhimento no Desktop
   const [desktopHidden, setDesktopHidden] = useState(false)
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     const saved = localStorage.getItem("teia_sidebar_width")
-    return saved ? Number(saved) : DEFAULT_WIDTH
+    const parsed = saved ? Number(saved) : DEFAULT_WIDTH
+    return Number.isFinite(parsed) && parsed >= MIN_WIDTH && parsed <= MAX_WIDTH ? parsed : DEFAULT_WIDTH
   })
   const [isResizing, setIsResizing] = useState(false)
+  const [pendingApprovals, setPendingApprovals] = useState(0)
+  const [reviewQueueCount, setReviewQueueCount] = useState(0)
 
   const isSidebarVisible = isMobile ? isOpen : (isOpen !== undefined ? isOpen && !desktopHidden : !desktopHidden)
 
-  // Atualiza variável CSS global para caso o Dashboard.jsx queira usar calc() ou margin-left dinâmico
   useEffect(() => {
     const currentWidth = isSidebarVisible && !isMobile ? `${sidebarWidth}px` : "0px"
     document.documentElement.style.setProperty("--sidebar-width", currentWidth)
   }, [sidebarWidth, isSidebarVisible, isMobile])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let active = true
+
+    const loadBadges = async () => {
+      try {
+        const promises = [api.get("api/production/review-list/")]
+        if (isAdmin) promises.push(api.get("api/admin/pending-users/"))
+
+        const results = await Promise.allSettled(promises)
+        if (!active) return
+        if (results[0].status === "fulfilled" && Array.isArray(results[0].value.data)) {
+          setReviewQueueCount(results[0].value.data.length)
+        }
+        if (isAdmin && results[1]?.status === "fulfilled" && Array.isArray(results[1].value.data)) {
+          setPendingApprovals(results[1].value.data.length)
+        }
+      } catch {
+        // Silencioso
+      }
+    }
+
+    loadBadges()
+    const handleRefresh = () => loadBadges()
+    window.addEventListener("aprovacoesAtualizadas", handleRefresh)
+    window.addEventListener("perfilAtualizado", handleRefresh)
+    return () => {
+      active = false
+      window.removeEventListener("aprovacoesAtualizadas", handleRefresh)
+      window.removeEventListener("perfilAtualizado", handleRefresh)
+    }
+  }, [isAuthenticated, isAdmin])
 
   const startResizing = useCallback((e) => {
     if (isMobile) return
@@ -59,9 +95,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
       localStorage.setItem("teia_sidebar_width", String(newWidth))
     }
 
-    const handleMouseUp = () => {
-      setIsResizing(false)
-    }
+    const handleMouseUp = () => setIsResizing(false)
 
     document.body.style.userSelect = "none"
     document.body.style.cursor = "col-resize"
@@ -77,31 +111,24 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
   }, [isResizing])
 
   const handleHideSidebar = () => {
-    if (isMobile && onClose) {
-      onClose()
-    } else if (onToggle) {
-      onToggle()
-    } else {
-      setDesktopHidden(true)
-    }
+    if (isMobile && onClose) onClose()
+    else if (onToggle) onToggle()
+    else setDesktopHidden(true)
   }
 
   const handleOpenSidebar = () => {
-    if (onToggle) {
-      onToggle()
-    } else {
-      setDesktopHidden(false)
-    }
+    if (onToggle) onToggle()
+    else setDesktopHidden(false)
   }
 
-  const baseLinkClass = "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 border truncate"
-  const inactiveLinkClass = "border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
-  const activeLinkClass = "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800/50 text-[#1565C0] dark:text-blue-400"
+  const baseLinkClass = "flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 border"
+  const inactiveLinkClass = "border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100"
+  const activeLinkClass = "bg-blue-50 dark:bg-blue-900/25 border-blue-200 dark:border-blue-800/60 text-[#1565C0] dark:text-blue-400 shadow-sm"
 
   return (
     <>
-      {/* Botão flutuante para reabrir a Sidebar quando escondida no Desktop */}
-      {!isMobile && !isSidebarVisible && (
+      {/* Fallback apenas se usado fora do Dashboard controlado */}
+      {!isMobile && !isSidebarVisible && !onToggle && (
         <button
           onClick={handleOpenSidebar}
           title="Mostrar menu lateral"
@@ -119,114 +146,134 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
           isSidebarVisible ? "translate-x-0 shadow-2xl md:shadow-none" : "-translate-x-full"
         }`}
       >
-        {/* --- LOGO AREA + BOTÃO DE ESCONDER --- */}
+        {/* Logo + Recolher */}
         <div className="h-[75px] shrink-0 flex items-center justify-between px-5 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 shrink-0 rounded-full bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800/50 shadow-sm">
-              <SpiderWebIcon size={24} />
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800/50 shadow-sm">
+              <SpiderWebIcon size={22} />
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white truncate">
-              T.E.I.A
-            </h1>
+            <div className="min-w-0">
+              <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none truncate">
+                T.E.I.A
+              </h1>
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                UnB • Docentes
+              </span>
+            </div>
           </div>
 
           <button
             onClick={handleHideSidebar}
-            title="Esconder barra lateral"
+            title={isMobile ? "Fechar menu" : "Esconder barra lateral"}
             className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
           >
             {isMobile ? <X size={20} /> : <PanelLeftClose size={20} />}
           </button>
         </div>
 
-        {/* --- NAVEGAÇÃO --- */}
-        <nav className="flex-1 overflow-y-auto py-6 px-4 scrollbar-thin flex flex-col gap-8">
+        {/* Navegação */}
+        <nav className="flex-1 overflow-y-auto py-5 px-3.5 scrollbar-thin flex flex-col gap-6">
           <div>
-            <p className="px-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 truncate">
+            <p className="px-3.5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2.5 truncate">
               Menu Principal
             </p>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-1">
               <li>
                 <NavLink to="/dashboard" end onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <LayoutDashboard size={20} className="shrink-0" /> <span className="truncate">Início</span>
+                  <span className="flex items-center gap-3 min-w-0"><LayoutDashboard size={19} className="shrink-0" /> <span className="truncate">Início</span></span>
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/dashboard/catalogar" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <FilePlus2 size={20} className="shrink-0" /> <span className="truncate">Catalogar Produção</span>
+                  <span className="flex items-center gap-3 min-w-0"><FilePlus2 size={19} className="shrink-0" /> <span className="truncate">Catalogar Produção</span></span>
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/dashboard/minhas-producoes" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <FolderOpen size={20} className="shrink-0" /> <span className="truncate">Minhas Produções</span>
+                  <span className="flex items-center gap-3 min-w-0"><FolderOpen size={19} className="shrink-0" /> <span className="truncate">Minhas Produções</span></span>
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/dashboard/revisao" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <Scale size={20} className="shrink-0" /> <span className="truncate">Revisão (Duplo-Cego)</span>
+                  <span className="flex items-center gap-3 min-w-0"><Scale size={19} className="shrink-0" /> <span className="truncate">Revisão (Duplo-Cego)</span></span>
+                  {reviewQueueCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 dark:bg-blue-900/50 text-[#1565C0] dark:text-blue-300 shrink-0">
+                      {reviewQueueCount > 99 ? "99+" : reviewQueueCount}
+                    </span>
+                  )}
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/dashboard/forum" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <MessageSquare size={20} className="shrink-0" /> <span className="truncate">Fórum e Dúvidas</span>
+                  <span className="flex items-center gap-3 min-w-0"><MessageSquare size={19} className="shrink-0" /> <span className="truncate">Fórum e Dúvidas</span></span>
                 </NavLink>
               </li>
               <li>
                 <NavLink to="/dashboard/ranking" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <Trophy size={20} className="shrink-0" /> <span className="truncate">Hall da Fama</span>
+                  <span className="flex items-center gap-3 min-w-0"><Trophy size={19} className="shrink-0" /> <span className="truncate">Hall da Fama</span></span>
                 </NavLink>
               </li>
             </ul>
           </div>
 
-          {isSuperUser && (
+          {isAdmin && (
             <div>
-              <p className="px-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 truncate">
+              <p className="px-3.5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2.5 truncate">
                 Administração
               </p>
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-1">
                 <li>
                   <NavLink to="/dashboard/central-admin" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                    <Settings size={20} className="shrink-0" /> <span className="truncate">Central do Admin</span>
+                    <span className="flex items-center gap-3 min-w-0"><Settings size={19} className="shrink-0" /> <span className="truncate">Central do Admin</span></span>
+                    {pendingApprovals > 0 && (
+                      <span title={`${pendingApprovals} conta(s) pendente(s)`} className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700/60 shrink-0">
+                        {pendingApprovals}
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               </ul>
             </div>
           )}
 
-          <div className="mt-auto pt-6 border-t border-slate-100 dark:border-slate-800">
-            <ul className="flex flex-col gap-1.5">
+          <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
+            <ul className="flex flex-col gap-1">
+              <li>
+                <NavLink to="/perfil" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
+                  <span className="flex items-center gap-3 min-w-0"><User size={19} className="shrink-0" /> <span className="truncate">Meu Perfil</span></span>
+                </NavLink>
+              </li>
               <li>
                 <a href="https://forms.gle/hTbpQGN9zHkFXEHk6" target="_blank" rel="noopener noreferrer" onClick={isMobile ? onClose : undefined} className={`${baseLinkClass} ${inactiveLinkClass}`}>
-                  <ClipboardList size={20} className="shrink-0" /> <span className="truncate">Avaliar o Sistema</span>
+                  <span className="flex items-center gap-3 min-w-0"><ClipboardList size={19} className="shrink-0" /> <span className="truncate">Avaliar o Sistema</span></span>
                 </a>
               </li>
               <li>
                 <NavLink to="/dashboard/ajuda" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
-                  <LifeBuoy size={20} className="shrink-0" /> <span className="truncate">Ajuda e Suporte</span>
+                  <span className="flex items-center gap-3 min-w-0"><LifeBuoy size={19} className="shrink-0" /> <span className="truncate">Ajuda e Suporte</span></span>
                 </NavLink>
               </li>
             </ul>
           </div>
         </nav>
 
-        {/* --- FOOTER CARD --- */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 shrink-0">
-          <div className="w-full bg-gradient-to-br from-[#1565C0] to-blue-500 dark:from-blue-700 dark:to-blue-900 rounded-xl p-4 shadow-md shadow-blue-500/20 text-center relative overflow-hidden">
-            <div className="absolute top-[-20%] right-[-10%] w-16 h-16 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
-            <h4 className="text-white font-black text-sm tracking-wide mb-1">T.E.I.A</h4>
-            <p className="text-blue-100/80 text-[11px] font-medium leading-tight">
+        {/* Footer */}
+        <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 shrink-0">
+          <div className="w-full bg-gradient-to-br from-[#1565C0] to-blue-600 dark:from-blue-700 dark:to-blue-900 rounded-xl p-3.5 shadow-md shadow-blue-500/20 text-center relative overflow-hidden">
+            <div className="absolute top-[-20%] right-[-10%] w-16 h-16 rounded-full bg-white/10 blur-xl pointer-events-none" />
+            <h4 className="text-white font-black text-sm tracking-wide mb-0.5">T.E.I.A</h4>
+            <p className="text-blue-100/85 text-[11px] font-medium leading-tight">
               Tecendo a Educação com Inteligência Artificial
             </p>
           </div>
         </div>
 
-        {/* --- ALÇA DE REDIMENSIONAMENTO (DRAG HANDLE PARA COMPUTADOR) --- */}
+        {/* Alça de redimensionamento */}
         {!isMobile && (
           <div
             onMouseDown={startResizing}
             title="Arraste para ajustar a largura"
-            className={`absolute top-0 right-0 w-1.5 h-full cursor-col-resize group hover:bg-[#1565C0]/60 transition-colors ${
+            className={`absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-[#1565C0]/60 transition-colors ${
               isResizing ? "bg-[#1565C0]" : "bg-transparent"
             }`}
           />

@@ -548,16 +548,16 @@ export default function PoliticaDePrivacidade() {
               </p>
               <ul className="space-y-2 mb-4">
                 {[
-                  "Criptografia de senhas com bcrypt (custo 12) e dados em trânsito via TLS 1.2+",
-                  "JWT com rotação de refresh token (30min access / 7 dias refresh) em cookie HttpOnly, Secure, SameSite=Strict",
-                  "Proteção CSRF via Double Submit Cookie pattern",
-                  "Rate limiting e throttling por endpoint (login, registro, IA, reset senha)",
-                  "Proteção SSRF no WeasyPrint (validação de URLs, allowlist de domínios)",
-                  "Mascaramento de PII em logs (e-mail, telefone, IP parcial)",
-                  "Controle de acesso baseado em funções (RBAC) e princípio do menor privilégio",
-                  "Backups criptografados diários com retenção de 30 dias e testes de restauração mensais",
-                  "Monitoramento de logs, detecção de anomalias e alertas de segurança",
-                  "Headers de segurança: CSP com nonces, HSTS, X-Frame-Options, Referrer-Policy",
+                  "Armazenamento seguro de senhas com hash PBKDF2-SHA256 (padrão Django) e dados em trânsito via TLS 1.2+",
+                  "JWT com rotação e blacklist de refresh token (45 min access em memória / 7 dias refresh em cookie HttpOnly, Secure, SameSite=Strict)",
+                  "Proteção CSRF e validação estrita de CORS com lista explícita de origens permitidas",
+                  "Rate limiting e throttling por endpoint (login, registro, IA, reset de senha)",
+                  "Proteção SSRF no WeasyPrint (base_url=None) e validação de uploads via magic bytes e MIME real (incluindo avatar)",
+                  "Mascaramento de PII em logs/CRM e trilha de auditoria LGPD sem retenção de PII pós-exclusão",
+                  "Controle de acesso baseado em funções (RBAC) com áreas exclusivas para Administrador Master",
+                  "Backups com política de rotação 7/4/12/5 (diário/semanal/mensal/anual) e validação de integridade SHA-256",
+                  "Logging estruturado em JSON com rastreabilidade via X-Request-ID",
+                  "Headers de segurança: CSP, HSTS, X-Frame-Options, X-Content-Type-Options e Referrer-Policy",
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
                     <Lock
@@ -623,20 +623,20 @@ export default function PoliticaDePrivacidade() {
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                     <tr>
-                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Dados de conta (nome, e-mail, disciplina, escola)</td>
-                      <td className="px-4 py-3">Enquanto a conta estiver ativa + 30 dias após exclusão</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Art. 15 LGPD; Execução de contrato</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação / Anonimização</td>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Dados de conta (nome, e-mail, disciplina, escola, avatar)</td>
+                      <td className="px-4 py-3">Conta ativa + <strong>30 dias em quarentena (Limbo)</strong> após pedido de exclusão</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Art. 15 e Art. 18 LGPD; Execução de contrato</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação definitiva (ou restauração se o titular retornar no login)</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Senha (hash bcrypt)</td>
-                      <td className="px-4 py-3">Enquanto a conta estiver ativa</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Art. 15 LGPD; Segurança</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação imediata</td>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Senha (hash PBKDF2-SHA256)</td>
+                      <td className="px-4 py-3">Enquanto a conta estiver ativa (+ quarentena)</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Art. 15 e Art. 46 LGPD; Segurança</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação definitiva com a conta</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Logs de acesso (IP, timestamp, user-agent)</td>
-                      <td className="px-4 py-3">6 (seis) meses</td>
+                      <td className="px-4 py-3">6 (seis) meses (mínimo 180 dias)</td>
                       <td className="px-4 py-3 text-slate-500 text-xs">Art. 15 Marco Civil da Internet</td>
                       <td className="px-4 py-3 text-slate-500 text-xs">Eliminação automática</td>
                     </tr>
@@ -644,57 +644,64 @@ export default function PoliticaDePrivacidade() {
                       <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Registros de consentimento (LGPD Art. 8º)</td>
                       <td className="px-4 py-3">5 (cinco) anos após última interação</td>
                       <td className="px-4 py-3 text-slate-500 text-xs">Art. 8º LGPD; Obrigação legal</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Arquivamento seguro</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Arquivamento auditável</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Produções didáticas (conteúdo)</td>
-                      <td className="px-4 py-3">Indeterminado (acervo público)</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Legítimo interesse; Pesquisa</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Anonimização irreversível</td>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Produções didáticas aprovadas</td>
+                      <td className="px-4 py-3">Permanente no acervo comunitário</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Art. 12 LGPD; Interesse pedagógico/pesquisa</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Anonimização irreversível (autor e escola dissociados)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Produções não aprovadas (rascunhos / em revisão)</td>
+                      <td className="px-4 py-3">Enquanto a conta estiver ativa (90 dias se inativos)</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Art. 15 e Art. 16 LGPD (Minimização)</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação definitiva com anexos do disco</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Avaliações e pareceres (duplo-cego)</td>
-                      <td className="px-4 py-3">5 (cinco) anos</td>
+                      <td className="px-4 py-3">Permanente vinculado à produção</td>
                       <td className="px-4 py-3 text-slate-500 text-xs">Execução de contrato; Pesquisa</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Anonimização</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Anonimização definitiva do revisor</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Fórum (tópicos, comentários)</td>
-                      <td className="px-4 py-3">Enquanto a conta ativa + anonimização</td>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Fórum (tópicos e comentários)</td>
+                      <td className="px-4 py-3">Conta ativa + acervo anonimizado</td>
                       <td className="px-4 py-3 text-slate-500 text-xs">Legítimo interesse</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Anonimização do autor</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Anonimização definitiva do autor</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Dados de gamificação (XP, conquistas, histórico)</td>
-                      <td className="px-4 py-3">Enquanto a conta ativa</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Execução de contrato</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação / Anonimização</td>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Gamificação (XP, conquistas) e Notificações</td>
+                      <td className="px-4 py-3">XP: conta ativa / Notificações: 90d lidas, 365d não lidas</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Execução de contrato / Legítimo interesse</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Eliminação definitiva</td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Backups criptografados</td>
-                      <td className="px-4 py-3">30 (trinta) dias</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Segurança da informação</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">Rotação automática</td>
+                      <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">Backups (Banco de Dados e Mídia)</td>
+                      <td className="px-4 py-3">Política 7/4/12/5 (7 diários, 4 semanais, 12 mensais, 5 anuais)</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Segurança da informação e continuidade</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">Rotação e eliminação automática</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
-                <p className="font-black text-slate-800 dark:text-slate-200 mb-2 uppercase text-xs tracking-wider">
-                  Eliminação e Anonimização
+              <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+                <p className="font-black text-slate-800 dark:text-slate-200 uppercase text-xs tracking-wider">
+                  Período de Arrependimento (Limbo de 30 Dias) e Anonimização Permanente
                 </p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 mb-3">
-                  O Usuário pode solicitar a exclusão da conta a qualquer momento. Seus dados
-                  pessoais diretos (nome, e-mail) serão <strong>eliminados</strong>. As produções
-                  públicas permanecerão no acervo, passando por processo de{" "}
-                  <strong>anonimização irreversível</strong> (Art. 12 da LGPD), dissociando
-                  definitivamente o nome e e-mail do conteúdo.
+                <p className="text-sm text-slate-700 dark:text-slate-300">
+                  Ao solicitar a exclusão da conta em <strong>Perfil → Encerramento de Conta</strong>, ela entra em quarentena por <strong>30 (trinta) dias</strong> antes da remoção definitiva, gerando um protocolo de acompanhamento. Se o docente mudar de ideia nesse prazo, basta tentar entrar novamente na tela de login e confirmar o cancelamento do pedido para reaver todos os acessos imediatamente.
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-                  Contudo, informações como escola, disciplina e relato de experiência podem
-                  permitir reidentificação indireta; nesses casos, a Plataforma empregará técnicas
-                  adicionais de supressão ou generalização.
+                <p className="text-sm text-slate-700 dark:text-slate-300">
+                  Encerrados os 30 dias (ou efetivada a exclusão definitiva), seus dados pessoais diretos (nome, e-mail, escola, foto de perfil, XP e conquistas) e rascunhos não aprovados são <strong>eliminados permanentemente</strong>. As <strong>produções aprovadas na comunidade</strong> permanecem disponíveis no acervo educacional passando por <strong>anonimização irreversível (Art. 12 da LGPD)</strong>, dissociando definitivamente sua conta (<code className="font-mono">user=NULL</code>), ocultando a autoria e generalizando a instituição para <em>&ldquo;Escola não informada&rdquo;</em>.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/retencao")}
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline bg-transparent border-none p-0 cursor-pointer"
+                >
+                  Consultar a Política Completa de Retenção e Eliminação de Dados →
+                </button>
               </div>
             </section>
 
@@ -745,7 +752,7 @@ export default function PoliticaDePrivacidade() {
                 entender como ela é usada e melhorar sua experiência. Conforme a LGPD e as diretrizes da ANPD,
                 o consentimento para cookies não essenciais deve ser <strong>livre, informado, específico e
                 inequívoco</strong>. Você pode gerenciar suas preferências a qualquer momento no banner de
-                cookies ou em <strong>Perfil → Conta → Preferências de Privacidade</strong>.
+                cookies ou em <strong>Perfil → Privacidade & Cookies</strong>.
               </p>
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 mb-4">
                 <table className="w-full text-sm">
@@ -886,10 +893,16 @@ export default function PoliticaDePrivacidade() {
               <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
                 Consulte também nossos Termos de Uso e Propriedade Intelectual.
               </p>
-              <div className="flex justify-center">
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  onClick={() => navigate("/retencao")}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-lg transition-colors shadow-sm border-none cursor-pointer"
+                >
+                  Ver Política de Retenção
+                </button>
                 <button
                   onClick={() => navigate("/termos")}
-                  className="bg-[#1565C0] hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-lg transition-colors shadow-sm"
+                  className="bg-[#1565C0] hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-lg transition-colors shadow-sm border-none cursor-pointer"
                 >
                   Ver Termos de Uso
                 </button>

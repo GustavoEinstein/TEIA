@@ -7,11 +7,13 @@ from pathlib import Path
 from datetime import timedelta
 from dotenv import load_dotenv
 
-# Carrega as variáveis de ambiente do arquivo .env
-load_dotenv()
-
 # Constrói os caminhos base do projeto. BASE_DIR = .../TEIA/backend
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carrega variáveis de ambiente garantindo leitura independente do diretório de execução (CWD):
+# 1) backend/.env (prioritário) e 2) raiz do projeto (.env)
+load_dotenv(BASE_DIR / '.env')
+load_dotenv(BASE_DIR.parent / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-substitua-esta-chave-em-producao')
@@ -84,13 +86,31 @@ WSGI_APPLICATION = 'TCC_DjangoScrumKipo.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Suporta PostgreSQL em produção (via DB_ENGINE=postgresql) e SQLite por padrão em dev
+DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite').lower()
+if DB_ENGINE in ('postgres', 'postgresql'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('POSTGRES_DB', 'teia'),
+            'USER': os.environ.get('POSTGRES_USER', 'teia'),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+            'CONN_MAX_AGE': 60,
+        }
     }
-}
+else:
+    _sqlite_path = os.environ.get('SQLITE_PATH')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': Path(_sqlite_path) if _sqlite_path else (BASE_DIR / 'db.sqlite3'),
+            'OPTIONS': {
+                'timeout': 30,
+            },
+        }
+    }
 
 
 # Password validation
@@ -244,19 +264,44 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'kipo_playground', 'media')
 
 
 # ============================================================================
-# 4. CONFIGURAÇÕES DE E-MAIL (Recuperação de Senha)
+# 4. CONFIGURAÇÕES DE E-MAIL (Recuperação de Senha e Notificações LGPD)
 # ============================================================================
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+def _clean_env_str(key, default=''):
+    val = os.environ.get(key)
+    if val is None:
+        return default
+    return str(val).strip().strip('"').strip("'")
 
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True      # Porta 587 usa STARTTLS
-EMAIL_USE_SSL = False     # SSL implícito usa porta 465
+EMAIL_BACKEND = _clean_env_str('EMAIL_BACKEND', 'kipo_playground.email_backend.ResilientSMTPEmailBackend')
+EMAIL_HOST = _clean_env_str('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(_clean_env_str('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = _clean_env_str('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+EMAIL_USE_SSL = _clean_env_str('EMAIL_USE_SSL', 'False').lower() in ('true', '1', 'yes')
+EMAIL_TIMEOUT = int(_clean_env_str('EMAIL_TIMEOUT', '20'))
 
-# Puxando as credenciais de forma segura do arquivo .env!
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL')
+# Puxando as credenciais de forma segura do .env (remove aspas acidentais e espaços de App Password Gmail)
+EMAIL_HOST_USER = _clean_env_str('EMAIL_HOST_USER', '')
+_raw_email_password = _clean_env_str('EMAIL_HOST_PASSWORD', '')
+if EMAIL_HOST == 'smtp.gmail.com' and len(_raw_email_password.replace(' ', '')) == 16:
+    EMAIL_HOST_PASSWORD = _raw_email_password.replace(' ', '')
+else:
+    EMAIL_HOST_PASSWORD = _raw_email_password
+
+DEFAULT_FROM_EMAIL = _clean_env_str('DEFAULT_FROM_EMAIL', '') or EMAIL_HOST_USER or 'noreply@teia.unb.br'
+
+# ============================================================================
+# 4B. CACHE COMPARTILHADO ENTRE WORKERS GUNICORN (Tokens de Reset & Throttling)
+# ============================================================================
+# FileBasedCache garante que tokens salvos no Worker 1 sejam lidos no Worker 2/3
+_cache_dir = Path(os.environ.get('DJANGO_CACHE_DIR', '/tmp/teia_django_cache'))
+_cache_dir.mkdir(parents=True, exist_ok=True)
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': str(_cache_dir),
+        'TIMEOUT': 3600,
+    }
+}
 
 # Configurações do modelo local (Ollama)
 LOCAL_LLM_URL = os.getenv('LOCAL_LLM_URL', 'http://127.0.0.1:11434/v1')
@@ -270,6 +315,24 @@ UNB_API_KEY = os.getenv('UNB_API_KEY', '')
 
 # Frontend URL (para links de reset de senha, etc.)
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+
+# ============================================================================
+# 5B. BACKUP, CRIPTOGRAFIA E INTEGRAÇÃO GOOGLE DRIVE (LGPD Art. 46)
+# ============================================================================
+# Pastas de destino no Google Drive
+GDRIVE_BACKUP_FOLDER_ID = os.getenv('GDRIVE_BACKUP_FOLDER_ID', '14KJuhNB8JyTFWoYbzX5him4TlwAvPOgB')
+GDRIVE_AUDIT_FOLDER_ID = os.getenv('GDRIVE_AUDIT_FOLDER_ID', '1YsrGgA8im-SUP0YzQ8A9mP91uU0TKQiq')
+
+# Autenticação OAuth2 (conta pessoal Gmail - recomendado) ou Service Account (Workspace)
+GDRIVE_CLIENT_SECRETS_FILE = os.getenv('GDRIVE_CLIENT_SECRETS_FILE', str(BASE_DIR.parent / 'secrets' / 'gdrive_client_secret.json'))
+GDRIVE_TOKEN_FILE = os.getenv('GDRIVE_TOKEN_FILE', str(BASE_DIR.parent / 'secrets' / 'gdrive_token.json'))
+GDRIVE_SERVICE_ACCOUNT_FILE = os.getenv('GDRIVE_SERVICE_ACCOUNT_FILE', '')
+
+# Chave Fernet (AES) para criptografar backups antes de enviar ao Google Drive (opcional, altamente recomendado)
+# Gerar com: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+BACKUP_ENCRYPTION_KEY = os.getenv('BACKUP_ENCRYPTION_KEY', '')
+BACKUP_AUTO_UPLOAD_DRIVE = os.getenv('BACKUP_AUTO_UPLOAD_DRIVE', 'True') == 'True'
+BACKUP_DRIVE_MAX_FILES = int(os.getenv('BACKUP_DRIVE_MAX_FILES', '60'))
 
 
 # ============================================================================

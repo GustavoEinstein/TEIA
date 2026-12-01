@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useCallback } from "react"
 import api from "../services/api"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
+import { Alert } from "../utils/alerts"
 import {
   Search,
   Bot,
@@ -15,16 +16,47 @@ import {
   Trophy,
   Scale,
   ArrowRight,
+  Heart,
+  Bookmark,
+  Copy,
+  SlidersHorizontal,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
 } from "lucide-react"
+
+const PAGE_SIZE = 12
 
 const MainContent = () => {
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
-  const [searchTerm, setSearchTerm] = useState("")
-  const [producoes, setProducoes] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
 
-  // Deriva informações do header diretamente do contexto de autenticação (memória)
+  // Filtros e paginação no servidor
+  const [searchInput, setSearchInput] = useState("")
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [disciplinaFilter, setDisciplinaFilter] = useState("")
+  const [nivelFilter, setNivelFilter] = useState("")
+  const [iaFilter, setIaFilter] = useState("")
+  const [bnccFilter, setBnccFilter] = useState("")
+  const [orderBy, setOrderBy] = useState("recentes")
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
+  const [page, setPage] = useState(1)
+
+  const [producoes, setProducoes] = useState([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const [favoritesTotal, setFavoritesTotal] = useState(0)
+  const [availableFilters, setAvailableFilters] = useState({
+    disciplinas: [],
+    niveis: [],
+    modelos_ia: [],
+    categorias: [],
+  })
+  const [isLoading, setIsLoading] = useState(true)
+  const [adaptingId, setAdaptingId] = useState(null)
+
   const headerInfo = React.useMemo(() => {
     if (!isAuthenticated || !user) {
       return {
@@ -32,48 +64,199 @@ const MainContent = () => {
         disciplina: "Geral",
         pontos: 0,
         nivel: "🌱 Prof. Conectado(a)",
+        progressoPct: 0,
+        progressoLabel: "0 / 100 XP",
       }
     }
 
-    // Pega o primeiro nome do username (ex: "Maria Silva" -> "Maria")
     const fullName = user.username || "Professor"
     const firstName = fullName.split(" ")[0]
 
     return {
-      firstName: firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase(),
-      disciplina: user.disciplina && user.disciplina !== "Outra" ? user.disciplina : "Geral",
+      firstName:
+        firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase(),
+      disciplina:
+        user.disciplina && user.disciplina !== "Outra"
+          ? user.disciplina
+          : "Geral",
       pontos: user.pontos || 0,
       nivel: user.nivel || "🌱 Prof. Conectado(a)",
+      progressoPct: Math.min(100, Math.max(0, user.progresso?.porcentagem ?? 0)),
+      progressoLabel: user.progresso?.label || `${user.pontos || 0} XP`,
     }
   }, [isAuthenticated, user])
 
+  // Debounce da busca textual para evitar excesso de requisições
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await api.get("api/public/feed/")
-        setProducoes(response.data)
-      } catch (error) {
-        console.error("Erro ao carregar feed:", error)
-      } finally {
-        setIsLoading(false)
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim())
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  const fetchFeed = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const params = {
+        paginated: 1,
+        page,
+        page_size: PAGE_SIZE,
+        order: orderBy,
       }
+      if (debouncedSearch) params.q = debouncedSearch
+      if (disciplinaFilter) params.disciplina = disciplinaFilter
+      if (nivelFilter) params.nivel = nivelFilter
+      if (iaFilter) params.ia = iaFilter
+      if (bnccFilter.trim()) params.bncc = bnccFilter.trim()
+      if (onlyFavorites) params.only_favorites = 1
+
+      const response = await api.get("api/public/feed/", { params })
+      const payload = response.data
+      if (Array.isArray(payload)) {
+        setProducoes(payload)
+        setTotalCount(payload.length)
+        setTotalPages(1)
+      } else {
+        setProducoes(payload.results || [])
+        setTotalCount(payload.count ?? 0)
+        setTotalPages(payload.total_pages ?? 1)
+        setFavoritesTotal(payload.favorites_total ?? 0)
+        if (payload.available_filters) {
+          setAvailableFilters(payload.available_filters)
+        }
+      }
+    } catch (error) {
+      console.error("Erro ao carregar feed:", error)
+    } finally {
+      setIsLoading(false)
     }
+  }, [
+    page,
+    orderBy,
+    debouncedSearch,
+    disciplinaFilter,
+    nivelFilter,
+    iaFilter,
+    bnccFilter,
+    onlyFavorites,
+  ])
 
-    fetchData()
-  }, [])
+  useEffect(() => {
+    fetchFeed()
+  }, [fetchFeed])
 
-  const filteredProducoes = producoes.filter(
-    (item) =>
-      item.titulo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.disciplina?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.modelo_ia?.toLowerCase().includes(searchTerm.toLowerCase()),
+  const hasActiveFilters = Boolean(
+    debouncedSearch ||
+      disciplinaFilter ||
+      nivelFilter ||
+      iaFilter ||
+      bnccFilter.trim() ||
+      onlyFavorites ||
+      orderBy !== "recentes",
   )
+
+  const clearAllFilters = () => {
+    setSearchInput("")
+    setDebouncedSearch("")
+    setDisciplinaFilter("")
+    setNivelFilter("")
+    setIaFilter("")
+    setBnccFilter("")
+    setOrderBy("recentes")
+    setOnlyFavorites(false)
+    setPage(1)
+  }
+
+  const handleToggleLike = async (e, id) => {
+    e.stopPropagation()
+    // Atualização otimista
+    setProducoes((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              liked_by_me: !item.liked_by_me,
+              likes: Math.max(0, (item.likes || 0) + (item.liked_by_me ? -1 : 1)),
+            }
+          : item,
+      ),
+    )
+    try {
+      const res = await api.post(`api/production/${id}/like/`)
+      setProducoes((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                liked_by_me: res.data.liked,
+                likes: res.data.likes_count,
+              }
+            : item,
+        ),
+      )
+    } catch {
+      fetchFeed()
+    }
+  }
+
+  const handleToggleFavorite = async (e, id) => {
+    e.stopPropagation()
+    const target = producoes.find((p) => p.id === id)
+    const wasFav = Boolean(target?.favorited_by_me)
+
+    setProducoes((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              favorited_by_me: !wasFav,
+              favorites_count: Math.max(
+                0,
+                (item.favorites_count || 0) + (wasFav ? -1 : 1),
+              ),
+            }
+          : item,
+      ),
+    )
+    setFavoritesTotal((prev) => Math.max(0, prev + (wasFav ? -1 : 1)))
+
+    try {
+      const res = await api.post(`api/production/${id}/favorite/`)
+      if (onlyFavorites && !res.data.favorited) {
+        setProducoes((prev) => prev.filter((item) => item.id !== id))
+        setTotalCount((c) => Math.max(0, c - 1))
+      }
+    } catch {
+      fetchFeed()
+    }
+  }
+
+  const handleAdaptProduction = async (e, item) => {
+    e.stopPropagation()
+    setAdaptingId(item.id)
+    try {
+      const res = await api.post(`api/production/${item.id}/duplicate/`)
+      Alert.toast(
+        "Prática adaptada! Abrindo rascunho para sua turma...",
+        "success",
+      )
+      navigate(`/dashboard/editar-producao/${res.data.id}`)
+    } catch {
+      Alert.erro(
+        "Erro ao adaptar",
+        "Não foi possível criar uma cópia desta prática no momento.",
+      )
+    } finally {
+      setAdaptingId(null)
+    }
+  }
 
   return (
     <div className="w-full flex flex-col overflow-x-hidden min-h-screen bg-[#F4F7FE] dark:bg-slate-950 transition-colors duration-200 pb-16">
-      {/* 1. BANNER AZUL ORIGINAL */}
+      {/* 1. BANNER AZUL */}
       <div className="w-full bg-[#1565C0] dark:bg-gradient-to-r dark:from-slate-900 dark:to-[#1E3A8A] text-white px-5 py-8 md:py-10 rounded-b-[20px] shadow-[0_4px_20px_rgba(15,23,42,0.15)] mb-6">
-        <div className="max-w-[700px] w-full mx-auto text-center">
+        <div className="max-w-[740px] w-full mx-auto text-center">
           <h1 className="text-2xl md:text-[32px] font-extrabold tracking-tight mb-2.5">
             Olá, Professor(a) {headerInfo.firstName}!
           </h1>
@@ -83,27 +266,40 @@ const MainContent = () => {
               : "Explore produções validadas pela comunidade."}
           </p>
 
-          <div className="relative w-full max-w-[600px] mx-auto">
+          <div className="relative w-full max-w-[640px] mx-auto">
             <input
               type="text"
-              placeholder="Pesquise por disciplina, tema ou IA..."
-              className="w-full bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder-slate-400 rounded-full py-3.5 pl-5 pr-12 text-[15px] font-medium border border-slate-200 dark:border-slate-700 shadow-[0_4px_15px_rgba(0,0,0,0.1)] outline-none"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label="Pesquisar produções da comunidade"
+              placeholder="Pesquise por título, código BNCC (ex: EF09HI01), disciplina ou IA..."
+              className="w-full bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder-slate-400 rounded-full py-3.5 pl-5 pr-12 text-[15px] font-medium border border-slate-200 dark:border-slate-700 shadow-[0_4px_15px_rgba(0,0,0,0.1)] outline-none focus:ring-2 focus:ring-blue-300"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
             />
-            <Search
-              size={20}
-              className="absolute right-5 top-1/2 -translate-y-1/2 text-[#1565C0] dark:text-blue-400 pointer-events-none"
-            />
+            {searchInput ? (
+              <button
+                type="button"
+                aria-label="Limpar busca"
+                onClick={() => setSearchInput("")}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-transparent border-none cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            ) : (
+              <Search
+                size={20}
+                className="absolute right-5 top-1/2 -translate-y-1/2 text-[#1565C0] dark:text-blue-400 pointer-events-none"
+              />
+            )}
           </div>
         </div>
       </div>
 
       {/* 2. CONTEÚDO: CENTRAL DA COMUNIDADE + 3 GADGETS LATERAIS */}
       <div className="w-full max-w-[1650px] mx-auto px-4 md:px-8 flex flex-col lg:flex-row gap-6 items-start">
-        {/* ESQUERDA: Card Original "Central da Comunidade" */}
+        {/* ESQUERDA: Central da Comunidade */}
         <div className="flex-1 w-full min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-5 md:p-7">
-          <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-200 dark:border-slate-800">
+          {/* Cabeçalho e atalhos rápidos */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <BookOpen
                 size={22}
@@ -112,32 +308,257 @@ const MainContent = () => {
               <h2 className="text-lg md:text-[22px] font-extrabold text-slate-900 dark:text-white m-0">
                 Central da Comunidade
               </h2>
+              <span className="bg-blue-50 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-400 px-3 py-1 rounded-full text-xs font-bold">
+                {totalCount}
+              </span>
             </div>
-            <span className="bg-blue-50 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-400 px-3 py-1 rounded-full text-xs font-bold">
-              {filteredProducoes.length}
-            </span>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyFavorites((v) => !v)
+                  setPage(1)
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  onlyFavorites
+                    ? "bg-amber-50 dark:bg-amber-900/30 border-amber-400 text-amber-700 dark:text-amber-300"
+                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                }`}
+              >
+                <Bookmark
+                  size={14}
+                  className={onlyFavorites ? "fill-amber-500 text-amber-500" : ""}
+                />
+                Salvas p/ minha aula
+                <span className="bg-white/80 dark:bg-slate-900/70 px-1.5 py-0.5 rounded-md text-[10px]">
+                  {favoritesTotal}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowAdvancedFilters((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  showAdvancedFilters ||
+                  disciplinaFilter ||
+                  nivelFilter ||
+                  iaFilter ||
+                  bnccFilter
+                    ? "bg-blue-50 dark:bg-blue-900/30 border-[#1565C0] text-[#1565C0] dark:text-blue-400"
+                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                }`}
+              >
+                <SlidersHorizontal size={14} /> Filtros
+              </button>
+
+              <select
+                aria-label="Ordenar produções"
+                value={orderBy}
+                onChange={(e) => {
+                  setOrderBy(e.target.value)
+                  setPage(1)
+                }}
+                className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
+              >
+                <option value="recentes">Mais recentes</option>
+                <option value="populares">Mais curtidas</option>
+                <option value="titulo">Ordem alfabética (A-Z)</option>
+              </select>
+            </div>
           </div>
 
+          {/* Barra de filtros combinados */}
+          {showAdvancedFilters && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-800 mb-5">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                  Disciplina
+                </label>
+                <select
+                  value={disciplinaFilter}
+                  onChange={(e) => {
+                    setDisciplinaFilter(e.target.value)
+                    setPage(1)
+                  }}
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"
+                >
+                  <option value="">Todas as disciplinas</option>
+                  {availableFilters.disciplinas.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                  Etapa / Nível
+                </label>
+                <select
+                  value={nivelFilter}
+                  onChange={(e) => {
+                    setNivelFilter(e.target.value)
+                    setPage(1)
+                  }}
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"
+                >
+                  <option value="">Todos os níveis</option>
+                  {availableFilters.niveis.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                  Ferramenta de IA
+                </label>
+                <select
+                  value={iaFilter}
+                  onChange={(e) => {
+                    setIaFilter(e.target.value)
+                    setPage(1)
+                  }}
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"
+                >
+                  <option value="">Todas as IAs</option>
+                  {availableFilters.modelos_ia.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                  Código BNCC
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ex: EM13LP01, EF08MA06..."
+                  value={bnccFilter}
+                  onChange={(e) => {
+                    setBnccFilter(e.target.value)
+                    setPage(1)
+                  }}
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"
+                />
+              </div>
+            </div>
+          )}
+
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1 text-xs">
+              <span className="text-slate-500 dark:text-slate-400 font-medium">
+                Filtros ativos — <strong>{totalCount}</strong> resultado(s)
+                encontrado(s)
+              </span>
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="text-[#1565C0] dark:text-blue-400 font-bold hover:underline bg-transparent border-none cursor-pointer flex items-center gap-1"
+              >
+                <X size={13} /> Limpar filtros
+              </button>
+            </div>
+          )}
+
           {isLoading ? (
-            <div className="text-center py-12 text-slate-400 font-medium">
-              Carregando materiais...
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div
+                  key={n}
+                  className="h-60 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"
+                />
+              ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
-              {filteredProducoes.length > 0 ? (
-                filteredProducoes.map((item) => (
-                  <Card key={item.id} data={item} navigate={navigate} />
-                ))
-              ) : (
-                <div className="col-span-full text-center text-slate-400 py-8">
-                  Nenhuma produção encontrada.
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {producoes.length > 0 ? (
+                  producoes.map((item) => (
+                    <Card
+                      key={item.id}
+                      data={item}
+                      navigate={navigate}
+                      onToggleLike={handleToggleLike}
+                      onToggleFavorite={handleToggleFavorite}
+                      onAdapt={handleAdaptProduction}
+                      isAdapting={adaptingId === item.id}
+                    />
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-14 px-4 bg-slate-50/70 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+                    <Sparkles
+                      size={32}
+                      className="mx-auto text-slate-400 mb-3"
+                    />
+                    <p className="font-bold text-slate-700 dark:text-slate-200 text-base mb-1">
+                      {onlyFavorites
+                        ? "Você ainda não salvou nenhuma prática."
+                        : "Nenhuma produção encontrada com esses filtros."}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                      {onlyFavorites
+                        ? "Clique no ícone de marcador nos cards da comunidade para salvar ideias para suas aulas."
+                        : "Tente ajustar sua busca ou limpar os filtros ativos."}
+                    </p>
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={clearAllFilters}
+                        className="px-4 py-2 rounded-lg bg-[#1565C0] text-white text-xs font-bold border-none cursor-pointer hover:bg-blue-700"
+                      >
+                        Ver todo o acervo
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Paginação real */}
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 mt-7 pt-5 border-t border-slate-200 dark:border-slate-800">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Página <strong>{page}</strong> de{" "}
+                    <strong>{totalPages}</strong> ({totalCount} práticas)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => {
+                        setPage((p) => Math.max(1, p - 1))
+                        window.scrollTo({ top: 0, behavior: "smooth" })
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700"
+                    >
+                      <ChevronLeft size={14} /> Anterior
+                    </button>
+                    <button
+                      type="button"
+                      disabled={page >= totalPages}
+                      onClick={() => {
+                        setPage((p) => Math.min(totalPages, p + 1))
+                        window.scrollTo({ top: 0, behavior: "smooth" })
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700"
+                    >
+                      Próxima <ChevronRight size={14} />
+                    </button>
+                  </div>
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
 
-        {/* DIREITA: Os 3 Gadgets Solicitados */}
+        {/* DIREITA: Os 3 Gadgets */}
         <div className="w-full lg:w-[320px] xl:w-[340px] shrink-0 flex flex-col gap-4 lg:sticky lg:top-24">
           {/* 1. Botões: Meus Arquivos + Nova Prática */}
           <div className="flex gap-3 w-full">
@@ -155,7 +576,7 @@ const MainContent = () => {
             </button>
           </div>
 
-          {/* 2. Card: Sua Jornada (XP) */}
+          {/* 2. Card: Sua Jornada (XP) com progresso real */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center gap-3">
@@ -176,11 +597,14 @@ const MainContent = () => {
               </span>
             </div>
 
-            <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mb-2 mt-5 overflow-hidden">
-              <div className="bg-amber-500 h-2 rounded-full w-[60%]"></div>
+            <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 mb-2 mt-4 overflow-hidden">
+              <div
+                className="bg-amber-500 h-2.5 rounded-full transition-all duration-500"
+                style={{ width: `${headerInfo.progressoPct}%` }}
+              />
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium text-right m-0">
-              Continue avaliando para subir de nível
+              {headerInfo.progressoLabel} • Continue colaborando!
             </p>
           </div>
 
@@ -213,15 +637,28 @@ const MainContent = () => {
   )
 }
 
-const Card = ({ data, navigate }) => {
+const Card = ({
+  data,
+  navigate,
+  onToggleLike,
+  onToggleFavorite,
+  onAdapt,
+  isAdapting,
+}) => {
   const isAnonymous = data.autor === "Professor(a) Anônimo(a)"
-
-  // Verifica se a prática atual foi marcada como anônima ou não
 
   return (
     <div
       onClick={() => navigate(`/dashboard/producao/${data.id}`)}
-      className="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_20px_rgba(0,0,0,0.1)] hover:-translate-y-1 hover:border-[#1565C0] dark:hover:border-blue-500 flex flex-col transition-all duration-300 cursor-pointer h-full p-5"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          navigate(`/dashboard/producao/${data.id}`)
+        }
+      }}
+      className="group bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-[0_2px_8px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_20px_rgba(0,0,0,0.1)] hover:-translate-y-1 hover:border-[#1565C0] dark:hover:border-blue-500 flex flex-col transition-all duration-300 cursor-pointer h-full p-5 focus-visible:outline-2 focus-visible:outline-[#1565C0]"
     >
       <div className="flex justify-between items-center mb-3 gap-2">
         <span className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider truncate">
@@ -239,34 +676,116 @@ const Card = ({ data, navigate }) => {
 
         {data.autor && (
           <div
-            className={`flex items-center gap-1 text-xs font-semibold mb-2.5 ${isAnonymous ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}
+            className={`flex items-center gap-1 text-xs font-semibold mb-2 ${isAnonymous ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}
           >
             <User size={12} /> {data.autor}
           </div>
         )}
 
-        {data.producao_base && (
-          <div className="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 px-2 py-0.5 rounded text-[11px] font-bold mb-3 border border-dashed border-[#1565C0] dark:border-blue-500">
-            <LinkIcon size={12} /> Releitura
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+          {data.nivel && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400">
+              {data.nivel}
+            </span>
+          )}
+          {data.producao_base && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                if (data.producao_base?.id) {
+                  navigate(`/dashboard/producao/${data.producao_base.id}`)
+                }
+              }}
+              title={`Abrir prática original: ${data.producao_base.titulo || "Releitura"}`}
+              className="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded text-[10px] font-bold border border-dashed border-indigo-400 dark:border-indigo-500 max-w-full transition-colors"
+            >
+              <LinkIcon size={11} className="shrink-0" />
+              <span className="truncate">
+                {data.producao_base.titulo
+                  ? `Inspirada em: ${data.producao_base.titulo}`
+                  : "Releitura"}
+              </span>
+            </button>
+          )}
+        </div>
 
         <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3 m-0">
           {data.resumo}
         </p>
       </div>
 
-      <div className="flex justify-between items-center pt-3.5 border-t border-slate-200/80 dark:border-slate-800">
-        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-          <Tag size={16} className="text-slate-400" />
-          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+      {/* Rodapé com Curtir, Salvar e Adaptar */}
+      <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 min-w-0">
+          <Tag size={14} className="text-slate-400 shrink-0" />
+          <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 truncate">
             {data.categoria || "Geral"}
           </span>
         </div>
-        <CheckCircle2
-          size={18}
-          className="text-emerald-600 dark:text-emerald-400"
-        />
+
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            aria-label={data.liked_by_me ? "Descurtir prática" : "Curtir prática"}
+            onClick={(e) => onToggleLike(e, data.id)}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+              data.liked_by_me
+                ? "bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400"
+                : "bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            <Heart
+              size={14}
+              className={data.liked_by_me ? "fill-rose-500 text-rose-500" : ""}
+            />
+            <span>{data.likes || 0}</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label={
+              data.favorited_by_me
+                ? "Remover das práticas salvas"
+                : "Salvar para minha aula"
+            }
+            title={
+              data.favorited_by_me
+                ? "Salva para minha aula"
+                : "Salvar para minha aula"
+            }
+            onClick={(e) => onToggleFavorite(e, data.id)}
+            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+              data.favorited_by_me
+                ? "bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400"
+                : "bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            <Bookmark
+              size={14}
+              className={
+                data.favorited_by_me ? "fill-amber-500 text-amber-500" : ""
+              }
+            />
+          </button>
+
+          <button
+            type="button"
+            disabled={isAdapting}
+            aria-label="Adaptar prática para minha turma"
+            title="Adaptar para minha turma (cria rascunho)"
+            onClick={(e) => onAdapt(e, data)}
+            className="p-1.5 rounded-lg bg-transparent border border-transparent text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-[#1565C0] dark:hover:text-blue-400 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Copy size={14} />
+          </button>
+
+          <CheckCircle2
+            size={16}
+            title="Prática validada pela comunidade"
+            className="text-emerald-600 dark:text-emerald-400 ml-0.5"
+          />
+        </div>
       </div>
     </div>
   )

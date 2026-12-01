@@ -129,7 +129,7 @@ export default function TermosDeUso() {
                 Direito de Arrependimento (CDC Art. 49)
               </p>
               <p className="text-sm text-blue-700/90 dark:text-blue-400/90">
-                Conforme o <strong>Art. 49 do Código de Defesa do Consumidor (Lei nº 8.078/90)</strong>, o consumidor pode desistir do contrato no prazo de <strong>7 (sete) dias</strong> a contar de sua assinatura ou do ato de recebimento do produto ou serviço, sempre que a contratação ocorrer fora do estabelecimento comercial (inclui contratação online). Para exercer esse direito, basta solicitar a exclusão da conta em <strong>Perfil → Conta → Excluir minha conta</strong> dentro do prazo, sem necessidade de justificativa.
+                Conforme o <strong>Art. 49 do Código de Defesa do Consumidor (Lei nº 8.078/90)</strong>, o consumidor pode desistir do contrato no prazo de <strong>7 (sete) dias</strong> a contar de sua assinatura ou do ato de recebimento do produto ou serviço, sempre que a contratação ocorrer fora do estabelecimento comercial (inclui contratação online). Para exercer esse direito, basta solicitar a exclusão da conta em <strong>Perfil → Encerramento de Conta</strong> dentro do prazo, sem necessidade de justificativa.
               </p>
             </div>
           </div>
@@ -148,10 +148,14 @@ export default function TermosDeUso() {
                   Manifestação de Vontade
                 </p>
                 <p className="text-sm text-amber-700/90 dark:text-amber-400/90">
-                  Ao marcar a caixa de seleção no cadastro e clicar em "Criar Conta", você declara que leu,
-                  compreendeu e concorda com estes Termos e com a{" "}
+                  Ao marcar a caixa de seleção no cadastro e clicar em &ldquo;Criar Conta&rdquo;, você declara que leu,
+                  compreendeu e concorda com estes Termos, com a{" "}
                   <a href="/privacidade" className="underline font-semibold">
                     Política de Privacidade
+                  </a>{" "}
+                  e com a{" "}
+                  <a href="/retencao" className="underline font-semibold">
+                    Política de Retenção e Eliminação de Dados
                   </a>
                   . O consentimento é livre, informado e inequívoco, nos termos do Art. 8º da LGPD.
                 </p>
@@ -378,8 +382,7 @@ export default function TermosDeUso() {
                 valor monetário e não podem ser convertidos em dinheiro ou vantagens comerciais.
               </p>
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-                <strong>Hall da Fama:</strong> A exibição do nome no ranking é opcional. O Usuário pode optar por um
-                pseudônimo ou solicitar a exclusão do ranking a qualquer momento.
+                <strong>Hall da Fama (Opt-out):</strong> A exibição do nome no ranking público é totalmente opcional. O Usuário pode desativar sua participação no ranking a qualquer momento diretamente em <strong>Perfil → Privacidade &amp; Cookies → Aparecer no Ranking Público</strong>, sem prejuízo ao uso das demais funcionalidades.
               </p>
             </section>
 
@@ -436,37 +439,49 @@ export default function TermosDeUso() {
               </p>
               <p className="mb-3">
                 <strong>10.4. Direitos do Titular:</strong> O Usuário pode exercer os direitos previstos no Art. 18
-                da LGPD (confirmação, acesso, correção, anonimização, portabilidade, eliminação) por meio do e-mail{" "}
+                da LGPD (confirmação, acesso, retificação diretamente em <strong>Perfil → Dados Pessoais</strong>,
+                portabilidade em JSON em <strong>Perfil → Meus Dados</strong>, revogação de consentimento e eliminação)
+                ou pelo e-mail{" "}
                 <a href="mailto:ishikawa@unb.br" className="underline text-[#1565C0]">
                   ishikawa@unb.br
                 </a>
                 . O prazo de resposta é de até 15 dias.
               </p>
               <p className="mb-3">
-                <strong>10.5. Eliminação e Anonimização:</strong> O Usuário pode solicitar a exclusão da conta a
-                qualquer momento. Seus dados pessoais diretos (nome, e-mail) serão eliminados. As produções
-                públicas permanecerão no acervo, passando por processo de <strong>anonimização irreversível</strong>{" "}
-                (Art. 12 da LGPD), dissociando definitivamente o nome e e-mail do conteúdo. Contudo, informações
-                como escola, disciplina e relato de experiência podem permitir reidentificação indireta; nesses
-                casos, a Plataforma empregará técnicas adicionais de supressão ou generalização.
+                <strong>10.5. Quarentena (Limbo de 30 Dias), Retenção e Anonimização Permanente:</strong> Ao solicitar
+                a exclusão da conta em <strong>Perfil → Encerramento de Conta</strong>, a conta entra em período de
+                arrependimento de <strong>30 (trinta) dias</strong> (quarentena/limbo), com geração de protocolo. Se o
+                Usuário tentar realizar login dentro desse prazo, poderá cancelar o pedido na hora e ter todos os seus
+                acessos reestabelecidos. Concluída a exclusão definitiva, seus dados pessoais diretos (nome, e-mail,
+                escola, foto de perfil, XP e conquistas) e suas produções não aprovadas (rascunhos/em revisão) são{" "}
+                <strong>eliminados permanentemente</strong>, enquanto suas <strong>produções aprovadas na comunidade</strong>{" "}
+                permanecem no acervo passando por <strong>anonimização irreversível</strong> (Art. 12 da LGPD), com
+                dissociação definitiva do usuário, remoção da exibição de autoria e generalização da escola. Todos os
+                prazos de guarda (incluindo logs por 6 meses conforme Art. 15 do Marco Civil da Internet e consentimentos
+                por 5 anos) estão detalhados na{" "}
+                <a href="/retencao" className="underline text-[#1565C0] font-semibold">
+                  Política de Retenção e Eliminação de Dados
+                </a>
+                .
               </p>
               <p className="mb-3">
                 <strong>10.6. Segurança e Incidentes:</strong> A Plataforma adota medidas técnicas e
-                administrativas (criptografia, controle de acesso, backups) para proteger os dados. Em caso de
+                administrativas (hash PBKDF2-SHA256, tokens JWT com refresh em cookie HttpOnly e rotação, validação de
+                uploads, controle de acesso e backups com rotação 7/4/12/5) para proteger os dados. Em caso de
                 incidente de segurança relevante, comunicará os titulares e a ANPD, nos termos dos Arts. 46 e 48 da
                 LGPD.
               </p>
               <p className="mb-3">
-                <strong>10.7. Oposição ao Perfilamento Automatizado (Art. 20 LGPD):</strong> O sistema de gamificação
-                (XP, níveis, ranking) gera perfil comportamental baseado em ações voluntárias do Usuário (submissão,
-                revisão, participação no fórum). Este perfilamento **não** produz efeitos jurídicos automáticos nem
-                decisões que afetem direitos fundamentais. O Usuário tem o direito de se opor a este tratamento a
-                qualquer momento, solicitando a desativação do seu perfil no ranking e a não utilização dos seus
-                dados de gamificação para análises comportamentais, por meio do e-mail{" "}
+                <strong>10.7. Oposição ao Perfilamento Automatizado (Art. 18 e Art. 20 LGPD):</strong> O sistema de gamificação
+                (XP, níveis, ranking) gera indicadores baseados em ações voluntárias do Usuário (submissão,
+                revisão, participação no fórum). Este recurso <strong>não</strong> produz efeitos jurídicos automáticos nem
+                decisões que afetem direitos fundamentais. O Usuário pode exercer seu direito de oposição diretamente em{" "}
+                <strong>Perfil → Privacidade &amp; Cookies</strong> (desativando sua exibição no ranking público) ou pelo
+                e-mail{" "}
                 <a href="mailto:ishikawa@unb.br" className="underline text-[#1565C0]">
                   ishikawa@unb.br
                 </a>
-                . A oposição não impede o uso das demais funcionalidades da Plataforma.
+                , sem impedir o uso das demais funcionalidades da Plataforma.
               </p>
             </section>
 
@@ -500,7 +515,7 @@ export default function TermosDeUso() {
                 <strong>12.2. Direito de Arrependimento (CDC Art. 49):</strong> Nos termos do Art. 49 da Lei nº
                 8.078/90 (Código de Defesa do Consumidor), o Usuário pode desistir deste contrato no prazo de
                 <strong>7 (sete) dias</strong> a contar do aceite, sem necessidade de justificativa, bastando
-                solicitar a exclusão da conta em "Perfil → Conta → Excluir minha conta". O exercício deste direito
+                solicitar a exclusão da conta em "Perfil → Encerramento de Conta". O exercício deste direito
                 implica a eliminação dos dados pessoais e anonimização das produções, nos termos da Cláusula 10.5.
               </p>
               <p className="mb-3">
@@ -532,9 +547,15 @@ export default function TermosDeUso() {
               </a>
               <button
                 onClick={() => navigate("/privacidade")}
-                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold px-8 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent"
+                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent cursor-pointer"
               >
                 <UserCheck size={18} /> Política de Privacidade
+              </button>
+              <button
+                onClick={() => navigate("/retencao")}
+                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent cursor-pointer"
+              >
+                <Scale size={18} /> Política de Retenção
               </button>
             </div>
           </div>

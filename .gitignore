@@ -69,3 +69,11 @@ frontend/public/unb.png_Zone.Identifier
 .aider*
 .cline/
 .opencode/
+
+# Backups locais e credenciais Google Drive (NUNCA commitar)
+backups/
+secrets/
+*gdrive_token*.json
+*client_secret*.json
+*service_account*.json
+*.enc

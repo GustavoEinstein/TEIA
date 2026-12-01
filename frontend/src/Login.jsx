@@ -1,7 +1,18 @@
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
-import { ArrowLeft, User, Lock, Loader2, AlertCircle } from "lucide-react"
+import {
+  ArrowLeft,
+  User,
+  Lock,
+  Loader2,
+  AlertCircle,
+  RotateCcw,
+  Clock,
+  ShieldCheck,
+  X,
+} from "lucide-react"
 import { useAuth } from "./context/AuthContext"
+import { Alert } from "./utils/alerts"
 
 // Novo Ícone Exclusivo: Teia com a aranha descendo!
 const SpiderWebIcon = ({ size = 32, className = "" }) => (
@@ -40,6 +51,8 @@ const Login = () => {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [limboInfo, setLimboInfo] = useState(null)
+  const [isRestoring, setIsRestoring] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
@@ -50,23 +63,68 @@ const Login = () => {
   const handleLogin = async (e) => {
     e.preventDefault()
     setError("")
+    setLimboInfo(null)
     setIsLoading(true)
 
     try {
       await login(username, password)
       navigate("/dashboard")
     } catch (err) {
-      if (err.code === "ERR_NETWORK")
+      if (
+        err.response &&
+        err.response.status === 409 &&
+        err.response.data?.code === "ACCOUNT_IN_LIMBO"
+      ) {
+        setLimboInfo(err.response.data)
+      } else if (err.code === "ERR_NETWORK") {
         setError("Erro de conexão. Verifique se o servidor está rodando.")
-      else if (err.response && err.response.status === 429)
+      } else if (err.response && err.response.status === 429) {
         setError("Muitas tentativas falhadas. Aguarde 1 minuto.")
-      else if (err.response && err.response.status === 401) {
-        const detailMessage = err.response.data.detail
+      } else if (err.response && err.response.status === 401) {
+        const detailMessage = err.response.data?.detail
         setError(detailMessage || "Usuário ou senha incorretos.")
-      } else setError("Ocorreu um erro inesperado.")
+      } else {
+        setError("Ocorreu um erro inesperado.")
+      }
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const handleCancelDeletionAndLogin = async () => {
+    setIsRestoring(true)
+    setError("")
+    try {
+      await login(username, password, { cancelDeletion: true })
+      setLimboInfo(null)
+      await Alert.sucesso(
+        "Que bom ter você de volta!",
+        "Seu pedido de exclusão foi cancelado e todos os seus acessos, produções e conquistas foram reestabelecidos.",
+      )
+      navigate("/dashboard")
+    } catch (err) {
+      setLimboInfo(null)
+      setError(
+        err.response?.data?.detail ||
+          "Não foi possível cancelar a exclusão agora. Tente novamente.",
+      )
+    } finally {
+      setIsRestoring(false)
+    }
+  }
+
+  const handleKeepDeletion = () => {
+    setLimboInfo(null)
+    setPassword("")
+  }
+
+  const formatarDataLimbo = (iso) => {
+    if (!iso) return ""
+    return new Date(iso).toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
   }
 
   return (
@@ -190,6 +248,108 @@ const Login = () => {
           </form>
         </div>
       </div>
+
+      {/* CARD / MODAL DE PERÍODO DE ARREPENDIMENTO (CONTA NO LIMBO DE 30 DIAS) */}
+      {limboInfo && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="limbo-modal-title"
+        >
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            {/* Topo decorativo acolhedor */}
+            <div className="bg-gradient-to-r from-[#1565C0] to-indigo-600 p-6 text-white relative">
+              <button
+                onClick={handleKeepDeletion}
+                disabled={isRestoring}
+                aria-label="Fechar"
+                className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg p-1.5 transition-colors border-none cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+              <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-3 border border-white/20">
+                <RotateCcw size={24} className="text-white" />
+              </div>
+              <h3
+                id="limbo-modal-title"
+                className="text-xl font-black tracking-tight"
+              >
+                Que bom ver você de volta!
+              </h3>
+              <p className="text-xs text-blue-100 mt-1 font-medium">
+                Sua conta ainda está guardada no período de arrependimento.
+              </p>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3.5 flex items-start gap-3">
+                <Clock
+                  size={18}
+                  className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                />
+                <div className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                  <p className="font-bold">
+                    Pedido de exclusão ativo
+                    {limboInfo.protocolo ? ` • ${limboInfo.protocolo}` : ""}
+                  </p>
+                  <p className="mt-0.5 text-amber-800/90 dark:text-amber-300/90">
+                    {limboInfo.dias_restantes > 0
+                      ? `Ainda restam ${limboInfo.dias_restantes} dia(s) antes do encerramento definitivo em ${formatarDataLimbo(limboInfo.expira_em)}.`
+                      : "Sua conta está na fila final para encerramento definitivo, mas ainda pode ser recuperada agora."}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Olá, <strong className="text-slate-900 dark:text-white">{limboInfo.nome}</strong>!
+                Você solicitou a exclusão da sua conta no T.E.I.A. Ao clicar em{" "}
+                <strong className="text-[#1565C0] dark:text-blue-400">
+                  Entrar e cancelar exclusão
+                </strong>
+                , o seu pedido será cancelado na hora e você terá todos os seus
+                acessos, produções e conquistas reestabelecidos.
+              </p>
+
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
+                <ShieldCheck size={15} className="text-slate-400 shrink-0 mt-0.5" />
+                <span>
+                  Se preferir continuar com o encerramento da conta, clique em{" "}
+                  <strong>Cancelar</strong> — o processo de exclusão seguirá
+                  normalmente sem alterações.
+                </span>
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={handleKeepDeletion}
+                  disabled={isRestoring}
+                  className="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Cancelar (manter exclusão)
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelDeletionAndLogin}
+                  disabled={isRestoring}
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold bg-[#1565C0] hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 transition-all border-none cursor-pointer disabled:opacity-60"
+                >
+                  {isRestoring ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" /> Reativando...
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcw size={16} /> Entrar e cancelar exclusão
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

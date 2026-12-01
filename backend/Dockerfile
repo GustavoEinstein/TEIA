@@ -48,6 +48,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libmagic1 \
     libpq5 \
     curl \
+    tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
@@ -66,7 +67,7 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /app /app
 
 # Criar diretórios necessários com permissões corretas
-RUN mkdir -p /app/staticfiles /app/kipo_playground/media /app/database && \
+RUN mkdir -p /app/staticfiles /app/kipo_playground/media /app/database /app/backups /app/secrets && \
     chown -R appuser:appgroup /app /home/appuser
 
 # Variáveis de ambiente para Python

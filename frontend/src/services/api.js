@@ -48,6 +48,16 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 )
 
+const clearSessionStorageKeys = () => {
+  localStorage.removeItem("access_token")
+  localStorage.removeItem("user_name")
+  localStorage.removeItem("user_disciplina")
+  localStorage.removeItem("user_avatar")
+  localStorage.removeItem("user_pontos")
+  localStorage.removeItem("user_nivel")
+  localStorage.removeItem("is_superuser")
+}
+
 // 2. INTERCEPTOR DE RESPOSTA (Renova token via cookie HttpOnly se expirar)
 api.interceptors.response.use(
   (response) => response,
@@ -87,7 +97,7 @@ api.interceptors.response.use(
             return api(originalRequest)
           } catch (refreshError) {
             setInMemoryAccessToken(null)
-            localStorage.clear()
+            clearSessionStorageKeys()
             window.location.href = "/?expired=true"
             return Promise.reject(refreshError)
           }
@@ -95,7 +105,7 @@ api.interceptors.response.use(
 
         if (isTokenError) {
           setInMemoryAccessToken(null)
-          localStorage.clear()
+          clearSessionStorageKeys()
           window.location.href = "/?expired=true"
         }
       }

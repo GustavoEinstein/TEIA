@@ -110,6 +110,7 @@ const FormularioManual = () => {
 
   const [customResource, setCustomResource] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [autoSaveTime, setAutoSaveTime] = useState(null)
 
   // Lógica de exibição do campo de Computação
   const [mostrarCampoComp, setMostrarCampoComp] = useState(() =>
@@ -146,7 +147,9 @@ const FormularioManual = () => {
               const draftData = JSON.parse(savedDraft)
               setFormData((prev) => ({ ...prev, ...draftData, arquivo: null }))
               if (draftData.bncc_computacao) setMostrarCampoComp(true)
-            } catch (e) {}
+            } catch {
+              /* rascunho inválido ignorado */
+            }
           } else {
             localStorage.removeItem("producao_autosave_draft")
           }
@@ -156,12 +159,25 @@ const FormularioManual = () => {
   }, [baseDataInfo, initialDataInfo])
 
   useEffect(() => {
-    const { arquivo, ...dataToSave } = formData
+    const { arquivo: _arquivo, ...dataToSave } = formData
     if (dataToSave.titulo || dataToSave.experiencia || dataToSave.bncc) {
-      localStorage.setItem(
-        "producao_autosave_draft",
-        JSON.stringify(dataToSave),
-      )
+      const timer = setTimeout(() => {
+        try {
+          localStorage.setItem(
+            "producao_autosave_draft",
+            JSON.stringify(dataToSave),
+          )
+          setAutoSaveTime(
+            new Date().toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          )
+        } catch {
+          /* ignore */
+        }
+      }, 600)
+      return () => clearTimeout(timer)
     }
   }, [formData])
 
@@ -341,6 +357,24 @@ const FormularioManual = () => {
                   envio.
                 </p>
               </div>
+            </div>
+          )}
+
+          {autoSaveTime && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50 px-4 py-2.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="flex items-center gap-2">
+                <CheckCircle2 size={15} /> Rascunho salvo automaticamente neste navegador às {autoSaveTime} (protegido contra quedas de conexão)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem("producao_autosave_draft")
+                  setAutoSaveTime(null)
+                }}
+                className="text-emerald-800 dark:text-emerald-200 underline bg-transparent border-none cursor-pointer font-bold"
+              >
+                Limpar rascunho local
+              </button>
             </div>
           )}
 

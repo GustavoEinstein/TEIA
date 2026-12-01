@@ -62,5 +62,18 @@ export const Alert = {
             cancelButtonText: 'Cancelar'
         });
         return result.isConfirmed; // Retorna true ou false
+    },
+
+    // 6. TOAST DISCRETO NO CANTO SUPERIOR (Sucesso, info ou aviso rápido)
+    toast: (mensagem, icon = 'success') => {
+        return Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon,
+            title: mensagem,
+            showConfirmButton: false,
+            timer: 2800,
+            timerProgressBar: true,
+        });
     }
 };

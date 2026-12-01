@@ -1,40 +1,121 @@
+"""
+Backend SMTP resiliente para o T.E.I.A:
+- Usa bundle de certificados confiáveis `certifi` (evita erros de SSL em containers slim/Docker).
+- Valida credenciais antes da conexão e aplica timeout explícito (evita travar workers Gunicorn).
+- Fallback automático para Gmail: se a porta 587 (STARTTLS) estiver bloqueada/timeout pelo firewall
+  do servidor, tenta automaticamente a porta 465 (SSL implícito).
+- Registra falhas no logger estruturado sem jamais expor senhas.
+"""
+
+import logging
+import smtplib
 import ssl
+
+import certifi
 from django.core.mail.backends.smtp import EmailBackend as DjangoEmailBackend
 
+logger = logging.getLogger('kipo_playground.security')
 
-class EmailBackend(DjangoEmailBackend):
+
+class ResilientSMTPEmailBackend(DjangoEmailBackend):
+    def _build_ssl_context(self):
+        return ssl.create_default_context(cafile=certifi.where())
+
+    def _open_direct(self, host, port, use_tls, use_ssl, timeout):
+        ssl_context = self._build_ssl_context()
+        if use_ssl:
+            conn = smtplib.SMTP_SSL(
+                host=host,
+                port=port,
+                timeout=timeout,
+                context=ssl_context,
+            )
+            conn.ehlo()
+        else:
+            conn = smtplib.SMTP(
+                host=host,
+                port=port,
+                timeout=timeout,
+            )
+            conn.ehlo()
+            if use_tls:
+                conn.starttls(context=ssl_context)
+                conn.ehlo()
+
+        if self.username and self.password:
+            conn.login(self.username, self.password)
+
+        return conn
+
     def open(self):
         if self.connection:
             return False
 
-        try:
-            connection_params = {}
-            if self.timeout is not None:
-                connection_params["timeout"] = self.timeout
-            local_hostname = getattr(self, "local_hostname", None)
-            if local_hostname:
-                connection_params["local_hostname"] = local_hostname
+        timeout = self.timeout if self.timeout is not None else 20
 
-            self.connection = self.connection_class(
-                self.host,
-                self.port,
-                **connection_params
+        if self.host == 'smtp.gmail.com' and (not self.username or not self.password):
+            err_msg = (
+                "Credenciais SMTP ausentes: verifique EMAIL_HOST_USER e EMAIL_HOST_PASSWORD "
+                "no arquivo backend/.env (ou .env na raiz)."
             )
+            logger.error(err_msg)
+            if not self.fail_silently:
+                raise RuntimeError(err_msg)
+            return False
 
-            self.connection.ehlo()
-
-            if self.use_tls:
-                context = ssl.create_default_context()
-                self.connection.starttls(context=context)
-                self.connection.ehlo()
-
-            if self.username and self.password:
-                self.connection.login(self.username, self.password)
-
+        try:
+            self.connection = self._open_direct(
+                host=self.host,
+                port=self.port,
+                use_tls=self.use_tls,
+                use_ssl=self.use_ssl,
+                timeout=timeout,
+            )
             return True
-
-        except Exception as e:
-            print(f"Erro ao enviar email: {e}")
+        except smtplib.SMTPAuthenticationError as auth_err:
+            logger.error(
+                f"Falha de autenticação SMTP ({self.host}:{self.port}, user={self.username}): "
+                f"código {auth_err.smtp_code}. Verifique se a App Password do Gmail está válida e ativa."
+            )
             if not self.fail_silently:
                 raise
             return False
+        except Exception as primary_err:
+            # Fallback automático Gmail: porta 587 (STARTTLS) -> porta 465 (SSL)
+            can_fallback_465 = (
+                self.host == 'smtp.gmail.com'
+                and int(self.port) == 587
+                and not self.use_ssl
+            )
+            if can_fallback_465:
+                logger.warning(
+                    f"SMTP {self.host}:587 falhou ({type(primary_err).__name__}: {primary_err}). "
+                    "Tentando fallback automático via SSL na porta 465..."
+                )
+                try:
+                    self.connection = self._open_direct(
+                        host=self.host,
+                        port=465,
+                        use_tls=False,
+                        use_ssl=True,
+                        timeout=timeout,
+                    )
+                    logger.info(f"Fallback SMTP {self.host}:465 (SSL) conectado com sucesso.")
+                    return True
+                except Exception as fallback_err:
+                    logger.error(
+                        f"Fallback SMTP {self.host}:465 também falhou: "
+                        f"{type(fallback_err).__name__}: {fallback_err}"
+                    )
+                    if not self.fail_silently:
+                        raise fallback_err
+                    return False
+
+            logger.error(f"Erro ao conectar SMTP ({self.host}:{self.port}): {type(primary_err).__name__}: {primary_err}")
+            if not self.fail_silently:
+                raise
+            return False
+
+
+# Alias de compatibilidade com referências antigas
+EmailBackend = ResilientSMTPEmailBackend

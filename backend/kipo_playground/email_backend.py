@@ -18,6 +18,17 @@ logger = logging.getLogger('kipo_playground.security')
 
 
 class ResilientSMTPEmailBackend(DjangoEmailBackend):
+    def send_messages(self, email_messages):
+        """Aplica cabeçalhos transacionais padronizados (anti-spam) antes do envio SMTP."""
+        if email_messages:
+            for msg in email_messages:
+                if hasattr(msg, 'extra_headers') and isinstance(msg.extra_headers, dict):
+                    msg.extra_headers.setdefault('Auto-Submitted', 'auto-generated')
+                    msg.extra_headers.setdefault('X-Auto-Response-Suppress', 'OOF, AutoReply')
+                if hasattr(msg, 'reply_to') and not msg.reply_to and self.username:
+                    msg.reply_to = [self.username]
+        return super().send_messages(email_messages)
+
     def _build_ssl_context(self):
         return ssl.create_default_context(cafile=certifi.where())
 
@@ -43,7 +54,14 @@ class ResilientSMTPEmailBackend(DjangoEmailBackend):
                 conn.ehlo()
 
         if self.username and self.password:
-            conn.login(self.username, self.password)
+            try:
+                conn.login(self.username, self.password)
+            except smtplib.SMTPServerDisconnected as disc_err:
+                raise smtplib.SMTPAuthenticationError(
+                    535,
+                    b"Conexao encerrada pelo servidor SMTP durante autenticacao "
+                    b"(geralmente App Password invalida ou revogada)."
+                ) from disc_err
 
         return conn
 

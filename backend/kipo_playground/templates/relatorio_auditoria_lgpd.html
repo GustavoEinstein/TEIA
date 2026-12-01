@@ -264,6 +264,11 @@
   {% endif %}
 
   <h2>5. Trilha de Auditoria LGPD (Últimos {{ relatorio.periodo_dias }} dias)</h2>
+  {% if relatorio.metricas.trilha_auditoria_truncada %}
+  <div class="box">
+    <strong>Atenção:</strong> Exibindo os <strong>{{ relatorio.metricas.eventos_auditoria_exibidos }}</strong> eventos mais recentes de um total de <strong>{{ relatorio.metricas.eventos_auditoria_periodo }}</strong> registrados no período.
+  </div>
+  {% endif %}
   {% if relatorio.trilha_auditoria %}
   <table class="data">
     <thead>

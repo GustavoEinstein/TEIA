@@ -73,8 +73,13 @@ export const AuthProvider = ({ children }) => {
     initAuth()
   }, [])
 
-  const login = useCallback(async (username, password) => {
-    const response = await api.post("api/token/", { username, password })
+  const login = useCallback(async (username, password, options = {}) => {
+    const payload = { username, password }
+    if (options.cancelDeletion) {
+      payload.cancel_deletion = true
+    }
+
+    const response = await api.post("api/token/", payload)
     const { access } = response.data
 
     if (!access) {
@@ -143,6 +148,7 @@ export const AuthProvider = ({ children }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext)
   if (!context) {

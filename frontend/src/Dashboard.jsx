@@ -2,10 +2,20 @@ import React, { useState, useEffect } from "react"
 import { Outlet } from "react-router-dom"
 import Sidebar from "./components/Sidebar"
 import Header from "./components/Header"
+import OnboardingModal from "./components/OnboardingModal"
+import { useAuth } from "./context/AuthContext"
 
 function Dashboard() {
+  const { user, isAuthenticated } = useAuth()
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 768)
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false)
+
+  const showOnboarding =
+    isAuthenticated &&
+    user &&
+    user.onboarding_concluido === false &&
+    !onboardingDismissed
 
   useEffect(() => {
     let lastMobile = window.innerWidth < 768
@@ -53,11 +63,17 @@ function Dashboard() {
         <Header
           onToggleMenu={toggleSidebar}
           showMenuButton={isMobile || !sidebarOpen}
+          isMobile={isMobile}
         />
         <main className="p-0 flex-1 bg-[#F4F7FE] dark:bg-slate-950">
           <Outlet context={{ isMobile }} />
         </main>
       </div>
+
+      <OnboardingModal
+        isOpen={Boolean(showOnboarding)}
+        onClose={() => setOnboardingDismissed(true)}
+      />
     </div>
   )
 }

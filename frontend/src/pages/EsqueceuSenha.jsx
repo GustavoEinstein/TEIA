@@ -26,12 +26,20 @@ const EsqueceuSenha = () => {
         setErrorMessage('');
         
         try {
-            await api.post('api/password_reset/', { email });
+            await api.post('api/password_reset/', { email: email.trim() });
             setStatus('success');
         } catch (error) {
             console.error(error);
             setStatus('error');
-            setErrorMessage('Ocorreu um erro ao tentar enviar o e-mail. Tente novamente mais tarde.');
+            if (error.code === 'ERR_NETWORK') {
+                setErrorMessage('Sem conexão com o servidor. Verifique sua internet e tente novamente.');
+            } else if (error.response?.status === 429) {
+                setErrorMessage('Muitas solicitações de recuperação nesta hora. Aguarde alguns minutos antes de tentar novamente.');
+            } else if (error.response?.data?.erro) {
+                setErrorMessage(error.response.data.erro);
+            } else {
+                setErrorMessage('Ocorreu um erro ao tentar enviar o e-mail. Tente novamente mais tarde.');
+            }
         }
     };
 

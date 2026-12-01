@@ -5,17 +5,26 @@ services:
       dockerfile: Dockerfile
       target: runtime
     env_file:
-      - .env
+      - path: ./.env
+        required: false
+      - path: ./backend/.env
+        required: false
     environment:
       - PYTHONUNBUFFERED=1
       - PYTHONDONTWRITEBYTECODE=1
       - DJANGO_SETTINGS_MODULE=TCC_DjangoScrumKipo.settings
+      - TZ=America/Sao_Paulo
+      - SQLITE_PATH=/app/database/db.sqlite3
+      - GDRIVE_CLIENT_SECRETS_FILE=/app/secrets/gdrive_client_secret.json
+      - GDRIVE_TOKEN_FILE=/app/secrets/gdrive_token.json
     ports:
       - "8000:8000"
     volumes:
       - dados_db:/app/database
       - static_files:/app/staticfiles
       - media_files:/app/kipo_playground/media
+      - ./secrets:/app/secrets
+      - backups_locais:/app/backups
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
@@ -60,12 +69,47 @@ services:
         max-file: "5"
         compress: "true"
 
+  # Agendador automático T.E.I.A (17:00 e 00:00 Brasília: Backup + Drive + Auditoria LGPD + Retenção)
+  teia-lgpd-scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: runtime
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./backend/.env
+        required: false
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - DJANGO_SETTINGS_MODULE=TCC_DjangoScrumKipo.settings
+      - TZ=America/Sao_Paulo
+      - SQLITE_PATH=/app/database/db.sqlite3
+      - BACKUP_ROOT=/app/backups
+      - GDRIVE_CLIENT_SECRETS_FILE=/app/secrets/gdrive_client_secret.json
+      - GDRIVE_TOKEN_FILE=/app/secrets/gdrive_token.json
+    volumes:
+      - dados_db:/app/database
+      - media_files:/app/kipo_playground/media
+      - ./secrets:/app/secrets
+      - backups_locais:/app/backups
+    depends_on:
+      teia-backend:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command: ["python", "manage.py", "run_teia_scheduler"]
+
 volumes:
   dados_db:
     driver: local
   static_files:
     driver: local
   media_files:
+    driver: local
+  backups_locais:
     driver: local
 
 networks:

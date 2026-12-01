@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react"
 import api from "../services/api"
-import { useOutletContext, useParams, useNavigate } from "react-router-dom"
+import ParecerTecnico from "../components/ParecerTecnico"
+import { useParams, useNavigate } from "react-router-dom"
 import Swal from "sweetalert2"
 import {
   Star,
@@ -15,7 +16,6 @@ import {
   Lightbulb,
   ThumbsUp,
   ShieldAlert,
-  User,
   AlertTriangle,
   Lock,
   PenTool,
@@ -23,14 +23,11 @@ import {
   Terminal,
   ExternalLink,
   Package,
-  BarChart3,
 } from "lucide-react"
 
 const Revisao = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const context = useOutletContext()
-  const isMobile = context ? context.isMobile : false
 
   const [producaoEmRevisao, setProducaoEmRevisao] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -87,7 +84,7 @@ const Revisao = () => {
       try {
         const response = await api.get(`api/production/${id}/`)
         setProducaoEmRevisao(response.data)
-      } catch (error) {
+      } catch {
         Swal.fire("Erro", "Não foi possível carregar os detalhes.", "error")
         navigate("/dashboard/revisao")
       } finally {
@@ -127,7 +124,7 @@ const Revisao = () => {
 
     setIsSubmitting(true)
     try {
-      await api.post(`api/production/${id}/review/`, {
+      const response = await api.post(`api/production/${id}/review/`, {
         aprovado: veredito,
         pontos_fortes: avaliacao.pontosFortes,
         pontos_melhoria: avaliacao.pontosMelhoria,
@@ -142,10 +139,13 @@ const Revisao = () => {
       window.dispatchEvent(new Event("perfilAtualizado"))
 
       if (veredito) {
+        const publicada = response.data?.status === "Aprovado"
         Swal.fire({
           icon: "success",
-          title: "Prática Publicada!",
-          html: "Excelente! Sua avaliação foi salva com sucesso!<br><br>A prática acaba de ser <b>publicada no Fórum Público</b> da comunidade!",
+          title: publicada ? "Prática Publicada!" : "Aprovação Registrada!",
+          text:
+            response.data?.mensagem ||
+            "Excelente! Sua avaliação foi registrada com sucesso!",
           confirmButtonColor: "#2E7D32",
           confirmButtonText: "Que legal!",
         }).then(() => navigate("/dashboard/revisao"))
@@ -157,7 +157,7 @@ const Revisao = () => {
           confirmButtonColor: "#C62828",
         }).then(() => navigate("/dashboard/revisao"))
       }
-    } catch (error) {
+    } catch {
       Swal.fire("Erro", "Ocorreu um problema ao salvar sua revisão.", "error")
     } finally {
       setIsSubmitting(false)
@@ -537,151 +537,5 @@ const Revisao = () => {
     </div>
   )
 }
-
-// -------------------------------------------------------------
-// COMPONENTES AUXILIARES DA REVISÃO
-// -------------------------------------------------------------
-
-const ParecerTecnico = ({ producao }) => {
-  if (
-    !producao ||
-    !producao.avaliacoes_detalhadas ||
-    producao.avaliacoes_detalhadas.length === 0
-  )
-    return null
-  const avaliacoes = producao.avaliacoes_detalhadas
-
-  return (
-    <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">
-      <div className="flex items-center gap-3 mb-6">
-        <BarChart3 size={24} className="text-[#1565C0] dark:text-blue-400" />
-        <div>
-          <h3 className="text-xl font-extrabold text-slate-800 dark:text-white">
-            Histórico de Revisão
-          </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Detalhamento dos avaliadores sobre esta prática.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-6">
-        {avaliacoes.map((aval) => (
-          <ReviewCard key={aval.ordem} avaliacao={aval} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-const ReviewCard = ({ avaliacao }) => {
-  const isAprovado = avaliacao.aprovado
-  const { notas, pontos_fortes, pontos_melhoria, ordem } = avaliacao
-
-  return (
-    <div
-      className={`rounded-xl border overflow-hidden ${isAprovado ? "bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-800/50" : "bg-white dark:bg-slate-900 border-red-200 dark:border-red-800/50"}`}
-    >
-      <div
-        className={`px-6 py-4 flex justify-between items-center ${isAprovado ? "bg-emerald-50 dark:bg-emerald-900/20 border-b border-emerald-200 dark:border-emerald-800/50" : "bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800/50"}`}
-      >
-        <div
-          className={`flex items-center gap-2 font-black text-sm ${isAprovado ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}
-        >
-          {isAprovado ? (
-            <CheckCircle2 size={20} />
-          ) : (
-            <AlertTriangle size={20} />
-          )}
-          <span>PARECER DO {ordem}º AVALIADOR</span>
-        </div>
-        <div
-          className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest border ${isAprovado ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700" : "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-300 dark:border-red-700"}`}
-        >
-          {isAprovado ? "APROVADO" : "AJUSTES"}
-        </div>
-      </div>
-
-      <div className="p-6">
-        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <BarChart3 size={16} /> Notas Atribuídas
-        </h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <ScoreItem label="Coerência Pedagógica" valor={notas.coerencia} />
-          <ScoreItem label="Qualidade do Prompt" valor={notas.qualidade} />
-          <ScoreItem label="Metodologia Ativa" valor={notas.metodologia} />
-          <ScoreItem label="Critérios de Avaliação" valor={notas.avaliacao} />
-          <ScoreItem label="Inclusão" valor={notas.inclusao} />
-          <ScoreItem label="Inovação" valor={notas.inovacao} />
-        </div>
-
-        <hr className="border-slate-100 dark:border-slate-800 mb-6" />
-        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <User size={16} /> Comentários do Revisor
-        </h4>
-
-        <div className="flex flex-col gap-4">
-          {pontos_fortes && (
-            <div className="bg-emerald-50 dark:bg-emerald-900/10 border-l-4 border-emerald-500 p-4 rounded-r-lg">
-              <div className="flex items-center gap-2 text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest mb-2">
-                <ThumbsUp size={16} /> Pontos Fortes
-              </div>
-              <p className="text-sm text-emerald-800 dark:text-emerald-300">
-                {pontos_fortes}
-              </p>
-            </div>
-          )}
-          {pontos_melhoria && (
-            <div className="bg-red-50 dark:bg-red-900/10 border-l-4 border-red-500 p-4 rounded-r-lg">
-              <div className="flex items-center gap-2 text-xs font-black text-red-700 dark:text-red-400 uppercase tracking-widest mb-2">
-                <AlertTriangle size={16} /> Melhorias
-              </div>
-              <p className="text-sm text-red-800 dark:text-red-300">
-                {pontos_melhoria}
-              </p>
-            </div>
-          )}
-          {!pontos_fortes && !pontos_melhoria && avaliacao.feedback_texto && (
-            <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-slate-400 p-4 rounded-r-lg">
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                {avaliacao.feedback_texto}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const ScoreItem = ({ label, valor }) => (
-  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-    <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-      {label}
-    </span>
-    <div className="flex items-center gap-2">
-      <div className="flex">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            size={14}
-            className={
-              star <= valor
-                ? valor <= 2
-                  ? "fill-red-500 text-red-500"
-                  : "fill-amber-400 text-amber-400"
-                : "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
-            }
-          />
-        ))}
-      </div>
-      <span
-        className={`text-xs font-black ${valor <= 2 ? "text-red-600" : "text-emerald-600"}`}
-      >
-        {valor}/5
-      </span>
-    </div>
-  </div>
-)
 
 export default Revisao

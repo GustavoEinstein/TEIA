@@ -1,29 +1,41 @@
 """
-Management command para backup e restore do banco de dados T.E.I.A.
-Suporta PostgreSQL (produção) e SQLite (desenvolvimento).
-Inclui rotação automática (política 7/4/12/5) e teste de restore.
+Management command para backup, criptografia (LGPD Art. 46), envio automático ao Google Drive
+e restore do banco de dados + mídia do T.E.I.A.
+
+Suporta PostgreSQL (pg_dump/pg_restore) e SQLite (Online Backup API atômica via sqlite3.backup()).
+Inclui rotação deduplicada (política 7/4/12/5), criptografia Fernet (AES) e upload automático ao Drive.
 
 Uso:
-    python manage.py backup_db                    # Backup completo (BD + media)
-    python manage.py backup_db --db-only          # Apenas banco de dados
-    python manage.py backup_db --media-only       # Apenas arquivos de mídia
-    python manage.py backup_db --list             # Lista backups existentes
-    python manage.py backup_db --restore <arquivo> # Restaura backup (EXIGE CONFIRMAÇÃO)
-    python manage.py backup_db --test-restore <arquivo> # Testa restore em BD temporário
-    python manage.py backup_db --rotate           # Aplica política de retenção (7/4/12/5)
+    python manage.py backup_db                       # Backup completo (BD + mídia) + upload automático Drive
+    python manage.py backup_db --db-only             # Apenas banco de dados + upload Drive
+    python manage.py backup_db --no-upload           # Apenas backup local (sem enviar ao Drive)
+    python manage.py backup_db --rotate              # Aplica rotação local (7/4/12/5) e no Drive
+    python manage.py backup_db --list                # Lista backups existentes
+    python manage.py backup_db --test-restore <arq>  # Testa restore em banco temporário
+    python manage.py backup_db --restore <arq> --confirm  # Restaura backup (destrutivo)
 """
-import os
-import shutil
-import subprocess
+
 import gzip
-import tarfile
 import hashlib
 import json
-from datetime import datetime, timedelta
+import os
+import shutil
+import sqlite3
+import subprocess
+import tarfile
+import tempfile
+from datetime import datetime
 from pathlib import Path
-from django.core.management.base import BaseCommand, CommandError
+
 from django.conf import settings
-from django.db import connections
+from django.core.management.base import BaseCommand, CommandError
+
+from kipo_playground.services.google_drive import (
+    GoogleDriveNotConfiguredError,
+    prune_drive_folder,
+    upload_file_to_drive,
+)
+from kipo_playground.services.lgpd import registrar_auditoria_lgpd
 
 try:
     import psycopg2
@@ -32,95 +44,76 @@ except ImportError:
     PG_AVAILABLE = False
 
 
+def encrypt_file_fernet(filepath: Path, key: str) -> Path:
+    """Criptografa arquivo usando Fernet (AES-128-CBC + HMAC-SHA256) e remove o arquivo em texto claro."""
+    from cryptography.fernet import Fernet
+
+    fernet = Fernet(key.encode('utf-8') if isinstance(key, str) else key)
+    encrypted_path = Path(f"{filepath}.enc")
+    raw_bytes = filepath.read_bytes()
+    encrypted_bytes = fernet.encrypt(raw_bytes)
+    encrypted_path.write_bytes(encrypted_bytes)
+    filepath.unlink(missing_ok=True)
+    return encrypted_path
+
+
+def decrypt_file_fernet(filepath: Path, key: str, target_path: Path) -> Path:
+    """Descriptografa arquivo .enc usando Fernet para target_path."""
+    from cryptography.fernet import Fernet
+
+    if not key:
+        raise CommandError('Arquivo criptografado (.enc), mas BACKUP_ENCRYPTION_KEY não está definida no .env.')
+    fernet = Fernet(key.encode('utf-8') if isinstance(key, str) else key)
+    decrypted_bytes = fernet.decrypt(filepath.read_bytes())
+    target_path.write_bytes(decrypted_bytes)
+    return target_path
+
+
 class Command(BaseCommand):
-    help = 'Backup e restore do banco de dados e mídia T.E.I.A.'
+    help = 'Backup seguro (SQLite Online / PostgreSQL) + criptografia + upload automático ao Google Drive.'
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            '--db-only',
-            action='store_true',
-            help='Faz backup apenas do banco de dados (sem mídia)',
-        )
-        parser.add_argument(
-            '--media-only',
-            action='store_true',
-            help='Faz backup apenas dos arquivos de mídia (sem BD)',
-        )
-        parser.add_argument(
-            '--list',
-            action='store_true',
-            help='Lista backups existentes com metadados',
-        )
-        parser.add_argument(
-            '--restore',
-            type=str,
-            metavar='ARQUIVO',
-            help='Restaura backup (arquivo .tar.gz ou .sql.gz). EXIGE --confirm',
-        )
-        parser.add_argument(
-            '--test-restore',
-            type=str,
-            metavar='ARQUIVO',
-            help='Testa restore em banco temporário (não afeta produção)',
-        )
-        parser.add_argument(
-            '--rotate',
-            action='store_true',
-            help='Aplica política de retenção: 7 diários, 4 semanais, 12 mensais, 5 anuais',
-        )
-        parser.add_argument(
-            '--confirm',
-            action='store_true',
-            help='Confirma restauração destrutiva (obrigatório para --restore)',
-        )
-        parser.add_argument(
-            '--output-dir',
-            type=str,
-            default=None,
-            help='Diretório de saída (padrão: BACKUP_ROOT ou ./backups/)',
-        )
-        parser.add_argument(
-            '--compress',
-            action='store_true',
-            default=True,
-            help='Comprime com gzip (padrão: True)',
-        )
-        parser.add_argument(
-            '--no-compress',
-            action='store_false',
-            dest='compress',
-            help='Não comprime output',
-        )
+        parser.add_argument('--db-only', action='store_true', help='Faz backup apenas do banco de dados (sem mídia)')
+        parser.add_argument('--media-only', action='store_true', help='Faz backup apenas dos arquivos de mídia')
+        parser.add_argument('--list', action='store_true', help='Lista backups locais existentes')
+        parser.add_argument('--restore', type=str, metavar='ARQUIVO', help='Restaura backup (EXIGE --confirm)')
+        parser.add_argument('--test-restore', type=str, metavar='ARQUIVO', help='Testa restore em banco temporário')
+        parser.add_argument('--rotate', action='store_true', help='Aplica rotação 7/4/12/5 local e limpeza no Drive')
+        parser.add_argument('--confirm', action='store_true', help='Confirma restauração destrutiva')
+        parser.add_argument('--output-dir', type=str, default=None, help='Diretório de saída (padrão: ./backups/)')
+        parser.add_argument('--compress', action='store_true', default=True, help='Comprime com gzip (padrão: True)')
+        parser.add_argument('--no-compress', action='store_false', dest='compress', help='Não comprime output')
+        parser.add_argument('--no-upload', action='store_true', help='Não envia automaticamente para o Google Drive')
+        parser.add_argument('--no-encrypt', action='store_true', help='Ignora BACKUP_ENCRYPTION_KEY neste backup')
+        parser.add_argument('--ator', type=str, default='sistema_automatico', help='Identificação do ator para auditoria LGPD')
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def _init_runtime(self, output_dir_override=None):
         self.db_config = settings.DATABASES['default']
         self.engine = self.db_config['ENGINE']
         self.is_postgres = 'postgresql' in self.engine
         self.is_sqlite = 'sqlite3' in self.engine
 
-        # Diretório de backups
         self.backup_root = Path(
-            getattr(settings, 'BACKUP_ROOT', None) or
-            os.environ.get('BACKUP_ROOT') or
-            Path(settings.BASE_DIR).parent / 'backups'
+            output_dir_override
+            or getattr(settings, 'BACKUP_ROOT', None)
+            or os.environ.get('BACKUP_ROOT')
+            or (Path(settings.BASE_DIR).parent / 'backups')
         )
         self.backup_root.mkdir(parents=True, exist_ok=True)
-
-        # Metadados
         self.meta_file = self.backup_root / 'backup_metadata.json'
         self.metadata = self._load_metadata()
+        self.encryption_key = (getattr(settings, 'BACKUP_ENCRYPTION_KEY', '') or '').strip()
 
     def _load_metadata(self):
         if self.meta_file.exists():
             try:
-                return json.loads(self.meta_file.read_text())
+                return json.loads(self.meta_file.read_text(encoding='utf-8'))
             except Exception:
                 return {'backups': []}
         return {'backups': []}
 
     def _save_metadata(self):
-        self.meta_file.write_text(json.dumps(self.metadata, indent=2, default=str))
+        self.meta_file.write_text(json.dumps(self.metadata, indent=2, default=str), encoding='utf-8')
 
     def _timestamp(self):
         return datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -135,17 +128,22 @@ class Command(BaseCommand):
         }
 
     def _calc_hash(self, filepath):
-        """SHA256 do arquivo para verificação de integridade"""
         sha256 = hashlib.sha256()
         with open(filepath, 'rb') as f:
-            for chunk in iter(lambda: f.read(8192), b''):
+            for chunk in iter(lambda: f.read(65536), b''):
                 sha256.update(chunk)
         return sha256.hexdigest()
 
-    def _run_cmd(self, cmd, capture=True):
-        """Executa comando shell com logging"""
-        self.stdout.write(f'  $ {cmd}')
-        result = subprocess.run(cmd, shell=True, capture_output=capture, text=True)
+    def _run_cmd(self, cmd_list, env=None, capture=True):
+        """Executa comando sem shell=True (prevenção de command injection) e propaga env."""
+        self.stdout.write(f"  $ {' '.join(str(c) for c in cmd_list)}")
+        result = subprocess.run(
+            cmd_list,
+            shell=False,
+            env=env,
+            capture_output=capture,
+            text=True,
+        )
         if result.returncode != 0:
             raise CommandError(f'Comando falhou (exit {result.returncode}):\n{result.stderr}')
         return result
@@ -153,183 +151,246 @@ class Command(BaseCommand):
     # ============================================================
     # BACKUP
     # ============================================================
-    def _backup_postgres(self, output_path, compress=True):
-        """Backup PostgreSQL usando pg_dump"""
+    def _backup_postgres(self, output_path: str, compress: bool = True) -> str:
         db = self.db_config
         env = os.environ.copy()
         if db.get('PASSWORD'):
-            env['PGPASSWORD'] = db['PASSWORD']
+            env['PGPASSWORD'] = str(db['PASSWORD'])
 
-        host = db.get('HOST', 'localhost')
-        port = db.get('PORT', '5432')
-        user = db.get('USER', 'postgres')
-        name = db.get('NAME', 'teia')
+        host = str(db.get('HOST') or 'localhost')
+        port = str(db.get('PORT') or '5432')
+        user = str(db.get('USER') or 'postgres')
+        name = str(db.get('NAME') or 'teia')
 
+        raw_dump = f'{output_path}.dump'
         cmd = [
             'pg_dump',
             '-h', host,
-            '-p', str(port),
+            '-p', port,
             '-U', user,
             '-d', name,
-            '--no-owner',      # Não incluir comandos OWNER
-            '--no-privileges', # Não incluir GRANT/REVOKE
-            '--clean',         # Incluir DROP antes de CREATE
-            '--if-exists',     # DROP IF EXISTS
-            '--format=custom', # Formato custom (mais rápido, permite restore paralelo)
+            '--no-owner',
+            '--no-privileges',
+            '--clean',
+            '--if-exists',
+            '--format=custom',
+            '-f', raw_dump,
         ]
+        self._run_cmd(cmd, env=env, capture=True)
 
         if compress:
-            output_file = f'{output_path}.dump.gz'
-            # pg_dump custom format já é comprimido; usamos gzip extra para .sql
-            # Para custom format, salvamos direto
-            cmd.extend(['-f', output_file.replace('.gz', '')])
-            self._run_cmd(' '.join(cmd), capture=False)
-            # Comprimir o dump custom
-            with open(output_file.replace('.gz', ''), 'rb') as f_in:
-                with gzip.open(output_file, 'wb') as f_out:
-                    shutil.copyfileobj(f_in, f_out)
-            os.remove(output_file.replace('.gz', ''))
-        else:
-            output_file = f'{output_path}.dump'
-            cmd.extend(['-f', output_file])
-            self._run_cmd(' '.join(cmd), capture=False)
+            output_file = f'{raw_dump}.gz'
+            with open(raw_dump, 'rb') as f_in, gzip.open(output_file, 'wb') as f_out:
+                shutil.copyfileobj(f_in, f_out)
+            Path(raw_dump).unlink(missing_ok=True)
+            return output_file
 
-        return output_file
+        return raw_dump
 
-    def _backup_sqlite(self, output_path, compress=True):
-        """Backup SQLite - copia arquivo + vacuum"""
+    def _backup_sqlite(self, output_path: str, compress: bool = True) -> str:
+        """
+        Backup seguro e consistente de SQLite usando sqlite3.Connection.backup() (Online Backup API).
+        Evita corrupção mesmo com múltiplos workers do Gunicorn gravando simultaneamente.
+        """
         db_path = Path(self.db_config['NAME'])
         if not db_path.exists():
             raise CommandError(f'SQLite não encontrado: {db_path}')
 
-        # Vacuum antes do backup para otimizar
-        with connections['default'].cursor() as cursor:
-            cursor.execute('VACUUM')
+        raw_snapshot = Path(f'{output_path}.sqlite3')
 
-        output_file = f'{output_path}.sqlite3'
+        src_conn = sqlite3.connect(str(db_path), timeout=30.0)
+        dst_conn = sqlite3.connect(str(raw_snapshot))
+        try:
+            with dst_conn:
+                src_conn.backup(dst_conn)
+        finally:
+            dst_conn.close()
+            src_conn.close()
+
         if compress:
-            output_file += '.gz'
-            with open(db_path, 'rb') as f_in:
-                with gzip.open(output_file, 'wb') as f_out:
-                    shutil.copyfileobj(f_in, f_out)
-        else:
-            shutil.copy2(db_path, output_file)
+            gz_path = Path(f'{raw_snapshot}.gz')
+            with open(raw_snapshot, 'rb') as f_in, gzip.open(gz_path, 'wb') as f_out:
+                shutil.copyfileobj(f_in, f_out)
+            raw_snapshot.unlink(missing_ok=True)
+            return str(gz_path)
 
-        return output_file
+        return str(raw_snapshot)
 
-    def _backup_media(self, output_path, compress=True):
-        """Backup da pasta media (arquivos uploadados)"""
+    def _backup_media(self, output_path: str, compress: bool = True):
         media_root = Path(settings.MEDIA_ROOT)
         if not media_root.exists():
             self.stdout.write(self.style.WARNING(f'  ⚠ MEDIA_ROOT não existe: {media_root}'))
             return None
 
         output_file = f'{output_path}_media.tar'
+        mode = 'w:gz' if compress else 'w'
         if compress:
             output_file += '.gz'
-            with tarfile.open(output_file, 'w:gz') as tar:
-                tar.add(media_root, arcname='media')
-        else:
-            with tarfile.open(output_file, 'w') as tar:
-                tar.add(media_root, arcname='media')
-
+        with tarfile.open(output_file, mode) as tar:
+            tar.add(media_root, arcname='media')
         return output_file
 
-    def _create_backup_manifest(self, backup_files, backup_type, timestamp):
-        """Cria manifest JSON com metadados do backup"""
+    def _create_backup_manifest(self, base_name: Path, backup_files: list, backup_type: str, timestamp: str, encrypted: bool) -> str:
         manifest = {
             'timestamp': timestamp,
             'datetime': datetime.now().isoformat(),
-            'type': backup_type,  # 'full', 'db-only', 'media-only'
+            'type': backup_type,
             'engine': self.engine,
-            'database': self.db_config.get('NAME'),
+            'database': str(self.db_config.get('NAME')),
+            'encrypted': encrypted,
             'files': [],
             'total_size': 0,
         }
 
         for f in backup_files:
-            if f and Path(f).exists():
-                stat = Path(f).stat()
+            fp = Path(f)
+            if fp.exists():
+                stat = fp.stat()
                 manifest['files'].append({
-                    'path': f,
-                    'name': Path(f).name,
+                    'path': str(fp),
+                    'name': fp.name,
                     'size': stat.st_size,
-                    'sha256': self._calc_hash(f),
+                    'sha256': self._calc_hash(fp),
                     'modified': datetime.fromtimestamp(stat.st_mtime).isoformat(),
                 })
                 manifest['total_size'] += stat.st_size
 
-        manifest_file = f'{backup_files[0].replace("_media.tar.gz", "").replace(".dump.gz", "").replace(".sqlite3.gz", "")}_manifest.json'
-        Path(manifest_file).write_text(json.dumps(manifest, indent=2))
-        return manifest_file
+        manifest_file = Path(f'{base_name}_manifest.json')
+        manifest_file.write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+        return str(manifest_file)
 
-    def handle_backup(self, options):
-        db_only = options['db_only']
-        media_only = options['media_only']
-        compress = options['compress']
-        output_dir = Path(options['output_dir']) if options['output_dir'] else self.backup_root
-        output_dir.mkdir(parents=True, exist_ok=True)
+    def handle_backup(self, options) -> dict:
+        db_only = options.get('db_only', False)
+        media_only = options.get('media_only', False)
+        compress = options.get('compress', True)
+        no_upload = options.get('no_upload', False)
+        no_encrypt = options.get('no_encrypt', False)
+        ator = options.get('ator', 'sistema_automatico')
 
+        output_dir = self.backup_root
         timestamp = self._timestamp()
         base_name = output_dir / f'teia_backup_{timestamp}'
         backup_files = []
+        should_encrypt = bool(self.encryption_key and not no_encrypt)
 
-        self.stdout.write(self.style.NOTICE(f'\n=== BACKUP T.E.I.A. ==='))
+        self.stdout.write(self.style.NOTICE('\n=== BACKUP T.E.I.A. ==='))
         self.stdout.write(f'Timestamp: {timestamp}')
-        self.stdout.write(f'Destino: {output_dir}')
+        self.stdout.write(f'Destino local: {output_dir}')
         self.stdout.write(f'Tipo: {"DB apenas" if db_only else "Mídia apenas" if media_only else "Completo (DB + Mídia)"}')
-        self.stdout.write(f'Compressão: {"Sim" if compress else "Não"}')
-        self.stdout.write(f'Engine: {self.engine}')
+        self.stdout.write(f'Criptografia (AES/Fernet): {"Ativa" if should_encrypt else "Desativada"}')
 
-        # 1. Backup Banco de Dados
+        # 1. Banco de Dados
         if not media_only:
-            self.stdout.write('\n📦 Backing up database...')
+            self.stdout.write('\n📦 Realizando backup do banco de dados...')
             if self.is_postgres:
-                if not PG_AVAILABLE:
-                    raise CommandError('psycopg2 não instalado. Instale: pip install psycopg2-binary')
                 db_file = self._backup_postgres(str(base_name), compress)
-                backup_files.append(db_file)
-                self.stdout.write(self.style.SUCCESS(f'  ✓ PostgreSQL dump: {Path(db_file).name}'))
             elif self.is_sqlite:
                 db_file = self._backup_sqlite(str(base_name), compress)
-                backup_files.append(db_file)
-                self.stdout.write(self.style.SUCCESS(f'  ✓ SQLite copy: {Path(db_file).name}'))
             else:
                 raise CommandError(f'Engine não suportado: {self.engine}')
 
-        # 2. Backup Mídia
+            if should_encrypt:
+                db_file = str(encrypt_file_fernet(Path(db_file), self.encryption_key))
+            backup_files.append(db_file)
+            self.stdout.write(self.style.SUCCESS(f'  ✓ Banco salvo: {Path(db_file).name}'))
+
+        # 2. Mídia
         if not db_only:
-            self.stdout.write('\n📁 Backing up media files...')
+            self.stdout.write('\n📁 Realizando backup dos arquivos de mídia...')
             media_file = self._backup_media(str(base_name), compress)
             if media_file:
+                if should_encrypt:
+                    media_file = str(encrypt_file_fernet(Path(media_file), self.encryption_key))
                 backup_files.append(media_file)
-                self.stdout.write(self.style.SUCCESS(f'  ✓ Media archive: {Path(media_file).name}'))
+                self.stdout.write(self.style.SUCCESS(f'  ✓ Mídia salva: {Path(media_file).name}'))
 
-        # 3. Manifest
+        # 3. Manifest SHA-256
         backup_type = 'db-only' if db_only else 'media-only' if media_only else 'full'
-        manifest_file = self._create_backup_manifest(backup_files, backup_type, timestamp)
+        manifest_file = self._create_backup_manifest(base_name, backup_files, backup_type, timestamp, should_encrypt)
         backup_files.append(manifest_file)
         self.stdout.write(self.style.SUCCESS(f'  ✓ Manifest: {Path(manifest_file).name}'))
 
-        # 4. Registrar metadados
+        # 4. Upload automático ao Google Drive (se habilitado)
+        auto_upload = getattr(settings, 'BACKUP_AUTO_UPLOAD_DRIVE', True) and not no_upload
+        drive_uploads = []
+        drive_error = None
+        drive_folder_id = getattr(settings, 'GDRIVE_BACKUP_FOLDER_ID', '')
+
+        if auto_upload and drive_folder_id:
+            self.stdout.write(f'\n☁️  Enviando backup automaticamente para o Google Drive ({drive_folder_id})...')
+            try:
+                for filepath in backup_files:
+                    uploaded = upload_file_to_drive(
+                        filepath,
+                        folder_id=drive_folder_id,
+                        description=f"Backup T.E.I.A ({backup_type}) - {timestamp}",
+                    )
+                    drive_uploads.append({
+                        'id': uploaded.get('id'),
+                        'name': uploaded.get('name'),
+                        'link': uploaded.get('webViewLink'),
+                    })
+                    self.stdout.write(self.style.SUCCESS(f"  ✓ Enviado ao Drive: {uploaded.get('name')}"))
+
+                max_drive_files = getattr(settings, 'BACKUP_DRIVE_MAX_FILES', 60)
+                pruned = prune_drive_folder(drive_folder_id, prefix='teia_backup_', keep_count=max_drive_files)
+                if pruned:
+                    self.stdout.write(f'  🧹 Rotação no Drive: {pruned} arquivo(s) excedente(s) removido(s)')
+            except GoogleDriveNotConfiguredError as exc:
+                drive_error = str(exc)
+                self.stdout.write(self.style.WARNING(f'  ⚠ Upload ao Drive pulado: {exc}'))
+            except Exception as exc:
+                drive_error = str(exc)
+                self.stdout.write(self.style.ERROR(f'  ✗ Erro no upload ao Drive (backup local preservado): {exc}'))
+
+        # 5. Registrar metadados locais
         total_size = sum(Path(f).stat().st_size for f in backup_files if Path(f).exists())
-        self.metadata['backups'].append({
+        entry = {
             'timestamp': timestamp,
             'datetime': datetime.now().isoformat(),
             'type': backup_type,
+            'encrypted': should_encrypt,
             'files': [Path(f).name for f in backup_files],
             'total_size': total_size,
             'manifest': Path(manifest_file).name,
             'directory': str(output_dir),
-        })
+            'drive_uploaded': len(drive_uploads) > 0,
+            'drive_files': drive_uploads,
+            'drive_error': drive_error,
+        }
+        self.metadata['backups'].append(entry)
         self._save_metadata()
 
-        self.stdout.write(self.style.SUCCESS(f'\n✅ BACKUP CONCLUÍDO'))
-        self.stdout.write(f'   Arquivos: {len(backup_files)}')
-        self.stdout.write(f'   Tamanho total: {total_size / 1024 / 1024:.2f} MB')
-        self.stdout.write(f'   Manifest: {manifest_file}')
+        # 6. Registrar na Trilha de Auditoria LGPD
+        try:
+            registrar_auditoria_lgpd(
+                acao='BACKUP_SISTEMA',
+                ator=ator,
+                detalhes=(
+                    f"Backup {backup_type} concluído ({total_size / 1024 / 1024:.2f} MB, "
+                    f"{'criptografado' if should_encrypt else 'sem criptografia'}). "
+                    + (
+                        f"Enviado automaticamente ao Google Drive ({len(drive_uploads)} arquivo(s))."
+                        if drive_uploads
+                        else (f"Salvo apenas localmente ({drive_error})." if drive_error else "Salvo localmente.")
+                    )
+                ),
+                metadados={
+                    'timestamp': timestamp,
+                    'type': backup_type,
+                    'encrypted': should_encrypt,
+                    'total_size_bytes': total_size,
+                    'drive_uploaded': len(drive_uploads) > 0,
+                    'drive_files_count': len(drive_uploads),
+                    'drive_error': drive_error,
+                },
+            )
+        except Exception:
+            pass
 
-        return backup_files
+        self.stdout.write(self.style.SUCCESS('\n✅ BACKUP CONCLUÍDO'))
+        self.stdout.write(f'   Arquivos: {len(backup_files)} • Tamanho total: {total_size / 1024 / 1024:.2f} MB')
+        return entry
 
     # ============================================================
     # LIST
@@ -342,205 +403,164 @@ class Command(BaseCommand):
             self.stdout.write('  (nenhum backup registrado)')
             return
 
-        # Também escanear arquivos físicos
-        physical_files = list(self.backup_root.glob('teia_backup_*'))
-        physical_files.sort(key=lambda f: f.stat().st_mtime, reverse=True)
-
-        for i, backup in enumerate(self.metadata['backups']):
+        for i, backup in enumerate(self.metadata['backups'], 1):
             dt = backup['datetime'][:19].replace('T', ' ')
             size_mb = backup['total_size'] / 1024 / 1024
-            self.stdout.write(f'  {i+1}. [{backup["type"].upper()}] {dt} — {size_mb:.1f} MB — {len(backup["files"])} arquivos')
+            drive_tag = '☁️ Drive OK' if backup.get('drive_uploaded') else '💾 Local'
+            enc_tag = '🔒 AES' if backup.get('encrypted') else ''
+            self.stdout.write(f'  {i}. [{backup["type"].upper()}] {dt} — {size_mb:.2f} MB — {drive_tag} {enc_tag}')
             for f in backup['files']:
                 fp = self.backup_root / f
                 exists = '✓' if fp.exists() else '✗ FALTANDO'
                 self.stdout.write(f'      {exists}  {f}')
 
-        # Mostrar órfãos (arquivos físicos sem metadados)
-        registered = set()
-        for b in self.metadata['backups']:
-            registered.update(b['files'])
+    # ============================================================
+    # PREPARAÇÃO DE ARQUIVO PARA RESTORE (descriptografia + descompressão)
+    # ============================================================
+    def _prepare_restore_file(self, source_path: Path, tmpdir: Path) -> Path:
+        current = source_path
+        if current.suffix == '.enc':
+            decrypted = tmpdir / current.stem
+            decrypt_file_fernet(current, self.encryption_key, decrypted)
+            current = decrypted
 
-        orphans = [f.name for f in physical_files if f.name not in registered and not f.name.endswith('.json')]
-        if orphans:
-            self.stdout.write(self.style.WARNING('\n  ⚠ Arquivos órfãos (sem metadata):'))
-            for f in orphans:
-                self.stdout.write(f'      {f}')
+        if current.suffix == '.gz' and not current.name.endswith('.tar.gz'):
+            decompressed = tmpdir / current.stem
+            with gzip.open(current, 'rb') as f_in, open(decompressed, 'wb') as f_out:
+                shutil.copyfileobj(f_in, f_out)
+            current = decompressed
+
+        return current
 
     # ============================================================
     # RESTORE
     # ============================================================
     def handle_restore(self, options):
         backup_file = options['restore']
-        confirm = options['confirm']
-
-        if not confirm:
+        if not options['confirm']:
             raise CommandError(
                 '⚠ RESTAURAÇÃO DESTRUTIVA — IRREVERSÍVEL!\n'
-                'Esta operação IRÁ SOBRESCREVER o banco de dados atual.\n'
                 'Para confirmar, execute novamente com: --confirm'
             )
 
         backup_path = Path(backup_file)
         if not backup_path.is_absolute():
             backup_path = self.backup_root / backup_file
-
         if not backup_path.exists():
             raise CommandError(f'Arquivo não encontrado: {backup_path}')
 
-        # Encontrar manifest associado
-        manifest_path = backup_path.with_name(backup_path.stem.replace('_media', '').replace('.dump', '') + '_manifest.json')
-        if not manifest_path.exists():
-            # Tentar pelo timestamp no nome
-            for meta in self.metadata['backups']:
-                if backup_path.name in meta['files']:
-                    manifest_path = self.backup_root / meta['manifest']
-                    break
+        manifest = None
+        for meta in self.metadata['backups']:
+            if backup_path.name in meta['files']:
+                mp = self.backup_root / meta['manifest']
+                if mp.exists():
+                    manifest = json.loads(mp.read_text(encoding='utf-8'))
+                break
 
-        if manifest_path and manifest_path.exists():
-            manifest = json.loads(manifest_path.read_text())
-            self.stdout.write(self.style.NOTICE(f'\n=== RESTAURAÇÃO ==='))
-            self.stdout.write(f'Backup: {manifest["datetime"][:19]} (tipo: {manifest["type"]})')
-            self.stdout.write(f'Arquivos: {", ".join(Path(f).name for f in manifest["files"])}')
-        else:
-            self.stdout.write(self.style.WARNING('⚠ Manifest não encontrado — prosseguindo sem verificação de integridade'))
-
-        # Confirmação final interativa
-        self.stdout.write(self.style.ERROR('\n⚠️  ATENÇÃO: ESTA OPERAÇÃO IRÁ APAGAR TODOS OS DADOS ATUAIS!'))
+        self.stdout.write(self.style.ERROR('\n⚠️  ATENÇÃO: ESTA OPERAÇÃO SOBRESCREVERÁ OS DADOS ATUAIS!'))
         self.stdout.write('   Digite "CONFIRMO RESTAURACAO" para prosseguir: ')
-        user_input = input().strip()
-        if user_input != 'CONFIRMO RESTAURACAO':
+        if input().strip() != 'CONFIRMO RESTAURACAO':
             raise CommandError('Restauração cancelada pelo usuário.')
 
-        # 1. Restore Database
-        db_files = [f for f in manifest.get('files', []) if f.endswith(('.dump.gz', '.sqlite3.gz', '.dump', '.sqlite3'))]
-        if db_files and not options.get('media_only', False):
-            db_file = self.backup_root / db_files[0]
-            self.stdout.write(f'\n🔄 Restaurando banco de dados: {db_file.name}')
-            if self.is_postgres:
-                self._restore_postgres(db_file)
-            elif self.is_sqlite:
-                self._restore_sqlite(db_file)
+        with tempfile.TemporaryDirectory() as tmpdir_str:
+            tmpdir = Path(tmpdir_str)
+            files_to_restore = (
+                [self.backup_root / Path(f['name']).name for f in manifest['files']]
+                if manifest
+                else [backup_path]
+            )
 
-        # 2. Restore Media
-        media_files = [f for f in manifest.get('files', []) if '_media.tar' in f]
-        if media_files and not options.get('db_only', False):
-            media_file = self.backup_root / media_files[0]
-            self.stdout.write(f'\n🔄 Restaurando mídia: {media_file.name}')
-            self._restore_media(media_file)
+            db_candidates = [
+                p for p in files_to_restore
+                if any(s in p.name for s in ('.sqlite3', '.dump')) and p.exists()
+            ]
+            media_candidates = [
+                p for p in files_to_restore
+                if '_media.tar' in p.name and p.exists()
+            ]
+
+            if db_candidates and not options.get('media_only', False):
+                prepared_db = self._prepare_restore_file(db_candidates[0], tmpdir)
+                if self.is_postgres:
+                    self._restore_postgres(prepared_db)
+                elif self.is_sqlite:
+                    self._restore_sqlite(prepared_db)
+
+            if media_candidates and not options.get('db_only', False):
+                prepared_media = media_candidates[0]
+                if prepared_media.suffix == '.enc':
+                    prepared_media = decrypt_file_fernet(
+                        prepared_media, self.encryption_key, tmpdir / prepared_media.stem
+                    )
+                self._restore_media(prepared_media)
 
         self.stdout.write(self.style.SUCCESS('\n✅ RESTAURAÇÃO CONCLUÍDA'))
-        self.stdout.write('   Recomendado: reiniciar aplicação (systemctl restart / docker-compose restart)')
 
-    def _restore_postgres(self, dump_file):
-        """Restaura PostgreSQL a partir de pg_dump custom format (.dump.gz ou .dump)"""
+    def _restore_postgres(self, dump_file: Path):
         db = self.db_config
         env = os.environ.copy()
         if db.get('PASSWORD'):
-            env['PGPASSWORD'] = db['PASSWORD']
+            env['PGPASSWORD'] = str(db['PASSWORD'])
 
-        host = db.get('HOST', 'localhost')
-        port = db.get('PORT', '5432')
-        user = db.get('USER', 'postgres')
-        name = db.get('NAME', 'teia')
-
-        # Descomprimir se .gz
-        if dump_file.suffix == '.gz':
-            import gzip
-            temp_dump = dump_file.with_suffix('')
-            self.stdout.write(f'  Descomprimindo {dump_file.name}...')
-            with gzip.open(dump_file, 'rb') as f_in:
-                with open(temp_dump, 'wb') as f_out:
-                    shutil.copyfileobj(f_in, f_out)
-            dump_file = temp_dump
-
-        # pg_restore com clean (drop objects first)
         cmd = [
             'pg_restore',
-            '-h', host,
-            '-p', str(port),
-            '-U', user,
-            '-d', name,
-            '--clean',           # DROP antes de CREATE
-            '--if-exists',       # DROP IF EXISTS
-            '--no-owner',        # Ignorar owner original
-            '--no-privileges',   # Ignorar privileges
-            '--jobs=4',          # Paralelo (ajuste conforme CPU)
+            '-h', str(db.get('HOST') or 'localhost'),
+            '-p', str(db.get('PORT') or '5432'),
+            '-U', str(db.get('USER') or 'postgres'),
+            '-d', str(db.get('NAME') or 'teia'),
+            '--clean',
+            '--if-exists',
+            '--no-owner',
+            '--no-privileges',
+            '--jobs=4',
             str(dump_file),
         ]
-
-        self._run_cmd(' '.join(cmd), capture=False)
-
-        # Limpar temp se descomprimiu
-        if dump_file != Path(dump_file).resolve() and dump_file.exists():
-            dump_file.unlink(missing_ok=True)
-
+        self._run_cmd(cmd, env=env, capture=True)
         self.stdout.write(self.style.SUCCESS('  ✓ PostgreSQL restaurado'))
 
-    def _restore_sqlite(self, dump_file):
-        """Restaura SQLite copiando arquivo"""
+    def _restore_sqlite(self, dump_file: Path):
         db_path = Path(self.db_config['NAME'])
-
-        # Backup do atual (safety)
-        safety_backup = db_path.with_suffix(f'.pre_restore_{self._timestamp()}.sqlite3')
-        shutil.copy2(db_path, safety_backup)
-        self.stdout.write(f'  Safety backup: {safety_backup.name}')
-
-        # Descomprimir se .gz
-        if dump_file.suffix == '.gz':
-            import gzip
-            temp_dump = dump_file.with_suffix('')
-            with gzip.open(dump_file, 'rb') as f_in:
-                with open(temp_dump, 'wb') as f_out:
-                    shutil.copyfileobj(f_in, f_out)
-            dump_file = temp_dump
-
-        # Substituir
+        if db_path.exists():
+            safety_backup = db_path.with_name(f'{db_path.stem}.pre_restore_{self._timestamp()}.sqlite3')
+            shutil.copy2(db_path, safety_backup)
+            self.stdout.write(f'  Safety backup criado: {safety_backup.name}')
         shutil.copy2(dump_file, db_path)
-
-        if dump_file != Path(dump_file).resolve() and dump_file.exists():
-            dump_file.unlink(missing_ok=True)
-
         self.stdout.write(self.style.SUCCESS('  ✓ SQLite restaurado'))
 
-    def _restore_media(self, archive_file):
-        """Extrai archive de mídia para MEDIA_ROOT"""
+    def _restore_media(self, archive_file: Path):
         media_root = Path(settings.MEDIA_ROOT)
-
-        # Backup safety
         if media_root.exists():
             safety_backup = media_root.parent / f'media_pre_restore_{self._timestamp()}'
             shutil.move(str(media_root), str(safety_backup))
-            self.stdout.write(f'  Safety backup: {safety_backup.name}')
+            self.stdout.write(f'  Safety backup mídia: {safety_backup.name}')
 
         media_root.mkdir(parents=True, exist_ok=True)
-
-        # Extrair
         mode = 'r:gz' if archive_file.suffix == '.gz' else 'r'
         with tarfile.open(archive_file, mode) as tar:
-            tar.extractall(path=media_root.parent)
-
+            tar.extractall(path=media_root.parent, filter='data')
         self.stdout.write(self.style.SUCCESS('  ✓ Mídia restaurada'))
 
     # ============================================================
     # TEST RESTORE (em BD temporário)
     # ============================================================
-    def handle_test_restore(self, options):
+    def handle_test_restore(self, options) -> dict:
         backup_file = options['test_restore']
         backup_path = Path(backup_file)
         if not backup_path.is_absolute():
             backup_path = self.backup_root / backup_file
-
         if not backup_path.exists():
             raise CommandError(f'Arquivo não encontrado: {backup_path}')
 
         self.stdout.write(self.style.NOTICE('\n=== TESTE DE RESTAURAÇÃO (BD TEMPORÁRIO) ==='))
+        db = self.db_config
 
-        # Criar BD temporário
-        import tempfile
-        with tempfile.TemporaryDirectory() as tmpdir:
+        with tempfile.TemporaryDirectory() as tmpdir_str:
+            tmpdir = Path(tmpdir_str)
+            prepared = self._prepare_restore_file(backup_path, tmpdir)
+
             if self.is_postgres:
-                # Para Postgres, criar BD temporário no mesmo servidor
-                import psycopg2
+                if not PG_AVAILABLE:
+                    raise CommandError('psycopg2 não instalado.')
                 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 
                 test_db = f'teia_test_restore_{self._timestamp()}'
@@ -549,163 +569,142 @@ class Command(BaseCommand):
                     port=db.get('PORT', '5432'),
                     user=db.get('USER', 'postgres'),
                     password=db.get('PASSWORD'),
-                    database='postgres'
+                    database='postgres',
                 )
                 conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
-                cur = conn.cursor()
-                cur.execute(f'DROP DATABASE IF EXISTS {test_db}')
-                cur.execute(f'CREATE DATABASE {test_db}')
-                cur.close()
+                with conn.cursor() as cur:
+                    cur.execute(f'DROP DATABASE IF EXISTS {test_db}')
+                    cur.execute(f'CREATE DATABASE {test_db}')
                 conn.close()
 
-                # Restaurar no BD de teste
                 env = os.environ.copy()
-                env['PGPASSWORD'] = db.get('PASSWORD', '')
-                dump_file = backup_path
-                if dump_file.suffix == '.gz':
-                    import gzip
-                    temp_dump = Path(tmpdir) / 'restore.dump'
-                    with gzip.open(dump_file, 'rb') as f_in:
-                        with open(temp_dump, 'wb') as f_out:
-                            shutil.copyfileobj(f_in, f_out)
-                    dump_file = temp_dump
+                if db.get('PASSWORD'):
+                    env['PGPASSWORD'] = str(db['PASSWORD'])
+                try:
+                    self._run_cmd(
+                        [
+                            'pg_restore',
+                            '-h', str(db.get('HOST') or 'localhost'),
+                            '-p', str(db.get('PORT') or '5432'),
+                            '-U', str(db.get('USER') or 'postgres'),
+                            '-d', test_db,
+                            '--clean', '--if-exists', '--no-owner', '--no-privileges',
+                            str(prepared),
+                        ],
+                        env=env,
+                    )
+                    conn = psycopg2.connect(
+                        host=db.get('HOST'), port=db.get('PORT'),
+                        user=db.get('USER'), password=db.get('PASSWORD'),
+                        database=test_db,
+                    )
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'")
+                        table_count = cur.fetchone()[0]
+                        cur.execute('SELECT COUNT(*) FROM auth_user')
+                        user_count = cur.fetchone()[0]
+                        cur.execute('SELECT COUNT(*) FROM kipo_playground_producao')
+                        prod_count = cur.fetchone()[0]
+                    conn.close()
+                finally:
+                    conn = psycopg2.connect(
+                        host=db.get('HOST', 'localhost'), port=db.get('PORT', '5432'),
+                        user=db.get('USER', 'postgres'), password=db.get('PASSWORD'),
+                        database='postgres',
+                    )
+                    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+                    with conn.cursor() as cur:
+                        cur.execute(f'DROP DATABASE IF EXISTS {test_db}')
+                    conn.close()
 
-                cmd = f'pg_restore -h {db.get("HOST")} -p {db.get("PORT")} -U {db.get("USER")} -d {test_db} --clean --if-exists --no-owner --no-privileges {dump_file}'
-                subprocess.run(cmd, shell=True, env=env, check=True)
-
-                # Verificar tabelas
-                conn = psycopg2.connect(host=db.get('HOST'), port=db.get('PORT'), user=db.get('USER'), password=db.get('PASSWORD'), database=test_db)
-                cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'")
-                table_count = cur.fetchone()[0]
-                cur.execute("SELECT COUNT(*) FROM auth_user")
-                user_count = cur.fetchone()[0]
-                cur.execute("SELECT COUNT(*) FROM kipo_playground_producao")
-                prod_count = cur.fetchone()[0]
-                cur.close()
-                conn.close()
-
-                # Limpar BD de teste
-                conn = psycopg2.connect(host=db.get('HOST'), port=db.get('PORT'), user=db.get('USER'), password=db.get('PASSWORD'), database='postgres')
-                conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
-                cur = conn.cursor()
-                cur.execute(f'DROP DATABASE {test_db}')
-                cur.close()
-                conn.close()
-
-                self.stdout.write(self.style.SUCCESS(f'\n✅ TESTE OK — BD temporário validado:'))
-                self.stdout.write(f'   Tabelas: {table_count}')
-                self.stdout.write(f'   Usuários: {user_count}')
-                self.stdout.write(f'   Produções: {prod_count}')
-
+                result = {'tables': table_count, 'users': user_count, 'productions': prod_count}
             elif self.is_sqlite:
-                # SQLite: restaurar em arquivo temporário
-                test_db = Path(tmpdir) / 'test_restore.sqlite3'
-                if backup_path.suffix == '.gz':
-                    import gzip
-                    with gzip.open(backup_path, 'rb') as f_in:
-                        with open(test_db, 'wb') as f_out:
-                            shutil.copyfileobj(f_in, f_out)
-                else:
-                    shutil.copy2(backup_path, test_db)
+                conn = sqlite3.connect(str(prepared))
+                try:
+                    cur = conn.cursor()
+                    cur.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'")
+                    table_count = cur.fetchone()[0]
+                    cur.execute('SELECT COUNT(*) FROM auth_user')
+                    user_count = cur.fetchone()[0]
+                    cur.execute('SELECT COUNT(*) FROM kipo_playground_producao')
+                    prod_count = cur.fetchone()[0]
+                finally:
+                    conn.close()
+                result = {'tables': table_count, 'users': user_count, 'productions': prod_count}
+            else:
+                raise CommandError(f'Engine não suportado: {self.engine}')
 
-                # Verificar
-                import sqlite3
-                conn = sqlite3.connect(test_db)
-                cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'")
-                table_count = cur.fetchone()[0]
-                cur.execute("SELECT COUNT(*) FROM auth_user")
-                user_count = cur.fetchone()[0]
-                cur.execute("SELECT COUNT(*) FROM kipo_playground_producao")
-                prod_count = cur.fetchone()[0]
-                conn.close()
-
-                self.stdout.write(self.style.SUCCESS(f'\n✅ TESTE OK — SQLite temporário validado:'))
-                self.stdout.write(f'   Tabelas: {table_count}')
-                self.stdout.write(f'   Usuários: {user_count}')
-                self.stdout.write(f'   Produções: {prod_count}')
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"✅ TESTE OK — Tabelas: {result['tables']} | Usuários: {result['users']} | Produções: {result['productions']}"
+            )
+        )
+        return result
 
     # ============================================================
-    # ROTATE (Política 7/4/12/5)
+    # ROTATE (Política 7/4/12/5 com deduplicação correta por período)
     # ============================================================
-    def handle_rotate(self, options):
+    def handle_rotate(self, options) -> dict:
         self.stdout.write(self.style.NOTICE('\n=== ROTAÇÃO DE BACKUPS (Política 7/4/12/5) ==='))
-        self.stdout.write('  Diários: 7 mais recentes')
-        self.stdout.write('  Semanais: 4 (domingos) mais recentes')
-        self.stdout.write('  Mensais: 12 (dia 1) mais recentes')
-        self.stdout.write('  Anuais: 5 (01/01) mais recentes\n')
 
-        # Agrupar backups por tipo
-        daily = []
-        weekly = []
-        monthly = []
-        yearly = []
+        sorted_backups = sorted(
+            self.metadata['backups'],
+            key=lambda b: datetime.fromisoformat(b['datetime']),
+            reverse=True,
+        )
 
-        for backup in self.metadata['backups']:
-            dt = datetime.fromisoformat(backup['datetime'])
-            label = self._date_label(dt)
-
-            # Classificar
-            if dt.weekday() == 6:  # Domingo
-                weekly.append((label['weekly'], dt, backup))
-            if dt.day == 1:
-                monthly.append((label['monthly'], dt, backup))
-            if dt.month == 1 and dt.day == 1:
-                yearly.append((label['yearly'], dt, backup))
-            daily.append((label['daily'], dt, backup))
-
-        # Ordenar por data (mais recente primeiro)
-        daily.sort(key=lambda x: x[1], reverse=True)
-        weekly.sort(key=lambda x: x[1], reverse=True)
-        monthly.sort(key=lambda x: x[1], reverse=True)
-        yearly.sort(key=lambda x: x[1], reverse=True)
-
-        # Determinar quais MANTER
         keep = set()
-        for lst, limit, label in [
-            (daily, 7, 'diário'),
-            (weekly, 4, 'semanal'),
-            (monthly, 12, 'mensal'),
-            (yearly, 5, 'anual'),
-        ]:
-            for i, (lbl, dt, backup) in enumerate(lst):
-                if i < limit:
-                    keep.add(backup['timestamp'])
-                    self.stdout.write(f'  ✓ MANTER [{label}] {dt.strftime("%Y-%m-%d")} ({backup["type"]})')
-                else:
-                    self.stdout.write(f'  ✗ REMOVER [{label}] {dt.strftime("%Y-%m-%d")} ({backup["type"]})')
+        seen_daily, seen_weekly, seen_monthly, seen_yearly = set(), set(), set(), set()
 
-        # Remover os que não estão em keep
-        removed_count = 0
-        freed_space = 0
-        new_backups = []
+        for backup in sorted_backups:
+            dt = datetime.fromisoformat(backup['datetime'])
+            lbl = self._date_label(dt)
+            ts = backup['timestamp']
+
+            if lbl['daily'] not in seen_daily and len(seen_daily) < 7:
+                seen_daily.add(lbl['daily'])
+                keep.add(ts)
+            if dt.weekday() == 6 and lbl['weekly'] not in seen_weekly and len(seen_weekly) < 4:
+                seen_weekly.add(lbl['weekly'])
+                keep.add(ts)
+            if dt.day == 1 and lbl['monthly'] not in seen_monthly and len(seen_monthly) < 12:
+                seen_monthly.add(lbl['monthly'])
+                keep.add(ts)
+            if dt.month == 1 and dt.day == 1 and lbl['yearly'] not in seen_yearly and len(seen_yearly) < 5:
+                seen_yearly.add(lbl['yearly'])
+                keep.add(ts)
+
+        removed_files = 0
+        freed_bytes = 0
+        kept_backups = []
 
         for backup in self.metadata['backups']:
             if backup['timestamp'] in keep:
-                new_backups.append(backup)
+                kept_backups.append(backup)
             else:
-                # Apagar arquivos físicos
-                for f in backup['files']:
-                    fp = Path(backup['directory']) / f
+                base_dir = Path(backup.get('directory') or self.backup_root)
+                for fname in backup['files']:
+                    fp = base_dir / fname
                     if fp.exists():
-                        freed_space += fp.stat().st_size
-                        fp.unlink()
-                        removed_count += 1
-                        self.stdout.write(f'    🗑  Removido: {fp.name}')
+                        freed_bytes += fp.stat().st_size
+                        fp.unlink(missing_ok=True)
+                        removed_files += 1
 
-        self.metadata['backups'] = new_backups
+        self.metadata['backups'] = kept_backups
         self._save_metadata()
 
-        self.stdout.write(self.style.SUCCESS(f'\n✅ ROTAÇÃO CONCLUÍDA'))
-        self.stdout.write(f'   Backups removidos: {removed_count} arquivos')
-        self.stdout.write(f'   Espaço liberado: {freed_space / 1024 / 1024:.2f} MB')
-        self.stdout.write(f'   Backups mantidos: {len(new_backups)}')
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'✅ ROTAÇÃO CONCLUÍDA — Mantidos: {len(kept_backups)} | Removidos: {removed_files} arquivo(s) ({freed_bytes / 1024 / 1024:.2f} MB)'
+            )
+        )
+        return {'kept': len(kept_backups), 'removed_files': removed_files, 'freed_bytes': freed_bytes}
 
     # ============================================================
     # MAIN HANDLE
     # ============================================================
     def handle(self, *args, **options):
+        self._init_runtime(options.get('output_dir'))
         if options['list']:
             self.handle_list(options)
         elif options['restore']:
@@ -716,3 +715,26 @@ class Command(BaseCommand):
             self.handle_rotate(options)
         else:
             self.handle_backup(options)
+
+
+def run_backup_programmatic(
+    db_only: bool = False,
+    media_only: bool = False,
+    upload_drive: bool = True,
+    rotate_after: bool = True,
+    ator: str = 'sistema_automatico',
+    output_dir: str = None,
+) -> dict:
+    """Wrapper programático para acionar backup (com upload automático ao Drive) a partir de views/schedulers."""
+    cmd = Command()
+    cmd._init_runtime(output_dir)
+    entry = cmd.handle_backup({
+        'db_only': db_only,
+        'media_only': media_only,
+        'compress': True,
+        'no_upload': not upload_drive,
+        'no_encrypt': False,
+        'ator': ator,
+    })
+    rotation = cmd.handle_rotate({}) if rotate_after else None
+    return {'backup': entry, 'rotation': rotation}

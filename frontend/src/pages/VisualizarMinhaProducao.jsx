@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react"
 import api from "../services/api"
+import { Alert } from "../utils/alerts"
 import { useParams, useNavigate } from "react-router-dom"
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ import {
   Cpu,
   Terminal,
   Link2,
+  Bookmark,
 } from "lucide-react"
 
 const API_BASE_URL = "http://localhost:8000"
@@ -71,7 +73,10 @@ const VisualizarMinhaProducao = () => {
   // Lógica de download do PDF com o nome do docente informado no Modal
   const handleConfirmExportPDF = async () => {
     if (!docenteName.trim()) {
-      alert("Por favor, preencha o nome do(a) docente.")
+      Alert.aviso(
+        "Campo obrigatório",
+        "Por favor, preencha o nome do(a) docente.",
+      )
       return
     }
 
@@ -95,7 +100,10 @@ const VisualizarMinhaProducao = () => {
       window.URL.revokeObjectURL(url)
     } catch (error) {
       console.error("Erro ao gerar PDF:", error)
-      alert("Não foi possível gerar o Plano de Aula em PDF.")
+      Alert.erro(
+        "Erro ao gerar PDF",
+        "Não foi possível gerar o Plano de Aula em PDF.",
+      )
     } finally {
       setDownloadingPDF(false)
     }

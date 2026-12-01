@@ -24,11 +24,25 @@ import api from "../../services/api"
 const CatalogarAssistido = () => {
   const navigate = useNavigate()
 
-  // Estados para o prompt livre
-  const [promptTexto, setPromptTexto] = useState("")
+  // Estados para o prompt livre (com restauração automática de rascunho)
+  const [promptTexto, setPromptTexto] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("teia_assistido_draft") || "null")
+      return saved?.promptTexto || ""
+    } catch {
+      return ""
+    }
+  })
 
   // Estados para os filtros
-  const [etapa, setEtapa] = useState("")
+  const [etapa, setEtapa] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("teia_assistido_draft") || "null")
+      return saved?.etapa || ""
+    } catch {
+      return ""
+    }
+  })
   const [materia, setMateria] = useState("")
   const [ano, setAno] = useState("")
 
@@ -37,6 +51,8 @@ const CatalogarAssistido = () => {
   const [planoGerado, setPlanoGerado] = useState(null)
   const [filtrosUsados, setFiltrosUsados] = useState(null)
   const [progress, setProgress] = useState(0)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [draftSavedAt, setDraftSavedAt] = useState(null)
   const [error, setError] = useState(null)
 
   // Opções para os botões intuitivos
@@ -104,19 +120,54 @@ const CatalogarAssistido = () => {
     setMateria("")
   }, [etapa])
 
+  // Auto-save do prompt no navegador para não perder texto em quedas de conexão
+  useEffect(() => {
+    if (!promptTexto.trim() && !etapa) return
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          "teia_assistido_draft",
+          JSON.stringify({ promptTexto, etapa, materia, ano }),
+        )
+        const now = new Date()
+        setDraftSavedAt(
+          now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        )
+      } catch {
+        /* storage indisponível */
+      }
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [promptTexto, etapa, materia, ano])
+
   useEffect(() => {
     let interval
+    let timerSec
     if (loading) {
+      setElapsedSeconds(0)
+      timerSec = setInterval(() => {
+        setElapsedSeconds((s) => s + 1)
+      }, 1000)
       interval = setInterval(() => {
         setProgress((prev) => {
-          if (prev >= 90) return 90
-          const increment = Math.floor(Math.random() * 7) + 2
-          return Math.min(prev + increment, 90)
+          if (prev >= 92) return 92
+          const increment = Math.floor(Math.random() * 6) + 2
+          return Math.min(prev + increment, 92)
         })
       }, 800)
     }
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      clearInterval(timerSec)
+    }
   }, [loading])
+
+  const aiStages = [
+    { label: "Interpretando objetivo pedagógico e turma", threshold: 0 },
+    { label: "Consultando habilidades oficiais da BNCC", threshold: 25 },
+    { label: "Estruturando sequência didática e recursos", threshold: 55 },
+    { label: "Revisando alinhamento e finalizando plano", threshold: 80 },
+  ]
 
   // Normaliza lista de BNCC (aceita objetos {codigo, descricao} ou strings)
   const formatarListaBncc = (lista) => {
@@ -297,7 +348,8 @@ const CatalogarAssistido = () => {
   }
 
   // Card para Metodologia e Resultados
-  const InfoCard = ({ title, icon: Icon, children, color = "blue" }) => {
+  const InfoCard = ({ title, icon, children, color = "blue" }) => {
+    const IconComp = icon
     const colors = {
       blue: "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200",
       green:
@@ -307,7 +359,7 @@ const CatalogarAssistido = () => {
     return (
       <div className={`p-4 rounded-xl border ${colors[color]}`}>
         <div className="flex items-center gap-2 mb-2">
-          <Icon size={18} className="flex-shrink-0" />
+          <IconComp size={18} className="flex-shrink-0" />
           <h5 className="font-bold text-xs uppercase tracking-wider m-0">
             {title}
           </h5>
@@ -456,6 +508,11 @@ const CatalogarAssistido = () => {
                 rows="6"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-base focus:border-purple-600 dark:focus:border-purple-400 outline-none transition-all dark:text-white placeholder-slate-400 font-sans leading-relaxed resize-y shadow-inner"
               />
+              {draftSavedAt && (
+                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1.5 flex items-center gap-1.5">
+                  <CheckCircle2 size={13} /> Rascunho salvo automaticamente às {draftSavedAt}
+                </p>
+              )}
 
               {error && (
                 <div className="mt-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3 animate-slide-down">
@@ -514,13 +571,57 @@ const CatalogarAssistido = () => {
             {/* --- DIREITA: Plano Gerado (Texto Corrido & BNCC) --- */}
             <div className="lg:col-span-6 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 rounded-xl p-6 flex flex-col justify-between relative overflow-hidden">
               {loading && (
-                <div className="absolute inset-0 bg-white/60 dark:bg-slate-900/60 backdrop-blur-[3px] z-10 flex flex-col items-center justify-center text-purple-700 dark:text-purple-400 transition-all duration-500">
-                  <div className="bg-white dark:bg-slate-800 p-4 rounded-full shadow-xl mb-4">
-                    <Loader2 size={36} className="animate-spin" />
+                <div className="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-6 transition-all duration-500">
+                  <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl border border-purple-200 dark:border-purple-800/60 shadow-xl p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2.5 text-purple-700 dark:text-purple-400 font-extrabold text-sm">
+                        <Loader2 size={20} className="animate-spin" />
+                        <span>Gerando seu plano com IA + BNCC</span>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded-full">
+                        {elapsedSeconds}s
+                      </span>
+                    </div>
+
+                    <div className="w-full bg-slate-100 dark:bg-slate-900 rounded-full h-2.5 mb-5 overflow-hidden">
+                      <div
+                        className="bg-gradient-to-r from-purple-600 to-indigo-500 h-2.5 rounded-full transition-all duration-700"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+
+                    <ul className="space-y-2.5 m-0 p-0 list-none">
+                      {aiStages.map((stage, idx) => {
+                        const nextThreshold = aiStages[idx + 1]?.threshold ?? 101
+                        const done = progress >= nextThreshold
+                        const active = progress >= stage.threshold && !done
+                        return (
+                          <li
+                            key={stage.label}
+                            className={`flex items-center gap-2.5 text-xs font-semibold transition-colors ${
+                              done
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : active
+                                  ? "text-purple-700 dark:text-purple-300"
+                                  : "text-slate-400 dark:text-slate-500"
+                            }`}
+                          >
+                            {done ? (
+                              <CheckCircle2 size={15} className="shrink-0" />
+                            ) : active ? (
+                              <Loader2 size={15} className="animate-spin shrink-0" />
+                            ) : (
+                              <span className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0 inline-block" />
+                            )}
+                            <span>{stage.label}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-4 mb-0 text-center">
+                      Seu texto está salvo automaticamente. Aguarde alguns segundos...
+                    </p>
                   </div>
-                  <p className="font-bold text-base tracking-wide animate-pulse bg-white/80 dark:bg-slate-800/80 px-4 py-1 rounded-full">
-                    Estruturando relato pedagógico e habilidades da BNCC...
-                  </p>
                 </div>
               )}
 

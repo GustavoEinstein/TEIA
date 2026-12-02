@@ -27,6 +27,33 @@ import {
 } from "lucide-react"
 
 const PAGE_SIZE = 12
+const DEFAULT_ORDER = "populares"
+
+const getCreatedTimestamp = (item) => {
+  if (item?.data_criacao) {
+    const ts = Date.parse(item.data_criacao)
+    if (!Number.isNaN(ts)) return ts
+  }
+  return 0
+}
+
+const sortProducoes = (list, order) => {
+  if (order !== "populares" && order !== "salvas") return list
+  return [...list].sort((a, b) => {
+    const likesDiff = (b.likes || 0) - (a.likes || 0)
+    const favsDiff = (b.favorites_count || 0) - (a.favorites_count || 0)
+    if (order === "populares") {
+      if (likesDiff !== 0) return likesDiff
+      if (favsDiff !== 0) return favsDiff
+    } else {
+      if (favsDiff !== 0) return favsDiff
+      if (likesDiff !== 0) return likesDiff
+    }
+    const dateDiff = getCreatedTimestamp(b) - getCreatedTimestamp(a)
+    if (dateDiff !== 0) return dateDiff
+    return (b.id || 0) - (a.id || 0)
+  })
+}
 
 const MainContent = () => {
   const navigate = useNavigate()
@@ -39,7 +66,7 @@ const MainContent = () => {
   const [nivelFilter, setNivelFilter] = useState("")
   const [iaFilter, setIaFilter] = useState("")
   const [bnccFilter, setBnccFilter] = useState("")
-  const [orderBy, setOrderBy] = useState("recentes")
+  const [orderBy, setOrderBy] = useState(DEFAULT_ORDER)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [page, setPage] = useState(1)
@@ -95,8 +122,8 @@ const MainContent = () => {
     return () => clearTimeout(timer)
   }, [searchInput])
 
-  const fetchFeed = useCallback(async () => {
-    setIsLoading(true)
+  const fetchFeed = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setIsLoading(true)
     try {
       const params = {
         paginated: 1,
@@ -129,7 +156,7 @@ const MainContent = () => {
     } catch (error) {
       console.error("Erro ao carregar feed:", error)
     } finally {
-      setIsLoading(false)
+      if (!silent) setIsLoading(false)
     }
   }, [
     page,
@@ -153,7 +180,7 @@ const MainContent = () => {
       iaFilter ||
       bnccFilter.trim() ||
       onlyFavorites ||
-      orderBy !== "recentes",
+      orderBy !== DEFAULT_ORDER,
   )
 
   const clearAllFilters = () => {
@@ -163,38 +190,47 @@ const MainContent = () => {
     setNivelFilter("")
     setIaFilter("")
     setBnccFilter("")
-    setOrderBy("recentes")
+    setOrderBy(DEFAULT_ORDER)
     setOnlyFavorites(false)
     setPage(1)
   }
 
   const handleToggleLike = async (e, id) => {
     e.stopPropagation()
-    // Atualização otimista
+    // Atualização otimista + reordenação imediata conforme critério ativo
     setProducoes((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              liked_by_me: !item.liked_by_me,
-              likes: Math.max(0, (item.likes || 0) + (item.liked_by_me ? -1 : 1)),
-            }
-          : item,
+      sortProducoes(
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                liked_by_me: !item.liked_by_me,
+                likes: Math.max(0, (item.likes || 0) + (item.liked_by_me ? -1 : 1)),
+              }
+            : item,
+        ),
+        orderBy,
       ),
     )
     try {
       const res = await api.post(`api/production/${id}/like/`)
       setProducoes((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                liked_by_me: res.data.liked,
-                likes: res.data.likes_count,
-              }
-            : item,
+        sortProducoes(
+          prev.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  liked_by_me: res.data.liked,
+                  likes: res.data.likes_count,
+                }
+              : item,
+          ),
+          orderBy,
         ),
       )
+      if (totalPages > 1 && (orderBy === "populares" || orderBy === "salvas")) {
+        fetchFeed({ silent: true })
+      }
     } catch {
       fetchFeed()
     }
@@ -206,17 +242,20 @@ const MainContent = () => {
     const wasFav = Boolean(target?.favorited_by_me)
 
     setProducoes((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              favorited_by_me: !wasFav,
-              favorites_count: Math.max(
-                0,
-                (item.favorites_count || 0) + (wasFav ? -1 : 1),
-              ),
-            }
-          : item,
+      sortProducoes(
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                favorited_by_me: !wasFav,
+                favorites_count: Math.max(
+                  0,
+                  (item.favorites_count || 0) + (wasFav ? -1 : 1),
+                ),
+              }
+            : item,
+        ),
+        orderBy,
       ),
     )
     setFavoritesTotal((prev) => Math.max(0, prev + (wasFav ? -1 : 1)))
@@ -226,6 +265,24 @@ const MainContent = () => {
       if (onlyFavorites && !res.data.favorited) {
         setProducoes((prev) => prev.filter((item) => item.id !== id))
         setTotalCount((c) => Math.max(0, c - 1))
+      } else {
+        setProducoes((prev) =>
+          sortProducoes(
+            prev.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    favorited_by_me: res.data.favorited,
+                    favorites_count: res.data.favorites_count,
+                  }
+                : item,
+            ),
+            orderBy,
+          ),
+        )
+        if (totalPages > 1 && (orderBy === "populares" || orderBy === "salvas")) {
+          fetchFeed({ silent: true })
+        }
       }
     } catch {
       fetchFeed()
@@ -361,8 +418,9 @@ const MainContent = () => {
                 }}
                 className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
               >
-                <option value="recentes">Mais recentes</option>
                 <option value="populares">Mais curtidas</option>
+                <option value="salvas">Mais salvas</option>
+                <option value="recentes">Mais recentes</option>
                 <option value="titulo">Ordem alfabética (A-Z)</option>
               </select>
             </div>
@@ -755,7 +813,7 @@ const Card = ({
                 : "Salvar para minha aula"
             }
             onClick={(e) => onToggleFavorite(e, data.id)}
-            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
               data.favorited_by_me
                 ? "bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400"
                 : "bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -767,6 +825,7 @@ const Card = ({
                 data.favorited_by_me ? "fill-amber-500 text-amber-500" : ""
               }
             />
+            <span>{data.favorites_count || 0}</span>
           </button>
 
           <button

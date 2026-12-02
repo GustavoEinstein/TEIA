@@ -592,7 +592,14 @@ def api_list_public_feed(request):
     ia = (request.GET.get('ia') or request.GET.get('modelo_ia') or '').strip()
     categoria = (request.GET.get('categoria') or '').strip()
     only_favorites = request.GET.get('only_favorites') in ('1', 'true', 'True')
-    order = (request.GET.get('order') or 'recentes').strip().lower()
+    order = (request.GET.get('order') or 'populares').strip().lower()
+
+    liked_ids = set(
+        CurtidaProducao.objects.filter(user=request.user).values_list('producao_id', flat=True)
+    )
+    fav_ids = set(
+        FavoritoProducao.objects.filter(user=request.user).values_list('producao_id', flat=True)
+    )
 
     if busca:
         qs = qs.filter(
@@ -617,21 +624,17 @@ def api_list_public_feed(request):
     if categoria:
         qs = qs.filter(categoria__iexact=categoria)
     if only_favorites:
-        qs = qs.filter(favoritos__user=request.user)
+        qs = qs.filter(id__in=fav_ids)
 
-    if order == 'populares':
-        qs = qs.order_by('-likes_count', '-favorites_count_ann', '-data_criacao')
+    if order == 'recentes':
+        qs = qs.order_by('-data_criacao', '-id')
+    elif order == 'salvas':
+        qs = qs.order_by('-favorites_count_ann', '-likes_count', '-data_criacao', '-id')
     elif order == 'titulo':
-        qs = qs.order_by('titulo', '-data_criacao')
+        qs = qs.order_by('titulo', '-data_criacao', '-id')
     else:
-        qs = qs.order_by('-data_criacao')
-
-    liked_ids = set(
-        CurtidaProducao.objects.filter(user=request.user).values_list('producao_id', flat=True)
-    )
-    fav_ids = set(
-        FavoritoProducao.objects.filter(user=request.user).values_list('producao_id', flat=True)
-    )
+        # Padrão ('populares'): mais curtidas -> mais salvas -> mais recentes
+        qs = qs.order_by('-likes_count', '-favorites_count_ann', '-data_criacao', '-id')
 
     if not quer_paginado:
         serializer = ProducaoFeedItemSerializer(

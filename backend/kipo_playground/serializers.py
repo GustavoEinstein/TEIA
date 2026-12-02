@@ -90,6 +90,7 @@ class ProducaoFeedItemSerializer(serializers.ModelSerializer):
             'producao_base',
             'resumo',
             'data',
+            'data_criacao',
             'likes',
             'liked_by_me',
             'favorites_count',

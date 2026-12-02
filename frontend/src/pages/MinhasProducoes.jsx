@@ -452,8 +452,11 @@ const MinhasProducoes = () => {
                           <Bot size={11} /> {item.modelo_ia}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400" title="Curtidas">
                         <Heart size={12} /> {item.likes ?? 0}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-500/80" title="Salvas pela comunidade">
+                        <Bookmark size={12} /> {item.favorites_count ?? 0}
                       </span>
                     </div>
                     <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-[#1565C0] dark:group-hover:text-blue-400 transition-colors mb-1.5">

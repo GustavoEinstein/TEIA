@@ -143,6 +143,16 @@ class TeiaProductAndSQLiteTests(TestCase):
         self.assertTrue(fav_resp.data['favorited'])
         self.assertEqual(fav_resp.data['favorites_count'], 1)
 
+        # Ordenação padrão (sem ?order=) já prioriza mais curtidas -> mais salvas -> mais recentes
+        default_order = self.client.get('/api/public/feed/?paginated=1')
+        self.assertEqual(default_order.status_code, 200)
+        self.assertEqual(default_order.data['results'][0]['id'], self.prod2.id)
+
+        # Ordenação por mais salvas (prod1 tem 1 favorito -> vem primeiro)
+        salvas_order = self.client.get('/api/public/feed/?paginated=1&order=salvas')
+        self.assertEqual(salvas_order.status_code, 200)
+        self.assertEqual(salvas_order.data['results'][0]['id'], self.prod1.id)
+
         # Paginação + ordenação por populares (prod2 tem 1 like -> vem primeiro)
         pag = self.client.get('/api/public/feed/?paginated=1&page=1&page_size=1&order=populares')
         self.assertEqual(pag.status_code, 200)
@@ -157,11 +167,17 @@ class TeiaProductAndSQLiteTests(TestCase):
         self.assertEqual(bncc_resp.data['count'], 1)
         self.assertEqual(bncc_resp.data['results'][0]['id'], self.prod1.id)
 
+        # Outro docente também favorita prod1 -> only_favorites preserva contagem total da comunidade (2)
+        self._auth_as(self.rev2)
+        self.client.post(f'/api/production/{self.prod1.id}/favorite/')
+        self._auth_as(self.rev1)
+
         # Filtro apenas favoritos
         only_fav = self.client.get('/api/public/feed/?paginated=1&only_favorites=1')
         self.assertEqual(only_fav.data['count'], 1)
         self.assertEqual(only_fav.data['results'][0]['id'], self.prod1.id)
         self.assertTrue(only_fav.data['results'][0]['favorited_by_me'])
+        self.assertEqual(only_fav.data['results'][0]['favorites_count'], 2)
 
         # Adaptar prática aprovada de outro docente para minha turma
         adapt = self.client.post(f'/api/production/{self.prod1.id}/duplicate/')

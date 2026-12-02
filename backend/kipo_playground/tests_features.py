@@ -243,6 +243,87 @@ class TeiaProductAndSQLiteTests(TestCase):
             # Autor tem opt-in ativo -> e-mail de aprovação disparado
             self.assertEqual(mock_mail.call_count, 1)
 
+    def test_double_blind_privacy_admin_visibility_and_rubric_validation(self):
+        # Configura mínimo de 2 aprovações para manter em revisão após 1º parecer
+        ConfiguracaoXP.objects.update_or_create(pk=1, defaults={'min_aprovacoes_revisao': 2})
+
+        # 1) Rubrica completa com nota 1 (Insuficiente) NÃO pode aprovar
+        self._auth_as(self.rev1)
+        bad_crit = self.client.post(
+            f'/api/production/{self.prod_em_revisao.id}/review/',
+            {
+                'aprovado': True,
+                'pontos_fortes': 'Boa proposta pedagógica inicial.',
+                'pontos_melhoria': '',
+                'nota_coerencia': 5,
+                'nota_qualidade': 5,
+                'nota_metodologia': 5,
+                'nota_avaliacao': 5,
+                'nota_inclusao': 1,
+                'nota_inovacao': 5,
+            },
+            format='json',
+        )
+        self.assertEqual(bad_crit.status_code, 400)
+
+        # 2) Rubrica completa com média < 3.5 NÃO pode aprovar
+        bad_avg = self.client.post(
+            f'/api/production/{self.prod_em_revisao.id}/review/',
+            {
+                'aprovado': True,
+                'pontos_fortes': 'Boa proposta pedagógica inicial.',
+                'pontos_melhoria': '',
+                'nota_coerencia': 3,
+                'nota_qualidade': 3,
+                'nota_metodologia': 3,
+                'nota_avaliacao': 3,
+                'nota_inclusao': 3,
+                'nota_inovacao': 3,
+            },
+            format='json',
+        )
+        self.assertEqual(bad_avg.status_code, 400)
+
+        # 3) Rubrica completa com média >= 3.5 e sem nota 1 aprova normalmente (mesmo com uma nota 2)
+        ok_rev = self.client.post(
+            f'/api/production/{self.prod_em_revisao.id}/review/',
+            {
+                'aprovado': True,
+                'pontos_fortes': 'Excelente alinhamento à BNCC e uso da IA.',
+                'pontos_melhoria': 'Detalhar acessibilidade.',
+                'nota_coerencia': 5,
+                'nota_qualidade': 5,
+                'nota_metodologia': 4,
+                'nota_avaliacao': 4,
+                'nota_inclusao': 2,
+                'nota_inovacao': 4,
+            },
+            format='json',
+        )
+        self.assertEqual(ok_rev.status_code, 200)
+
+        # 4) 2º revisor comum NÃO vê o parecer do 1º revisor nem o nome do autor (duplo-cego puro)
+        self._auth_as(self.rev2)
+        rev2_view = self.client.get(f'/api/production/{self.prod_em_revisao.id}/')
+        self.assertEqual(rev2_view.status_code, 200)
+        self.assertEqual(rev2_view.data['avaliacoes_detalhadas'], [])
+        self.assertFalse(rev2_view.data['autor'])
+        self.assertFalse(rev2_view.data['is_admin'])
+
+        # 5) Autor vê o parecer recebido, mas SEM revisor_id no JSON (sigilo total)
+        self._auth_as(self.autor)
+        autor_view = self.client.get(f'/api/production/{self.prod_em_revisao.id}/')
+        self.assertEqual(autor_view.status_code, 200)
+        self.assertEqual(len(autor_view.data['avaliacoes_detalhadas']), 1)
+        self.assertNotIn('revisor_id', autor_view.data['avaliacoes_detalhadas'][0])
+
+        # 6) Somente o Administrador Master vê pareceres anteriores antes de avaliar (controle de qualidade)
+        self._auth_as(self.master)
+        admin_view = self.client.get(f'/api/production/{self.prod_em_revisao.id}/')
+        self.assertEqual(admin_view.status_code, 200)
+        self.assertTrue(admin_view.data['is_admin'])
+        self.assertEqual(len(admin_view.data['avaliacoes_detalhadas']), 1)
+
     def test_onboarding_and_opt_in_email_preferences(self):
         self._auth_as(self.autor)
 

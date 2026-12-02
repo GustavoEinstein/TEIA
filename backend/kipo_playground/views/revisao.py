@@ -172,22 +172,56 @@ def api_submit_review(request, pk):
         else:
             aprovado = bool(aprovado_raw)
             
-        pontos_fortes = data.get('pontos_fortes', '')
-        pontos_melhoria = data.get('pontos_melhoria', '')
-        
+        pontos_fortes = (data.get('pontos_fortes') or '').strip()
+        pontos_melhoria = (data.get('pontos_melhoria') or '').strip()
+
+        nota_campos = (
+            'nota_coerencia',
+            'nota_qualidade',
+            'nota_metodologia',
+            'nota_avaliacao',
+            'nota_inclusao',
+            'nota_inovacao',
+        )
+        notas_parsed = {}
+        for campo in nota_campos:
+            raw_val = data.get(campo, 0)
+            try:
+                val = int(raw_val if raw_val not in (None, '') else 0)
+            except (TypeError, ValueError):
+                return Response({'erro': f'Nota inválida para {campo}.'}, status=400)
+            if val < 0 or val > 5:
+                return Response({'erro': 'As notas devem estar entre 1 e 5.'}, status=400)
+            notas_parsed[campo] = val
+
+        # Quando todas as 6 notas da rubrica são preenchidas, garante coerência de qualidade
+        if all(v > 0 for v in notas_parsed.values()):
+            media_notas = sum(notas_parsed.values()) / len(notas_parsed)
+            tem_nota_critica = any(v <= 1 for v in notas_parsed.values())
+            if aprovado and (tem_nota_critica or media_notas < 3.5):
+                return Response(
+                    {
+                        'erro': (
+                            'Para aprovar uma prática na rubrica completa, a média mínima é 3,5 '
+                            'e nenhum critério pode receber nota 1 (Insuficiente). Solicite ajustes ao autor.'
+                        )
+                    },
+                    status=400,
+                )
+
         feedback_texto = f"PONTOS FORTES:\n{pontos_fortes}\n\nSUGESTÕES DE MELHORIA:\n{pontos_melhoria}"
-        
+
         Avaliacao.objects.create(
             producao=p,
             revisor=request.user,
             aprovado=aprovado,
             feedback_revisao=feedback_texto,
-            nota_coerencia=int(data.get('nota_coerencia', 0)),
-            nota_qualidade=int(data.get('nota_qualidade', 0)),
-            nota_metodologia=int(data.get('nota_metodologia', 0)),
-            nota_avaliacao=int(data.get('nota_avaliacao', 0)),
-            nota_inclusao=int(data.get('nota_inclusao', 0)),
-            nota_inovacao=int(data.get('nota_inovacao', 0))
+            nota_coerencia=notas_parsed['nota_coerencia'],
+            nota_qualidade=notas_parsed['nota_qualidade'],
+            nota_metodologia=notas_parsed['nota_metodologia'],
+            nota_avaliacao=notas_parsed['nota_avaliacao'],
+            nota_inclusao=notas_parsed['nota_inclusao'],
+            nota_inovacao=notas_parsed['nota_inovacao'],
         )
 
         config_xp, _ = ConfiguracaoXP.objects.get_or_create(pk=1)

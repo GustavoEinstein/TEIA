@@ -368,10 +368,21 @@ def api_get_production_details(request, pk):
         total_aprovacoes = avaliacoes.filter(aprovado=True).count()
 
         avaliacoes_filtradas = []
-        if is_dono or is_admin:
+        if is_admin:
             avaliacoes_filtradas = avaliacoes_detalhadas
+        elif is_dono:
+            # Blindagem duplo-cego: nunca expõe revisor_id ao autor (nem no JSON)
+            avaliacoes_filtradas = [
+                {k: v for k, v in a.items() if k != 'revisor_id'}
+                for a in avaliacoes_detalhadas
+            ]
         elif is_revisor_desta_pratica:
-            avaliacoes_filtradas = [a for a in avaliacoes_detalhadas if a['revisor_id'] == request.user.id]
+            # Revisor vê apenas o próprio parecer (nunca o de outros revisores)
+            avaliacoes_filtradas = [
+                {k: v for k, v in a.items() if k != 'revisor_id'}
+                for a in avaliacoes_detalhadas
+                if a['revisor_id'] == request.user.id
+            ]
 
         notas = avaliacoes_filtradas[-1]['notas'] if avaliacoes_filtradas else None
 

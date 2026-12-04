@@ -98,3 +98,7 @@ from .admin_impact import (
     api_admin_impact_export_csv,
     api_admin_impact_export_pdf,
 )
+from .voice import (
+    VoiceStatusView,
+    TranscribeAudioView,
+)

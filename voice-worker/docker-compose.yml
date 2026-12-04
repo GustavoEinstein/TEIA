@@ -1,0 +1,21 @@
+services:
+  teia-voice-worker:
+    build: .
+    container_name: teia-voice-worker
+    env_file:
+      - .env
+    ports:
+      - "8001:8001"
+    volumes:
+      - whisper_cache:/root/.cache/huggingface
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  whisper_cache:

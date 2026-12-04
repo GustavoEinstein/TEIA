@@ -22,6 +22,27 @@ DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive.file']
 # o escopo 'https://www.googleapis.com/auth/drive' garante permissão de escrita e listagem
 # em pastas pré-existentes pelo ID.
 DRIVE_FULL_SCOPES = ['https://www.googleapis.com/auth/drive']
+DRIVE_FOLDER_MIME = 'application/vnd.google-apps.folder'
+
+MESES_PT_BR = {
+    1: 'Janeiro',
+    2: 'Fevereiro',
+    3: 'Março',
+    4: 'Abril',
+    5: 'Maio',
+    6: 'Junho',
+    7: 'Julho',
+    8: 'Agosto',
+    9: 'Setembro',
+    10: 'Outubro',
+    11: 'Novembro',
+    12: 'Dezembro',
+}
+
+
+def format_month_folder_name(dt) -> str:
+    """Retorna o nome amigável da pasta mensal em português (ex.: 'Dezembro 2026')."""
+    return f"{MESES_PT_BR.get(dt.month, str(dt.month))} {dt.year}"
 
 
 class GoogleDriveNotConfiguredError(RuntimeError):
@@ -221,4 +242,128 @@ def prune_drive_folder(folder_id: str, prefix: str, keep_count: int = 60) -> int
             removed += 1
         except Exception as exc:
             logger.warning(f"Falha ao remover arquivo antigo no Drive ({old_file.get('name')}): {exc}")
+    return removed
+
+
+def get_or_create_drive_folder(parent_folder_id: str, folder_name: str, service=None) -> str:
+    """Busca (ou cria) uma subpasta pelo nome exato dentro de `parent_folder_id`, sem duplicar."""
+    if not parent_folder_id or not folder_name:
+        raise ValueError("parent_folder_id e folder_name são obrigatórios.")
+
+    svc = service or _build_drive_service()
+    safe_name = folder_name.replace("'", "\\'")
+    query = (
+        f"'{parent_folder_id}' in parents "
+        f"and mimeType = '{DRIVE_FOLDER_MIME}' "
+        f"and name = '{safe_name}' "
+        "and trashed = false"
+    )
+    existing = svc.files().list(
+        q=query,
+        pageSize=1,
+        fields='files(id, name)',
+        supportsAllDrives=True,
+        includeItemsFromAllDrives=True,
+    ).execute().get('files', [])
+
+    if existing:
+        return existing[0]['id']
+
+    created = svc.files().create(
+        body={
+            'name': folder_name,
+            'mimeType': DRIVE_FOLDER_MIME,
+            'parents': [parent_folder_id],
+        },
+        fields='id, name',
+        supportsAllDrives=True,
+    ).execute()
+
+    logger.info(f"Pasta criada no Google Drive: {folder_name} (id={created.get('id')}, parent={parent_folder_id})")
+    return created['id']
+
+
+def ensure_drive_hierarchy(root_folder_id: str, folder_names: list[str]) -> str:
+    """Garante uma cadeia de subpastas (ex.: ['Dezembro 2026', 'Backup 03-12-2026', '17h00 - Backup Automatico'])."""
+    svc = _build_drive_service()
+    current_id = root_folder_id
+    for name in folder_names:
+        if name:
+            current_id = get_or_create_drive_folder(current_id, name, service=svc)
+    return current_id
+
+
+def prune_drive_daily_folders(root_folder_id: str, day_folder_prefix: str, keep_days: int = 60) -> int:
+    """
+    Mantém apenas as `keep_days` pastas diárias mais recentes dentro das pastas mensais
+    em `root_folder_id`. Remove pastas de mês que ficarem vazias após a limpeza.
+    """
+    if keep_days <= 0 or not root_folder_id:
+        return 0
+
+    svc = _build_drive_service()
+    month_query = (
+        f"'{root_folder_id}' in parents "
+        f"and mimeType = '{DRIVE_FOLDER_MIME}' "
+        "and trashed = false"
+    )
+    month_folders = svc.files().list(
+        q=month_query,
+        pageSize=100,
+        fields='files(id, name, createdTime)',
+        supportsAllDrives=True,
+        includeItemsFromAllDrives=True,
+    ).execute().get('files', [])
+
+    safe_prefix = day_folder_prefix.replace("'", "\\'")
+    daily_folders = []
+    for mf in month_folders:
+        day_query = (
+            f"'{mf['id']}' in parents "
+            f"and mimeType = '{DRIVE_FOLDER_MIME}' "
+            f"and name contains '{safe_prefix}' "
+            "and trashed = false"
+        )
+        days = svc.files().list(
+            q=day_query,
+            pageSize=100,
+            fields='files(id, name, createdTime)',
+            supportsAllDrives=True,
+            includeItemsFromAllDrives=True,
+        ).execute().get('files', [])
+        for df in days:
+            df['_month_id'] = mf['id']
+            daily_folders.append(df)
+
+    if len(daily_folders) <= keep_days:
+        return 0
+
+    daily_folders.sort(key=lambda item: item.get('createdTime', ''), reverse=True)
+    to_remove = daily_folders[keep_days:]
+    removed = 0
+    touched_months = set()
+
+    for old_day in to_remove:
+        try:
+            svc.files().delete(fileId=old_day['id'], supportsAllDrives=True).execute()
+            removed += 1
+            touched_months.add(old_day['_month_id'])
+        except Exception as exc:
+            logger.warning(f"Falha ao remover pasta diária antiga no Drive ({old_day.get('name')}): {exc}")
+
+    # Limpa pastas mensais que ficaram vazias
+    for month_id in touched_months:
+        try:
+            remaining = svc.files().list(
+                q=f"'{month_id}' in parents and trashed = false",
+                pageSize=1,
+                fields='files(id)',
+                supportsAllDrives=True,
+                includeItemsFromAllDrives=True,
+            ).execute().get('files', [])
+            if not remaining:
+                svc.files().delete(fileId=month_id, supportsAllDrives=True).execute()
+        except Exception as exc:
+            logger.warning(f"Falha ao limpar pasta mensal vazia no Drive ({month_id}): {exc}")
+
     return removed

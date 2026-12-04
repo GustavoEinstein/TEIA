@@ -26,16 +26,21 @@ import tarfile
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from kipo_playground.services.google_drive import (
     GoogleDriveNotConfiguredError,
-    prune_drive_folder,
+    ensure_drive_hierarchy,
+    format_month_folder_name,
+    prune_drive_daily_folders,
     upload_file_to_drive,
 )
 from kipo_playground.services.lgpd import registrar_auditoria_lgpd
+
+BRASILIA_TZ = ZoneInfo('America/Sao_Paulo')
 
 try:
     import psycopg2
@@ -259,7 +264,7 @@ class Command(BaseCommand):
                 })
                 manifest['total_size'] += stat.st_size
 
-        manifest_file = Path(f'{base_name}_manifest.json')
+        manifest_file = Path(f'{base_name}.json')
         manifest_file.write_text(json.dumps(manifest, indent=2), encoding='utf-8')
         return str(manifest_file)
 
@@ -272,14 +277,26 @@ class Command(BaseCommand):
         ator = options.get('ator', 'sistema_automatico')
 
         output_dir = self.backup_root
-        timestamp = self._timestamp()
-        base_name = output_dir / f'teia_backup_{timestamp}'
+        now_br = datetime.now(BRASILIA_TZ)
+        timestamp = now_br.strftime('%Y%m%d_%H%M%S')
+        date_br = now_br.strftime('%d-%m-%Y')
+        time_br = now_br.strftime('%Hh%M')
+        month_folder = format_month_folder_name(now_br)
+        day_folder = f'Backup {date_br}'
+        is_auto = ator in ('sistema_automatico', 'agendador_automatico')
+        slot_folder = f"{time_br} - Backup {'Automatico' if is_auto else 'Manual'}"
+        drive_path_parts = [month_folder, day_folder, slot_folder]
+
+        db_base_name = output_dir / f'TEIA_Banco_de_Dados_{date_br}_{time_br}'
+        media_base_name = output_dir / f'TEIA_Midia_e_Anexos_{date_br}_{time_br}'
+        manifest_base_name = output_dir / f'TEIA_Manifesto_Integridade_{date_br}_{time_br}'
         backup_files = []
         should_encrypt = bool(self.encryption_key and not no_encrypt)
 
         self.stdout.write(self.style.NOTICE('\n=== BACKUP T.E.I.A. ==='))
-        self.stdout.write(f'Timestamp: {timestamp}')
+        self.stdout.write(f'Data/Hora (BRT): {date_br} {time_br}')
         self.stdout.write(f'Destino local: {output_dir}')
+        self.stdout.write(f'Pasta Drive: {" / ".join(drive_path_parts)}')
         self.stdout.write(f'Tipo: {"DB apenas" if db_only else "Mídia apenas" if media_only else "Completo (DB + Mídia)"}')
         self.stdout.write(f'Criptografia (AES/Fernet): {"Ativa" if should_encrypt else "Desativada"}')
 
@@ -287,9 +304,9 @@ class Command(BaseCommand):
         if not media_only:
             self.stdout.write('\n📦 Realizando backup do banco de dados...')
             if self.is_postgres:
-                db_file = self._backup_postgres(str(base_name), compress)
+                db_file = self._backup_postgres(str(db_base_name), compress)
             elif self.is_sqlite:
-                db_file = self._backup_sqlite(str(base_name), compress)
+                db_file = self._backup_sqlite(str(db_base_name), compress)
             else:
                 raise CommandError(f'Engine não suportado: {self.engine}')
 
@@ -301,7 +318,7 @@ class Command(BaseCommand):
         # 2. Mídia
         if not db_only:
             self.stdout.write('\n📁 Realizando backup dos arquivos de mídia...')
-            media_file = self._backup_media(str(base_name), compress)
+            media_file = self._backup_media(str(media_base_name), compress)
             if media_file:
                 if should_encrypt:
                     media_file = str(encrypt_file_fernet(Path(media_file), self.encryption_key))
@@ -310,36 +327,44 @@ class Command(BaseCommand):
 
         # 3. Manifest SHA-256
         backup_type = 'db-only' if db_only else 'media-only' if media_only else 'full'
-        manifest_file = self._create_backup_manifest(base_name, backup_files, backup_type, timestamp, should_encrypt)
+        manifest_file = self._create_backup_manifest(manifest_base_name, backup_files, backup_type, timestamp, should_encrypt)
         backup_files.append(manifest_file)
-        self.stdout.write(self.style.SUCCESS(f'  ✓ Manifest: {Path(manifest_file).name}'))
+        self.stdout.write(self.style.SUCCESS(f'  ✓ Manifesto: {Path(manifest_file).name}'))
 
-        # 4. Upload automático ao Google Drive (se habilitado)
+        # 4. Upload automático ao Google Drive organizado por Mês / Dia / Horário
         auto_upload = getattr(settings, 'BACKUP_AUTO_UPLOAD_DRIVE', True) and not no_upload
         drive_uploads = []
         drive_error = None
         drive_folder_id = getattr(settings, 'GDRIVE_BACKUP_FOLDER_ID', '')
 
         if auto_upload and drive_folder_id:
-            self.stdout.write(f'\n☁️  Enviando backup automaticamente para o Google Drive ({drive_folder_id})...')
+            self.stdout.write(
+                f'\n☁️  Enviando backup automaticamente para o Google Drive ({" / ".join(drive_path_parts)})...'
+            )
             try:
+                target_folder_id = ensure_drive_hierarchy(drive_folder_id, drive_path_parts)
                 for filepath in backup_files:
                     uploaded = upload_file_to_drive(
                         filepath,
-                        folder_id=drive_folder_id,
-                        description=f"Backup T.E.I.A ({backup_type}) - {timestamp}",
+                        folder_id=target_folder_id,
+                        description=f"Backup T.E.I.A ({backup_type}) — {date_br} às {time_br} BRT",
                     )
                     drive_uploads.append({
                         'id': uploaded.get('id'),
                         'name': uploaded.get('name'),
                         'link': uploaded.get('webViewLink'),
+                        'folder': ' / '.join(drive_path_parts),
                     })
                     self.stdout.write(self.style.SUCCESS(f"  ✓ Enviado ao Drive: {uploaded.get('name')}"))
 
-                max_drive_files = getattr(settings, 'BACKUP_DRIVE_MAX_FILES', 60)
-                pruned = prune_drive_folder(drive_folder_id, prefix='teia_backup_', keep_count=max_drive_files)
+                keep_days = getattr(settings, 'BACKUP_DRIVE_KEEP_DAYS', 60)
+                pruned = prune_drive_daily_folders(
+                    drive_folder_id,
+                    day_folder_prefix='Backup ',
+                    keep_days=keep_days,
+                )
                 if pruned:
-                    self.stdout.write(f'  🧹 Rotação no Drive: {pruned} arquivo(s) excedente(s) removido(s)')
+                    self.stdout.write(f'  🧹 Rotação no Drive: {pruned} pasta(s) diária(s) excedente(s) removida(s)')
             except GoogleDriveNotConfiguredError as exc:
                 drive_error = str(exc)
                 self.stdout.write(self.style.WARNING(f'  ⚠ Upload ao Drive pulado: {exc}'))
@@ -351,13 +376,14 @@ class Command(BaseCommand):
         total_size = sum(Path(f).stat().st_size for f in backup_files if Path(f).exists())
         entry = {
             'timestamp': timestamp,
-            'datetime': datetime.now().isoformat(),
+            'datetime': now_br.replace(tzinfo=None).isoformat(),
             'type': backup_type,
             'encrypted': should_encrypt,
             'files': [Path(f).name for f in backup_files],
             'total_size': total_size,
             'manifest': Path(manifest_file).name,
             'directory': str(output_dir),
+            'drive_folder_path': ' / '.join(drive_path_parts),
             'drive_uploaded': len(drive_uploads) > 0,
             'drive_files': drive_uploads,
             'drive_error': drive_error,

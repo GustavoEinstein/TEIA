@@ -51,6 +51,24 @@ def _register_windows_cuda_dlls() -> None:
 
 _register_windows_cuda_dlls()
 
+import av
+
+# Compatibilidade entre faster-whisper e PyAV 16+ (que removeu metadata_errors de av.open)
+_AV_OPEN_ORIG = av.open
+
+
+def _compat_av_open(*args, **kwargs):
+    try:
+        return _AV_OPEN_ORIG(*args, **kwargs)
+    except TypeError as exc:
+        if "metadata_errors" in str(exc) and "metadata_errors" in kwargs:
+            kwargs.pop("metadata_errors", None)
+            return _AV_OPEN_ORIG(*args, **kwargs)
+        raise
+
+
+av.open = _compat_av_open
+
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.responses import JSONResponse
 from faster_whisper import BatchedInferencePipeline, WhisperModel
@@ -306,7 +324,7 @@ async def transcribe_audio(
     except Exception as exc:
         logger.exception("Falha ao transcrever áudio (%s bytes): %s", len(audio_bytes), exc)
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
             detail="Não foi possível decodificar ou transcrever o áudio enviado.",
         ) from exc
     finally:

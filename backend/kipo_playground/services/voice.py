@@ -9,8 +9,10 @@ Conformidade LGPD:
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import re
 from typing import Any
 
 import requests
@@ -269,3 +271,337 @@ def transcribe_audio_remote(
     raise VoiceTranscriptionError(
         detail or "Não foi possível transcrever o áudio enviado. Tente gravar novamente."
     )
+
+
+# ==============================================================================
+# Extração estruturada dos campos do T.E.I.A a partir da fala do professor
+# ==============================================================================
+NIVEIS_VALIDOS = [
+    "Fundamental 1",
+    "Fundamental 2",
+    "Ensino Médio",
+    "Ensino Superior",
+]
+
+CATEGORIAS_VALIDAS = [
+    "Plano de Aula",
+    "Sequência Didática",
+    "Rubrica de Avaliação",
+    "Texto de Apoio",
+    "Slide / Apresentação",
+    "Lista de Exercícios",
+    "Quiz / Questões",
+    "Imagens / Vídeos",
+    "Estudo de Caso",
+    "Simulação / Roleplay",
+    "Prompt para Alunos",
+]
+
+RECURSOS_PADRAO = [
+    "Projetor",
+    "Internet / Wi-Fi",
+    "Celulares (BYOD)",
+    "Laboratório de Informática",
+    "Tablets",
+    "Quadro Branco",
+    "IA Generativa",
+    "Jogos",
+    "Livro Didático",
+]
+
+_DISCIPLINAS_PADRAO = [
+    ("Língua Portuguesa", [r"\bportugu[eê]s\b", r"\bl[ií]ngua portuguesa\b", r"\breda[cç][aã]o\b", r"\bliteratura\b"]),
+    ("Matemática", [r"\bmatem[aá]tica\b", r"\b[aá]lgebra\b", r"\bgeometria\b", r"\bfra[cç][oõ]es\b"]),
+    ("História", [r"\bhist[oó]ria\b"]),
+    ("Geografia", [r"\bgeografia\b"]),
+    ("Ciências", [r"\bci[eê]ncias\b"]),
+    ("Biologia", [r"\bbiologia\b"]),
+    ("Física", [r"\bf[ií]sica\b"]),
+    ("Química", [r"\bqu[ií]mica\b"]),
+    ("Computação", [r"\bcomputa[cç][aã]o\b", r"\bprograma[cç][aã]o\b", r"\bpensamento computacional\b", r"\brob[oó]tica\b"]),
+    ("Inglês", [r"\bingl[eê]s\b", r"\bl[ií]ngua inglesa\b"]),
+    ("Arte", [r"\barte[s]?\b"]),
+    ("Educação Física", [r"\beduca[cç][aã]o f[ií]sica\b"]),
+    ("Filosofia", [r"\bfilosofia\b"]),
+    ("Sociologia", [r"\bsociologia\b"]),
+]
+
+_FERRAMENTAS_IA = [
+    ("ChatGPT", r"\bchat\s*gpt\b|\bgpt[-\s]?[345]\b"),
+    ("Gemini", r"\bgemini\b"),
+    ("Claude", r"\bclaude\b"),
+    ("Copilot", r"\bcopilot\b"),
+    ("Canva IA", r"\bcanva\b"),
+    ("Perplexity", r"\bperplexity\b"),
+    ("NotebookLM", r"\bnotebook\s*lm\b"),
+    ("Midjourney", r"\bmidjourney\b"),
+    ("Gamma", r"\bgamma\b"),
+    ("Kahoot", r"\bkahoot\b"),
+]
+
+_RECURSOS_PATTERNS = [
+    ("Projetor", r"\bprojetor\b|\bdatashow\b|\bdata\s*show\b|\bslides?\b"),
+    ("Internet / Wi-Fi", r"\binternet\b|\bwi-?fi\b|\bonline\b"),
+    ("Celulares (BYOD)", r"\bcelular(?:es)?\b|\bsmartphone(?:s)?\b|\bbyod\b"),
+    ("Laboratório de Informática", r"\blaborat[oó]rio\b|\bcomputador(?:es)?\b|\bnotebook(?:s)?\b|\bchromebook(?:s)?\b"),
+    ("Tablets", r"\btablet(?:s)?\b|\bipad(?:s)?\b"),
+    ("Quadro Branco", r"\bquadro\b|\blousa\b"),
+    ("IA Generativa", r"\bia\b|\bintelig[eê]ncia artificial\b|\bchat\s*gpt\b|\bgemini\b|\bclaude\b|\bcopilot\b"),
+    ("Jogos", r"\bjogo(?:s)?\b|\bgamifica[cç][aã]o\b|\bquiz\b|\bkahoot\b"),
+    ("Livro Didático", r"\blivro(?:s)?\s+did[aá]tico(?:s)?\b|\bapostila\b"),
+]
+
+_BNCC_CODE_RE = re.compile(r"\b((?:EF|EM|EI)\d{2}[A-Z]{2,3}\d{2,3})\b", re.IGNORECASE)
+
+
+def extract_fields_heuristic(transcript: str) -> dict[str, Any]:
+    """
+    Extração determinística instantânea (<1ms) a partir da fala do professor.
+    Serve tanto como base segura quanto como fallback se o LLM demorar/falhar.
+    """
+    text = (transcript or "").strip()
+    lower = text.lower()
+
+    # Nível de ensino
+    nivel = ""
+    if re.search(r"\bensino\s+superior\b|\bfaculdade\b|\buniversidade\b|\bgradua[cç][aã]o\b", lower):
+        nivel = "Ensino Superior"
+    elif re.search(r"\bensino\s+m[eé]dio\b|\b[123][º°o]?\s*(?:ano\s+do\s+)?m[eé]dio\b", lower):
+        nivel = "Ensino Médio"
+    elif re.search(r"\bfundamental\s*(?:2|ii)\b|\b[6789][º°o]?\s*ano\b", lower):
+        nivel = "Fundamental 2"
+    elif re.search(r"\bfundamental\s*(?:1|i)\b|\b[12345][º°o]?\s*ano\b|\banos\s+iniciais\b", lower):
+        nivel = "Fundamental 1"
+
+    # Disciplina
+    disciplina = ""
+    for label, patterns in _DISCIPLINAS_PADRAO:
+        if any(re.search(pat, lower) for pat in patterns):
+            disciplina = label
+            break
+
+    # Categoria
+    categoria = "Plano de Aula"
+    if re.search(r"\bsequ[eê]ncia\s+did[aá]tica\b", lower):
+        categoria = "Sequência Didática"
+    elif re.search(r"\br[uú]brica\b", lower):
+        categoria = "Rubrica de Avaliação"
+    elif re.search(r"\bquiz\b|\bquest[oõ]es\b", lower):
+        categoria = "Quiz / Questões"
+    elif re.search(r"\blista\s+de\s+exerc[ií]cios\b|\bexerc[ií]cios\b", lower):
+        categoria = "Lista de Exercícios"
+    elif re.search(r"\bsimula[cç][aã]o\b|\broleplay\b|\bjogo\s+de\s+pap[eé]is\b", lower):
+        categoria = "Simulação / Roleplay"
+    elif re.search(r"\bestudo\s+de\s+caso\b", lower):
+        categoria = "Estudo de Caso"
+    elif re.search(r"\bslide(?:s)?\b|\bapresenta[cç][aã]o\b", lower):
+        categoria = "Slide / Apresentação"
+    elif re.search(r"\btexto\s+de\s+apoio\b", lower):
+        categoria = "Texto de Apoio"
+    elif re.search(r"\bprompt(?:s)?\s+para\s+alunos\b", lower):
+        categoria = "Prompt para Alunos"
+
+    # Ferramenta / Modelo de IA
+    modelos_encontrados = [
+        name for name, pat in _FERRAMENTAS_IA if re.search(pat, lower)
+    ]
+    modelo_ia = ", ".join(modelos_encontrados)
+
+    # Duração
+    duracao = ""
+    m_dur = re.search(
+        r"\b(\d+\s*(?:aulas?|encontros?|horas?|minutos?|min)\b(?:\s*de\s*\d+\s*(?:minutos?|min|horas?))?)",
+        lower,
+    )
+    if not m_dur:
+        m_dur = re.search(
+            r"\b((?:uma|duas|tr[eê]s|quatro|cinco)\s+(?:aulas?|encontros?|horas?)(?:\s+de\s+\d+\s*(?:minutos?|min))?)",
+            lower,
+        )
+    if m_dur:
+        duracao = m_dur.group(1).strip()
+
+    # Recursos
+    recursos = [
+        label for label, pat in _RECURSOS_PATTERNS if re.search(pat, lower)
+    ]
+
+    # Códigos BNCC citados explicitamente
+    bncc_codes = []
+    bncc_comp_codes = []
+    for code in _BNCC_CODE_RE.findall(text):
+        upper = code.upper()
+        if "CO" in upper[4:6]:
+            if upper not in bncc_comp_codes:
+                bncc_comp_codes.append(upper)
+        elif upper not in bncc_codes:
+            bncc_codes.append(upper)
+
+    return {
+        "titulo": "",
+        "disciplina": disciplina,
+        "nivel": nivel,
+        "categoria": categoria,
+        "modelo_ia": modelo_ia,
+        "duracao": duracao,
+        "metodologia": "",
+        "recursos": recursos,
+        "bncc": "\n\n".join(bncc_codes),
+        "bncc_computacao": "\n\n".join(bncc_comp_codes),
+        "experiencia": text,
+        "resultados": "",
+        "prompts_ia": "",
+    }
+
+
+def _format_bncc_field(value: Any) -> str:
+    if not value:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        items = []
+        for entry in value:
+            if isinstance(entry, str) and entry.strip():
+                items.append(entry.strip())
+            elif isinstance(entry, dict):
+                code = str(entry.get("codigo") or entry.get("code") or "").strip()
+                desc = str(entry.get("descricao") or entry.get("description") or "").strip()
+                if code and desc:
+                    items.append(f"{code} - {desc}")
+                elif code or desc:
+                    items.append(code or desc)
+        return "\n\n".join(items)
+    return ""
+
+
+def extract_fields_from_transcript(
+    transcript: str,
+    current_fields: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """
+    Usa o provedor LLM configurado no T.E.I.A para extrair e organizar fielmente
+    todos os campos da ficha de catalogação a partir da fala do professor.
+    Em caso de falha/timeout do LLM, devolve a extração heurística para nunca travar a tela.
+    """
+    clean_text = (transcript or "").strip()
+    if not clean_text:
+        raise VoiceValidationError("A transcrição está vazia. Fale sobre sua prática antes de extrair.")
+
+    heuristic = extract_fields_heuristic(clean_text)
+
+    existing_hint = ""
+    if current_fields and isinstance(current_fields, dict):
+        non_empty = {
+            k: v for k, v in current_fields.items()
+            if v not in (None, "", [])
+            and k in {
+                "titulo", "disciplina", "nivel", "categoria", "modelo_ia",
+                "duracao", "metodologia", "bncc", "bncc_computacao",
+            }
+        }
+        if non_empty:
+            existing_hint = f"\nCAMPOS JÁ IDENTIFICADOS ANTERIORMENTE (mantenha ou aprimore com base na fala):\n{json.dumps(non_empty, ensure_ascii=False)}\n"
+
+    system_prompt = (
+        "Você é um assistente de catalogação pedagógica da plataforma T.E.I.A (UnB). "
+        "Sua tarefa é LER O RELATO FALADO DE UM PROFESSOR e EXTRAIR/ORGANIZAR os dados "
+        "para preencher automaticamente o formulário da prática pedagógica. "
+        "SEJA FIEL AO QUE O PROFESSOR FALOU — não invente atividades diferentes das relatadas. "
+        "Responda APENAS com um JSON válido, sem markdown."
+    )
+
+    user_prompt = f"""Relato falado do professor:
+\"\"\"{clean_text}\"\"\"
+{existing_hint}
+Extraia e organize os campos abaixo em JSON estrito:
+{{
+  "titulo": "Título claro e objetivo representando exatamente a prática relatada",
+  "disciplina": "Nome da disciplina principal (ex: História, Matemática, Língua Portuguesa, Ciências, Computação, Biologia, Física, Química, Geografia, Arte, Educação Física, Inglês, Filosofia, Sociologia ou Geral)",
+  "nivel": "Escolha exatamente um entre: {', '.join(NIVEIS_VALIDOS)} (ou string vazia se não der para inferir)",
+  "categoria": "Escolha exatamente um entre: {', '.join(CATEGORIAS_VALIDAS)}",
+  "modelo_ia": "Nome da(s) ferramenta(s) de IA mencionada(s) pelo professor (ex: ChatGPT, Gemini, Claude, Copilot). Se não citou nenhuma específica, deixe string vazia",
+  "duracao": "Duração informada pelo professor (ex: 2 aulas de 50 minutos). Se não informou, string vazia",
+  "metodologia": "Uma frase clara resumindo a abordagem pedagógica utilizada pelo professor",
+  "recursos": ["Escolha apenas itens aplicáveis desta lista: {', '.join(RECURSOS_PADRAO)}"],
+  "bncc": [
+    {{"codigo": "EF06HI07", "descricao": "Descrição real da habilidade BNCC compatível com o relato"}}
+  ],
+  "bncc_computacao": [],
+  "experiencia": "Reescreva o relato falado do professor em 2 a 4 parágrafos bem redigidos em texto corrido, corrigindo vícios de oralidade mas preservando fielmente tudo o que ele contou",
+  "resultados": "Parágrafo claro descrevendo os resultados alcançados/observados ou esperados segundo a fala do professor (ou string vazia se ele não mencionou resultados ainda)",
+  "prompts_ia": "Prompt(s) ou comando(s) que o professor relatou ter usado na IA (ou string vazia se não citou nenhum prompt)"
+}}"""
+
+    try:
+        from .llm import get_llm_provider
+
+        provider = get_llm_provider()
+        response = provider.client.chat.completions.create(
+            model=provider.model_name,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.2,
+            response_format={"type": "json_object"},
+        )
+        raw_content = (response.choices[0].message.content or "").strip()
+        raw_content = re.sub(r"^```(?:json)?|```$", "", raw_content, flags=re.MULTILINE).strip()
+        parsed = json.loads(raw_content)
+        if not isinstance(parsed, dict):
+            raise ValueError("JSON retornado pelo LLM não é um objeto.")
+
+        nivel = str(parsed.get("nivel") or "").strip()
+        if nivel not in NIVEIS_VALIDOS:
+            nivel = heuristic["nivel"]
+
+        categoria = str(parsed.get("categoria") or "").strip()
+        if categoria not in CATEGORIAS_VALIDAS:
+            categoria = heuristic["categoria"]
+
+        raw_recursos = parsed.get("recursos")
+        if isinstance(raw_recursos, list):
+            recursos = [str(r).strip() for r in raw_recursos if str(r).strip()]
+        else:
+            recursos = []
+        for item in heuristic["recursos"]:
+            if item not in recursos:
+                recursos.append(item)
+
+        experiencia = parsed.get("experiencia")
+        if isinstance(experiencia, list):
+            experiencia = "\n\n".join(str(p).strip() for p in experiencia if str(p).strip())
+        else:
+            experiencia = str(experiencia or "").strip()
+
+        bncc_formatted = _format_bncc_field(parsed.get("bncc")) or heuristic["bncc"]
+        bncc_comp_formatted = _format_bncc_field(parsed.get("bncc_computacao")) or heuristic["bncc_computacao"]
+
+        fields = {
+            "titulo": str(parsed.get("titulo") or "").strip(),
+            "disciplina": str(parsed.get("disciplina") or "").strip() or heuristic["disciplina"],
+            "nivel": nivel,
+            "categoria": categoria,
+            "modelo_ia": str(parsed.get("modelo_ia") or "").strip() or heuristic["modelo_ia"],
+            "duracao": str(parsed.get("duracao") or "").strip() or heuristic["duracao"],
+            "metodologia": str(parsed.get("metodologia") or "").strip(),
+            "recursos": recursos,
+            "bncc": bncc_formatted,
+            "bncc_computacao": bncc_comp_formatted,
+            "experiencia": experiencia or clean_text,
+            "resultados": str(parsed.get("resultados") or "").strip(),
+            "prompts_ia": str(parsed.get("prompts_ia") or "").strip(),
+        }
+        return {
+            "fields": fields,
+            "source": "llm",
+            "model": getattr(provider, "model_name", "llm"),
+        }
+    except Exception as exc:
+        logger.warning("Fallback heurístico na extração por voz (erro LLM: %s)", exc)
+        return {
+            "fields": heuristic,
+            "source": "heuristic",
+            "model": "heuristica-local",
+        }

@@ -187,3 +187,80 @@ class VoiceTranscriptionAPITests(APITestCase):
         mock_post.assert_called_once()
         _, kwargs = mock_post.call_args
         self.assertEqual(kwargs["headers"]["Authorization"], "Bearer secret-test-key")
+
+    def test_voice_extract_forbidden_for_non_superusers(self):
+        self.client.force_authenticate(user=self.professor)
+        resp_prof = self.client.post("/api/production/voice-extract/", {"transcript": "Aula de História"})
+        self.assertEqual(resp_prof.status_code, 403)
+
+        self.client.force_authenticate(user=self.staff_admin)
+        resp_staff = self.client.post("/api/production/voice-extract/", {"transcript": "Aula de História"})
+        self.assertEqual(resp_staff.status_code, 403)
+
+    def test_voice_extract_empty_transcript_returns_400(self):
+        self.client.force_authenticate(user=self.superuser)
+        resp = self.client.post("/api/production/voice-extract/", {"transcript": "   "})
+        self.assertEqual(resp.status_code, 400)
+
+    @patch("kipo_playground.services.llm.get_llm_provider")
+    def test_voice_extract_success_with_llm(self, mock_get_provider):
+        fake_msg = MagicMock()
+        fake_msg.content = (
+            '{"titulo": "Entrevistas com Escribas do Egito Antigo",'
+            '"disciplina": "História",'
+            '"nivel": "Fundamental 2",'
+            '"categoria": "Simulação / Roleplay",'
+            '"modelo_ia": "ChatGPT",'
+            '"duracao": "2 aulas de 50 minutos",'
+            '"metodologia": "Aprendizagem ativa com simulação histórica mediada por IA",'
+            '"recursos": ["Projetor", "Celulares (BYOD)", "IA Generativa"],'
+            '"bncc": [{"codigo": "EF06HI07", "descricao": "Identificar aspectos da cultura material no Egito Antigo."}],'
+            '"bncc_computacao": [],'
+            '"experiencia": "Os alunos do 6º ano simularam entrevistas com escribas egípcios usando o ChatGPT.",'
+            '"resultados": "A turma demonstrou maior engajamento e domínio do vocabulário histórico.",'
+            '"prompts_ia": "Atue como um escriba do Egito Antigo e responda às perguntas dos alunos."}'
+        )
+        fake_choice = MagicMock()
+        fake_choice.message = fake_msg
+        fake_completion = MagicMock()
+        fake_completion.choices = [fake_choice]
+        fake_provider = MagicMock()
+        fake_provider.model_name = "qwen2.5:7b"
+        fake_provider.client.chat.completions.create.return_value = fake_completion
+        mock_get_provider.return_value = fake_provider
+
+        self.client.force_authenticate(user=self.superuser)
+        resp = self.client.post(
+            "/api/production/voice-extract/",
+            {
+                "transcript": "Dei uma aula de História para o 6º ano usando ChatGPT e projetor sobre o Egito Antigo.",
+            },
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.data["source"], "llm")
+        fields = resp.data["fields"]
+        self.assertEqual(fields["disciplina"], "História")
+        self.assertEqual(fields["nivel"], "Fundamental 2")
+        self.assertEqual(fields["modelo_ia"], "ChatGPT")
+        self.assertIn("EF06HI07", fields["bncc"])
+
+    @patch("kipo_playground.services.llm.get_llm_provider", side_effect=RuntimeError("Ollama offline"))
+    def test_voice_extract_falls_back_to_heuristic_when_llm_fails(self, _mock_provider):
+        self.client.force_authenticate(user=self.superuser)
+        resp = self.client.post(
+            "/api/production/voice-extract/",
+            {
+                "transcript": "Apliquei uma sequência didática de Matemática no 7º ano usando Gemini e projetor durante 2 aulas de 50 minutos trabalhando EF07MA01.",
+            },
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.data["source"], "heuristic")
+        fields = resp.data["fields"]
+        self.assertEqual(fields["disciplina"], "Matemática")
+        self.assertEqual(fields["nivel"], "Fundamental 2")
+        self.assertEqual(fields["categoria"], "Sequência Didática")
+        self.assertIn("Gemini", fields["modelo_ia"])
+        self.assertIn("Projetor", fields["recursos"])
+        self.assertIn("EF07MA01", fields["bncc"])

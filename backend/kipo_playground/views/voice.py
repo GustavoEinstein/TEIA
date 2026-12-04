@@ -12,6 +12,7 @@ from ..services.voice import (
     VoiceTranscriptionError,
     VoiceValidationError,
     check_voice_worker_status,
+    extract_fields_from_transcript,
     transcribe_audio_remote,
 )
 
@@ -85,4 +86,36 @@ class TranscribeAudioView(APIView):
             return Response(
                 {"erro": str(exc)},
                 status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+
+class VoiceExtractFieldsView(APIView):
+    """
+    POST /api/production/voice-extract/
+    Extrai e organiza automaticamente os campos da ficha de catalogação T.E.I.A
+    a partir do relato falado do professor.
+    """
+
+    permission_classes = [IsAuthenticated, IsSuperUserOnly]
+    throttle_classes = [AIPlannerThrottle]
+
+    def post(self, request):
+        transcript = (request.data.get("transcript") or "").strip()
+        current_fields = request.data.get("current_fields")
+        if not transcript:
+            return Response(
+                {"erro": "A transcrição está vazia. Fale sobre sua aula antes de extrair os campos."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            result = extract_fields_from_transcript(
+                transcript=transcript,
+                current_fields=current_fields if isinstance(current_fields, dict) else None,
+            )
+            return Response(result, status=status.HTTP_200_OK)
+        except VoiceValidationError as exc:
+            return Response(
+                {"erro": str(exc)},
+                status=status.HTTP_400_BAD_REQUEST,
             )

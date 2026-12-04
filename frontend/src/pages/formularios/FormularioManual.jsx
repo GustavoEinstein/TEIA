@@ -62,7 +62,12 @@ const FormularioManual = () => {
     if (initialDataInfo) {
       return {
         titulo: initialDataInfo.titulo || "",
-        disciplina: storedDisc !== "Outra" ? storedDisc : "Geral",
+        disciplina:
+          initialDataInfo.disciplina && initialDataInfo.disciplina !== "Outra"
+            ? initialDataInfo.disciplina
+            : storedDisc !== "Outra"
+              ? storedDisc
+              : "Geral",
         nivel: initialDataInfo.nivel || "",
         categoria: initialDataInfo.categoria || "",
         modelo_ia: initialDataInfo.modelo_ia || "IA DA UNB",

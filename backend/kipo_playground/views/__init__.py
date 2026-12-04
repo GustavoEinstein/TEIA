@@ -101,4 +101,5 @@ from .admin_impact import (
 from .voice import (
     VoiceStatusView,
     TranscribeAudioView,
+    VoiceExtractFieldsView,
 )

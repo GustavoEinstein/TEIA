@@ -11,6 +11,7 @@ from .views import (
     ExportProducaoPDFView,
     GeradorPlanoAulaView,
     TranscribeAudioView,
+    VoiceExtractFieldsView,
     VoiceStatusView,
     api_health_check,
     CookieTokenRefreshView,
@@ -67,6 +68,7 @@ urlpatterns = [
     # CATALOGAÇÃO POR VOZ (Superusuário — Worker GPU remoto via Tailscale)
     path('api/production/voice-status/', VoiceStatusView.as_view(), name='voice_status'),
     path('api/production/transcribe-audio/', TranscribeAudioView.as_view(), name='transcribe_audio'),
+    path('api/production/voice-extract/', VoiceExtractFieldsView.as_view(), name='voice_extract'),
     
     path('api/production/<int:pk>/export-pdf/', ExportProducaoPDFView.as_view(), name='export_production_pdf'),
 

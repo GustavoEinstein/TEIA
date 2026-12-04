@@ -6,7 +6,6 @@ import {
   Pause,
   Play,
   Loader2,
-  Upload,
   AlertCircle,
   ShieldCheck,
   Sparkles,
@@ -77,7 +76,6 @@ const VoiceDictationBar = ({
   const speechRecRef = useRef(null)
   const liveFinalRef = useRef("")
   const livePreviewRef = useRef("")
-  const fileInputRef = useRef(null)
 
   const updatePreview = (text) => {
     livePreviewRef.current = text
@@ -368,13 +366,6 @@ const VoiceDictationBar = ({
     }
   }
 
-  const handleFileUpload = (ev) => {
-    const file = ev.target.files?.[0]
-    ev.target.value = ""
-    if (!file) return
-    sendAudioBlobToWorker(file, file.name)
-  }
-
   const handleApplyFallbackDraft = () => {
     if (!fallbackDraft) return
     if (onTranscribed) {
@@ -408,23 +399,6 @@ const VoiceDictationBar = ({
             >
               <Mic size={16} />
               <span>{compact ? "Ditar por voz" : "Começar a falar"}</span>
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="audio/*,.webm,.ogg,.mp4,.m4a,.wav,.mp3"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer"
-              title="Enviar arquivo de áudio para transcrever na GPU"
-            >
-              <Upload size={14} />
-              <span>Enviar áudio</span>
             </button>
           </div>
 

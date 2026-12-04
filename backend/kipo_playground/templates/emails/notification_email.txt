@@ -1,0 +1,12 @@
+Comunidade T.E.I.A — Universidade de Brasília (UnB)
+{{ titulo_card }}
+
+{% for paragrafo in paragrafos %}{{ paragrafo }}
+
+{% endfor %}{% if cta_url %}{{ cta_label }}:
+{{ cta_url }}
+
+{% endif %}--
+T.E.I.A — Tecendo a Educação com Inteligência Artificial (UnB).
+Você recebeu este aviso porque ativou notificações por e-mail em sua conta.
+Gerenciar preferências: {{ preferences_url }}

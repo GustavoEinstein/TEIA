@@ -150,16 +150,22 @@ def _apply_account_decision(user_target, acao, motivo=''):
         enviar_email_notificacao_optin(
             user_target,
             'notif_email_aprovacao_conta',
-            "Bem-vindo(a) ao T.E.I.A! Sua conta foi aprovada",
-            f"Olá, {nome_user}!\n\nSua conta na plataforma T.E.I.A (UnB) foi aprovada pela coordenação. Você já pode acessar, catalogar suas práticas com IA e colaborar com a comunidade!",
+            "Sua conta na Comunidade T.E.I.A foi aprovada",
+            f"Olá, {nome_user}.\n\nSua conta na plataforma T.E.I.A (UnB) foi aprovada pela coordenação. Você já pode acessar a comunidade, catalogar suas práticas com IA e colaborar com outros docentes.",
+            cta_label="Acessar o T.E.I.A",
+            cta_path="/login",
+            titulo_card="Conta aprovada na Comunidade T.E.I.A",
         )
     elif acao == 'Rejeitado':
         motivo_txt = f"\n\nMotivo informado pela coordenação: {motivo}" if motivo else ""
         enviar_email_notificacao_optin(
             user_target,
             'notif_email_aprovacao_conta',
-            "Atualização sobre seu cadastro no T.E.I.A",
-            f"Olá, {nome_user}.\n\nNo momento, sua solicitação de cadastro na plataforma T.E.I.A (UnB) não pôde ser aprovada.{motivo_txt}\n\nEm caso de dúvidas, entre em contato com a coordenação do projeto.",
+            "Atualização sobre seu cadastro na Comunidade T.E.I.A",
+            f"Olá, {nome_user}.\n\nNo momento, sua solicitação de cadastro na plataforma T.E.I.A (UnB) não pôde ser aprovada.{motivo_txt}\n\nEm caso de dúvidas, responda a este e-mail para falar com a coordenação do projeto.",
+            cta_label="Visitar o T.E.I.A",
+            cta_path="/",
+            titulo_card="Atualização sobre seu cadastro",
         )
 
 
@@ -401,6 +407,7 @@ def api_admin_update_production_status(request, pk):
         return Response({'erro': f'Status inválido. Use um de: {", ".join(allowed)}.'}, status=400)
 
     prod = get_object_or_404(Producao, id=pk)
+    status_anterior = prod.status
     prod.status = novo_status
     prod.save(update_fields=['status'])
 
@@ -411,6 +418,28 @@ def api_admin_update_production_status(request, pk):
             mensagem=f'A coordenação atualizou o status da prática "{prod.titulo}" para "{novo_status}".',
             tipo='AVALIACAO',
         )
+        if status_anterior != novo_status and novo_status in ('Aprovado', 'Correção solicitada'):
+            nome_autor = prod.user.first_name.split()[0].title() if prod.user.first_name else "Professor(a)"
+            if novo_status == 'Aprovado':
+                enviar_email_notificacao_optin(
+                    prod.user,
+                    'notif_email_revisao_producao',
+                    f"Prática aprovada na Comunidade T.E.I.A: {prod.titulo}",
+                    f"Olá, {nome_autor}.\n\nSua prática '{prod.titulo}' foi aprovada pela coordenação e já está publicada na Comunidade T.E.I.A.\n\nAcesse a plataforma para visualizar sua publicação.",
+                    cta_label="Ver minha prática",
+                    cta_path=f"/dashboard/minha-producao/{prod.id}",
+                    titulo_card="Sua prática foi aprovada",
+                )
+            else:
+                enviar_email_notificacao_optin(
+                    prod.user,
+                    'notif_email_revisao_producao',
+                    f"Sugestões de ajuste na sua prática no T.E.I.A: {prod.titulo}",
+                    f"Olá, {nome_autor}.\n\nA coordenação atualizou o status da sua prática '{prod.titulo}' para 'Correção solicitada'.\n\nAcesse o T.E.I.A para revisar os detalhes e reenviar quando desejar.",
+                    cta_label="Revisar minha prática",
+                    cta_path=f"/dashboard/minha-producao/{prod.id}",
+                    titulo_card="Ajustes solicitados na sua prática",
+                )
 
     return Response({'mensagem': f'Status alterado para "{novo_status}".', 'status': prod.status})
 

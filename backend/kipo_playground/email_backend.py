@@ -12,6 +12,7 @@ import smtplib
 import ssl
 
 import certifi
+from django.conf import settings
 from django.core.mail.backends.smtp import EmailBackend as DjangoEmailBackend
 
 logger = logging.getLogger('kipo_playground.security')
@@ -20,11 +21,17 @@ logger = logging.getLogger('kipo_playground.security')
 class ResilientSMTPEmailBackend(DjangoEmailBackend):
     def send_messages(self, email_messages):
         """Aplica cabeçalhos transacionais padronizados (anti-spam) antes do envio SMTP."""
+        frontend_url = (getattr(settings, 'FRONTEND_URL', '') or '').strip().rstrip('/')
         if email_messages:
             for msg in email_messages:
                 if hasattr(msg, 'extra_headers') and isinstance(msg.extra_headers, dict):
                     msg.extra_headers.setdefault('Auto-Submitted', 'auto-generated')
                     msg.extra_headers.setdefault('X-Auto-Response-Suppress', 'OOF, AutoReply')
+                    if frontend_url.startswith('https://'):
+                        msg.extra_headers.setdefault(
+                            'List-Unsubscribe',
+                            f'<{frontend_url}/privacidade/preferencias>',
+                        )
                 if hasattr(msg, 'reply_to') and not msg.reply_to and self.username:
                     msg.reply_to = [self.username]
         return super().send_messages(email_messages)

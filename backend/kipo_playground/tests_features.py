@@ -240,8 +240,35 @@ class TeiaProductAndSQLiteTests(TestCase):
             self.assertEqual(r2.status_code, 200)
             self.assertEqual(r2.data['status'], 'Aprovado')
             self.assertEqual(r2.data['aprovacoes_atuais'], 2)
-            # Autor tem opt-in ativo -> e-mail de aprovação disparado
+            # Autor tem opt-in ativo -> e-mail de aprovação disparado em formato multipart (HTML + texto)
             self.assertEqual(mock_mail.call_count, 1)
+            _, mail_kwargs = mock_mail.call_args
+            self.assertIn('html_message', mail_kwargs)
+            self.assertIn('Comunidade T.E.I.A', mail_kwargs['html_message'])
+            self.assertIn('/privacidade/preferencias', mail_kwargs['html_message'])
+
+    def test_admin_manual_status_approval_sends_multipart_email_respecting_opt_in(self):
+        superuser = User.objects.create_user(
+            username='master_email_test',
+            email='master_email@unb.br',
+            password='StrongPassword123!',
+            is_staff=True,
+            is_superuser=True,
+        )
+        self._auth_as(superuser)
+
+        with patch('kipo_playground.views.helpers.send_mail', return_value=1) as mock_mail:
+            resp = self.client.patch(
+                f'/api/admin/productions/{self.prod_em_revisao.id}/status/',
+                {'status': 'Aprovado'},
+                format='json',
+            )
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(mock_mail.call_count, 1)
+            args, kwargs = mock_mail.call_args
+            self.assertIn('Prática aprovada na Comunidade T.E.I.A', args[0])
+            self.assertIn('html_message', kwargs)
+            self.assertIn(f'/dashboard/minha-producao/{self.prod_em_revisao.id}', kwargs['html_message'])
 
     def test_double_blind_privacy_admin_visibility_and_rubric_validation(self):
         # Configura mínimo de 2 aprovações para manter em revisão após 1º parecer

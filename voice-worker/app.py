@@ -15,13 +15,16 @@ from __future__ import annotations
 import asyncio
 import hmac
 import io
+import json
 import logging
 import os
 import sys
 import time
+import urllib.error
+import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from dotenv import load_dotenv
 
@@ -69,7 +72,7 @@ def _compat_av_open(*args, **kwargs):
 
 av.open = _compat_av_open
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile, status
 from fastapi.responses import JSONResponse
 from faster_whisper import BatchedInferencePipeline, WhisperModel
 
@@ -92,6 +95,11 @@ VOICE_API_KEY = os.getenv("VOICE_API_KEY", "").strip()
 MAX_AUDIO_MB = max(1, int(os.getenv("MAX_AUDIO_MB", "20")))
 MAX_AUDIO_BYTES = MAX_AUDIO_MB * 1024 * 1024
 MAX_CONCURRENT_JOBS = max(1, int(os.getenv("MAX_CONCURRENT_JOBS", "2")))
+
+# Proxy autenticado para o Ollama local no mesmo PC com GPU (zero portas extras abertas)
+OLLAMA_LOCAL_URL = os.getenv("OLLAMA_LOCAL_URL", "http://127.0.0.1:11434").strip().rstrip("/")
+OLLAMA_DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
+OLLAMA_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "60"))
 
 DEFAULT_PEDAGOGICAL_PROMPT = os.getenv(
     "WHISPER_INITIAL_PROMPT",
@@ -263,9 +271,61 @@ def _run_transcription_sync(
         audio_buffer.close()
 
 
+def _probe_local_ollama_sync() -> dict[str, Any]:
+    """Verifica rapidamente se o Ollama local está ativo neste PC com GPU."""
+    try:
+        req = urllib.request.Request(f"{OLLAMA_LOCAL_URL}/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            if resp.status != 200:
+                return {"online": False, "model": OLLAMA_DEFAULT_MODEL, "models": []}
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            models = [m.get("name", "") for m in data.get("models", []) if m.get("name")]
+            has_default = any(
+                m == OLLAMA_DEFAULT_MODEL or m.startswith(f"{OLLAMA_DEFAULT_MODEL}:")
+                for m in models
+            )
+            active_model = OLLAMA_DEFAULT_MODEL if has_default else (models[0] if models else OLLAMA_DEFAULT_MODEL)
+            return {
+                "online": len(models) > 0,
+                "model": active_model,
+                "models": models,
+            }
+    except Exception:
+        return {"online": False, "model": OLLAMA_DEFAULT_MODEL, "models": []}
+
+
+def _proxy_ollama_chat_sync(payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    """Encaminha chamada OpenAI-compatível /v1/chat/completions para o Ollama local na GPU."""
+    body = dict(payload)
+    requested_model = str(body.get("model") or "").strip()
+    if not requested_model or requested_model == "default":
+        body["model"] = OLLAMA_DEFAULT_MODEL
+    body["stream"] = False
+
+    raw = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(
+        f"{OLLAMA_LOCAL_URL}/v1/chat/completions",
+        data=raw,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=OLLAMA_TIMEOUT) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            return resp.status, resp_data
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="ignore")
+        try:
+            parsed = json.loads(err_body)
+        except Exception:
+            parsed = {"detail": err_body or f"Ollama retornou HTTP {exc.code}"}
+        return exc.code, parsed
+
+
 @app.get("/health")
 async def health_check(_auth: None = Depends(verify_api_key)):
     ready = engine.batched_pipeline is not None
+    ollama_info = await asyncio.to_thread(_probe_local_ollama_sync)
     return JSONResponse(
         status_code=status.HTTP_200_OK if ready else status.HTTP_503_SERVICE_UNAVAILABLE,
         content={
@@ -276,8 +336,40 @@ async def health_check(_auth: None = Depends(verify_api_key)):
             "compute_type": engine.compute_type_active,
             "batch_size": WHISPER_BATCH_SIZE,
             "load_seconds": engine.load_seconds,
+            "llm_online": ollama_info["online"],
+            "llm_model": ollama_info["model"],
+            "llm_models": ollama_info["models"],
         },
     )
+
+
+@app.post("/v1/chat/completions")
+async def proxy_chat_completions(
+    request: Request,
+    _auth: None = Depends(verify_api_key),
+):
+    """Proxy autenticado OpenAI-compatível para o Ollama local na RTX 3050."""
+    try:
+        payload = await request.json()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Corpo JSON inválido.",
+        ) from exc
+
+    started = time.perf_counter()
+    try:
+        code, data = await asyncio.to_thread(_proxy_ollama_chat_sync, payload)
+    except Exception as exc:
+        logger.warning("Ollama local indisponível para /v1/chat/completions: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Ollama local não está acessível neste PC com GPU.",
+        ) from exc
+
+    elapsed = round(time.perf_counter() - started, 2)
+    logger.info("LLM GPU proxy concluído: status=%s tempo=%.2fs model=%s", code, elapsed, payload.get("model"))
+    return JSONResponse(status_code=code, content=data)
 
 
 @app.post("/v1/audio/transcriptions")

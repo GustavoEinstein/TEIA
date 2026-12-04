@@ -204,8 +204,7 @@ class VoiceTranscriptionAPITests(APITestCase):
 
     @patch("kipo_playground.services.llm.get_llm_provider")
     def test_voice_extract_success_with_llm(self, mock_get_provider):
-        fake_msg = MagicMock()
-        fake_msg.content = (
+        fake_json = (
             '{"titulo": "Entrevistas com Escribas do Egito Antigo",'
             '"disciplina": "História",'
             '"nivel": "Fundamental 2",'
@@ -214,19 +213,15 @@ class VoiceTranscriptionAPITests(APITestCase):
             '"duracao": "2 aulas de 50 minutos",'
             '"metodologia": "Aprendizagem ativa com simulação histórica mediada por IA",'
             '"recursos": ["Projetor", "Celulares (BYOD)", "IA Generativa"],'
-            '"bncc": [{"codigo": "EF06HI07", "descricao": "Identificar aspectos da cultura material no Egito Antigo."}],'
+            '"bncc": ["EF06HI07", "EF99FAKE99"],'
             '"bncc_computacao": [],'
             '"experiencia": "Os alunos do 6º ano simularam entrevistas com escribas egípcios usando o ChatGPT.",'
             '"resultados": "A turma demonstrou maior engajamento e domínio do vocabulário histórico.",'
             '"prompts_ia": "Atue como um escriba do Egito Antigo e responda às perguntas dos alunos."}'
         )
-        fake_choice = MagicMock()
-        fake_choice.message = fake_msg
-        fake_completion = MagicMock()
-        fake_completion.choices = [fake_choice]
         fake_provider = MagicMock()
         fake_provider.model_name = "qwen2.5:7b"
-        fake_provider.client.chat.completions.create.return_value = fake_completion
+        fake_provider.create_chat_completion.return_value = (fake_json, "gpu_remota", "qwen2.5:7b")
         mock_get_provider.return_value = fake_provider
 
         self.client.force_authenticate(user=self.superuser)
@@ -239,11 +234,15 @@ class VoiceTranscriptionAPITests(APITestCase):
         )
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data["source"], "llm")
+        self.assertEqual(resp.data["llm_backend"], "gpu_remota")
         fields = resp.data["fields"]
         self.assertEqual(fields["disciplina"], "História")
         self.assertEqual(fields["nivel"], "Fundamental 2")
         self.assertEqual(fields["modelo_ia"], "ChatGPT")
+        # Verifica que EF06HI07 foi enriquecido com a descrição OFICIAL e o código falso EF99FAKE99 foi descartado!
         self.assertIn("EF06HI07", fields["bncc"])
+        self.assertIn("sociedades antigas", fields["bncc"].lower())
+        self.assertNotIn("EF99FAKE99", fields["bncc"])
 
     @patch("kipo_playground.services.llm.get_llm_provider", side_effect=RuntimeError("Ollama offline"))
     def test_voice_extract_falls_back_to_heuristic_when_llm_fails(self, _mock_provider):
@@ -264,3 +263,38 @@ class VoiceTranscriptionAPITests(APITestCase):
         self.assertIn("Gemini", fields["modelo_ia"])
         self.assertIn("Projetor", fields["recursos"])
         self.assertIn("EF07MA01", fields["bncc"])
+
+    @override_settings(
+        VOICE_API_URL="http://100.64.0.10:8001",
+        VOICE_API_KEY="secret-test-key",
+        REMOTE_GPU_LLM_ENABLED=True,
+    )
+    @patch("kipo_playground.services.llm.OpenAI")
+    def test_ollama_provider_falls_back_from_remote_gpu_to_local_server(self, mock_openai_cls):
+        from .services.llm import LocalOllamaProvider
+
+        local_client = MagicMock()
+        remote_client = MagicMock()
+
+        # GPU remota falha -> deve cair automaticamente no cliente local do servidor
+        remote_client.chat.completions.create.side_effect = RuntimeError("PC Windows desligado")
+
+        fake_msg = MagicMock()
+        fake_msg.content = '{"titulo": "Ok fallback"}'
+        fake_choice = MagicMock()
+        fake_choice.message = fake_msg
+        fake_completion = MagicMock()
+        fake_completion.choices = [fake_choice]
+        local_client.chat.completions.create.return_value = fake_completion
+
+        mock_openai_cls.side_effect = [local_client, remote_client]
+
+        provider = LocalOllamaProvider()
+        content, backend, _ = provider.create_chat_completion(
+            messages=[{"role": "user", "content": "oi"}],
+            json_mode=True,
+        )
+        self.assertEqual(backend, "servidor_local")
+        self.assertIn("Ok fallback", content)
+        remote_client.chat.completions.create.assert_called_once()
+        local_client.chat.completions.create.assert_called_once()

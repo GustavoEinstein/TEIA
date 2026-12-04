@@ -13,11 +13,14 @@ import json
 import logging
 import os
 import re
+import time
 from typing import Any
 
 import requests
 from django.conf import settings
 from django.core.cache import cache
+
+from .bncc_index import lookup_official_bncc, search_official_bncc, verify_and_enrich_bncc
 
 logger = logging.getLogger(__name__)
 
@@ -147,14 +150,23 @@ def check_voice_worker_status(force_refresh: bool = False) -> dict[str, Any]:
         if resp.status_code == 200:
             payload = resp.json() if resp.content else {}
             ready = bool(payload.get("ready", payload.get("status") == "ok"))
+            llm_online = bool(payload.get("llm_online", False))
+            llm_model = payload.get("llm_model")
+            detail_msg = (
+                "Voz GPU + LLM GPU prontos."
+                if (ready and llm_online)
+                else ("Voz GPU pronta (LLM usando servidor de fallback)." if ready else "Modelo de voz ainda carregando na GPU.")
+            )
             result = {
                 "configured": True,
                 "online": ready,
                 "model": payload.get("model"),
                 "device": payload.get("device"),
                 "compute_type": payload.get("compute_type"),
+                "llm_online": llm_online,
+                "llm_model": llm_model,
                 "max_audio_mb": max_mb,
-                "detail": "Motor de voz em GPU pronto." if ready else "Modelo de voz ainda carregando na GPU.",
+                "detail": detail_msg,
             }
         elif resp.status_code in (401, 403):
             result = {
@@ -426,16 +438,18 @@ def extract_fields_heuristic(transcript: str) -> dict[str, Any]:
         label for label, pat in _RECURSOS_PATTERNS if re.search(pat, lower)
     ]
 
-    # Códigos BNCC citados explicitamente
+    # Códigos BNCC citados explicitamente (enriquecidos com descrição oficial em <1ms)
     bncc_codes = []
     bncc_comp_codes = []
     for code in _BNCC_CODE_RE.findall(text):
         upper = code.upper()
+        official = lookup_official_bncc(upper)
+        formatted = f"{upper} - {official['descricao']}" if official else upper
         if "CO" in upper[4:6]:
-            if upper not in bncc_comp_codes:
-                bncc_comp_codes.append(upper)
-        elif upper not in bncc_codes:
-            bncc_codes.append(upper)
+            if formatted not in bncc_comp_codes:
+                bncc_comp_codes.append(formatted)
+        elif formatted not in bncc_codes:
+            bncc_codes.append(formatted)
 
     return {
         "titulo": "",
@@ -480,15 +494,42 @@ def extract_fields_from_transcript(
     current_fields: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
-    Usa o provedor LLM configurado no T.E.I.A para extrair e organizar fielmente
-    todos os campos da ficha de catalogação a partir da fala do professor.
-    Em caso de falha/timeout do LLM, devolve a extração heurística para nunca travar a tela.
+    Extrai e organiza fielmente os campos da ficha de catalogação T.E.I.A a partir
+    da fala do professor, usando:
+    1. Busca oficial em memória (<2ms) na BNCC fatiada (`bncc_index.py`).
+    2. LLM preferencialmente na GPU remota (RTX 3050 via worker) com fallback
+       automático para o servidor local e fallback final heurístico.
     """
+    started = time.perf_counter()
     clean_text = (transcript or "").strip()
     if not clean_text:
         raise VoiceValidationError("A transcrição está vazia. Fale sobre sua prática antes de extrair.")
 
     heuristic = extract_fields_heuristic(clean_text)
+    explicit_codes = [c.upper() for c in _BNCC_CODE_RE.findall(clean_text)]
+
+    # Busca oficial na BNCC local (<2ms) usando disciplina/nível detectados ou já preenchidos
+    hint_disciplina = heuristic["disciplina"] or (
+        str((current_fields or {}).get("disciplina") or "").strip()
+    )
+    hint_nivel = heuristic["nivel"] or (
+        str((current_fields or {}).get("nivel") or "").strip()
+    )
+    bncc_candidates = search_official_bncc(
+        clean_text,
+        disciplina=hint_disciplina,
+        nivel=hint_nivel,
+        top_k=6,
+    )
+
+    bncc_block = ""
+    if bncc_candidates:
+        lines = [f"- {c['codigo']}: {c['descricao']}" for c in bncc_candidates]
+        bncc_block = (
+            "\nHABILIDADES OFICIAIS DA BNCC (escolha APENAS códigos desta lista que façam sentido para o relato):\n"
+            + "\n".join(lines)
+            + "\n"
+        )
 
     existing_hint = ""
     if current_fields and isinstance(current_fields, dict):
@@ -501,53 +542,66 @@ def extract_fields_from_transcript(
             }
         }
         if non_empty:
-            existing_hint = f"\nCAMPOS JÁ IDENTIFICADOS ANTERIORMENTE (mantenha ou aprimore com base na fala):\n{json.dumps(non_empty, ensure_ascii=False)}\n"
+            existing_hint = f"\nCAMPOS JÁ PREENCHIDOS (mantenha ou atualize conforme a nova fala):\n{json.dumps(non_empty, ensure_ascii=False)}\n"
 
     system_prompt = (
-        "Você é um assistente de catalogação pedagógica da plataforma T.E.I.A (UnB). "
-        "Sua tarefa é LER O RELATO FALADO DE UM PROFESSOR e EXTRAIR/ORGANIZAR os dados "
-        "para preencher automaticamente o formulário da prática pedagógica. "
-        "SEJA FIEL AO QUE O PROFESSOR FALOU — não invente atividades diferentes das relatadas. "
-        "Responda APENAS com um JSON válido, sem markdown."
+        "Você organiza relatos falados de professores na plataforma T.E.I.A (UnB). "
+        "Seja 100% fiel ao que o professor falou, sem inventar etapas inexistentes. "
+        "Responda APENAS JSON válido, conciso e bem redigido em português."
     )
 
     user_prompt = f"""Relato falado do professor:
 \"\"\"{clean_text}\"\"\"
-{existing_hint}
-Extraia e organize os campos abaixo em JSON estrito:
+{existing_hint}{bncc_block}
+Retorne JSON estrito com estas chaves:
 {{
-  "titulo": "Título claro e objetivo representando exatamente a prática relatada",
-  "disciplina": "Nome da disciplina principal (ex: História, Matemática, Língua Portuguesa, Ciências, Computação, Biologia, Física, Química, Geografia, Arte, Educação Física, Inglês, Filosofia, Sociologia ou Geral)",
-  "nivel": "Escolha exatamente um entre: {', '.join(NIVEIS_VALIDOS)} (ou string vazia se não der para inferir)",
-  "categoria": "Escolha exatamente um entre: {', '.join(CATEGORIAS_VALIDAS)}",
-  "modelo_ia": "Nome da(s) ferramenta(s) de IA mencionada(s) pelo professor (ex: ChatGPT, Gemini, Claude, Copilot). Se não citou nenhuma específica, deixe string vazia",
-  "duracao": "Duração informada pelo professor (ex: 2 aulas de 50 minutos). Se não informou, string vazia",
-  "metodologia": "Uma frase clara resumindo a abordagem pedagógica utilizada pelo professor",
-  "recursos": ["Escolha apenas itens aplicáveis desta lista: {', '.join(RECURSOS_PADRAO)}"],
-  "bncc": [
-    {{"codigo": "EF06HI07", "descricao": "Descrição real da habilidade BNCC compatível com o relato"}}
-  ],
+  "titulo": "Título claro e curto sobre a prática relatada",
+  "disciplina": "Disciplina principal (ex: História, Matemática, Ciências, Língua Portuguesa, Computação, Biologia, Física, Química, Geografia, Arte, Educação Física, Inglês, Filosofia, Sociologia ou Geral)",
+  "nivel": "Um entre: {', '.join(NIVEIS_VALIDOS)} (ou vazio se não mencionado)",
+  "categoria": "Um entre: {', '.join(CATEGORIAS_VALIDAS)}",
+  "modelo_ia": "Ferramenta(s) de IA citadas (ex: ChatGPT, Gemini, Claude) ou vazio",
+  "duracao": "Duração citada (ex: 2 aulas de 50 minutos) ou vazio",
+  "metodologia": "1 frase clara resumindo a abordagem pedagógica usada",
+  "recursos": ["Apenas itens aplicáveis de: {', '.join(RECURSOS_PADRAO)}"],
+  "bncc": ["Apenas 1 a 3 códigos oficiais da lista acima, ex: EF06HI07"],
   "bncc_computacao": [],
-  "experiencia": "Reescreva o relato falado do professor em 2 a 4 parágrafos bem redigidos em texto corrido, corrigindo vícios de oralidade mas preservando fielmente tudo o que ele contou",
-  "resultados": "Parágrafo claro descrevendo os resultados alcançados/observados ou esperados segundo a fala do professor (ou string vazia se ele não mencionou resultados ainda)",
-  "prompts_ia": "Prompt(s) ou comando(s) que o professor relatou ter usado na IA (ou string vazia se não citou nenhum prompt)"
+  "experiencia": "Reescreva o relato em 1 a 3 parágrafos claros em texto corrido, preservando fielmente tudo que o professor contou",
+  "resultados": "1 parágrafo claro com os resultados observados/esperados citados (ou vazio se não citou)",
+  "prompts_ia": "Prompt(s) citados pelo professor (ou vazio se não citou)"
 }}"""
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
 
     try:
         from .llm import get_llm_provider
 
         provider = get_llm_provider()
-        response = provider.client.chat.completions.create(
-            model=provider.model_name,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0.2,
-            response_format={"type": "json_object"},
-        )
-        raw_content = (response.choices[0].message.content or "").strip()
+        if hasattr(provider, "create_chat_completion"):
+            raw_content, llm_backend, model_used = provider.create_chat_completion(
+                messages=messages,
+                temperature=0.15,
+                num_predict=850,
+                num_ctx=3072,
+                json_mode=True,
+            )
+        else:
+            response = provider.client.chat.completions.create(
+                model=provider.model_name,
+                messages=messages,
+                temperature=0.15,
+                response_format={"type": "json_object"},
+            )
+            raw_content = (response.choices[0].message.content or "").strip()
+            llm_backend = "provedor_externo"
+            model_used = getattr(provider, "model_name", "llm")
+
         raw_content = re.sub(r"^```(?:json)?|```$", "", raw_content, flags=re.MULTILINE).strip()
+        json_match = re.search(r"\{.*\}", raw_content, flags=re.DOTALL)
+        if json_match:
+            raw_content = json_match.group(0)
         parsed = json.loads(raw_content)
         if not isinstance(parsed, dict):
             raise ValueError("JSON retornado pelo LLM não é um objeto.")
@@ -575,7 +629,13 @@ Extraia e organize os campos abaixo em JSON estrito:
         else:
             experiencia = str(experiencia or "").strip()
 
-        bncc_formatted = _format_bncc_field(parsed.get("bncc")) or heuristic["bncc"]
+        # Valida e enriquece BNCC com descrições 100% oficiais do índice local
+        bncc_verified = verify_and_enrich_bncc(
+            parsed.get("bncc"),
+            fallback_candidates=bncc_candidates,
+            explicit_codes=[c for c in explicit_codes if "CO" not in c[4:6]],
+            max_items=3,
+        )
         bncc_comp_formatted = _format_bncc_field(parsed.get("bncc_computacao")) or heuristic["bncc_computacao"]
 
         fields = {
@@ -587,7 +647,7 @@ Extraia e organize os campos abaixo em JSON estrito:
             "duracao": str(parsed.get("duracao") or "").strip() or heuristic["duracao"],
             "metodologia": str(parsed.get("metodologia") or "").strip(),
             "recursos": recursos,
-            "bncc": bncc_formatted,
+            "bncc": bncc_verified or heuristic["bncc"],
             "bncc_computacao": bncc_comp_formatted,
             "experiencia": experiencia or clean_text,
             "resultados": str(parsed.get("resultados") or "").strip(),
@@ -596,12 +656,19 @@ Extraia e organize os campos abaixo em JSON estrito:
         return {
             "fields": fields,
             "source": "llm",
-            "model": getattr(provider, "model_name", "llm"),
+            "llm_backend": llm_backend,
+            "model": model_used,
+            "processing_seconds": round(time.perf_counter() - started, 2),
         }
     except Exception as exc:
         logger.warning("Fallback heurístico na extração por voz (erro LLM: %s)", exc)
+        # Mesmo no fallback heurístico, já devolve BNCC oficial encontrada em <2ms!
+        if not heuristic["bncc"] and bncc_candidates:
+            heuristic["bncc"] = verify_and_enrich_bncc([], fallback_candidates=bncc_candidates, max_items=2)
         return {
             "fields": heuristic,
             "source": "heuristic",
+            "llm_backend": "heuristica",
             "model": "heuristica-local",
+            "processing_seconds": round(time.perf_counter() - started, 2),
         }

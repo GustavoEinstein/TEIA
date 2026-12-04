@@ -9,19 +9,20 @@ import {
   Trash2,
   ShieldCheck,
   AlertTriangle,
-  Loader2,
   ArrowRight,
   Pencil,
   Check,
   Sparkles,
   BookOpen,
   Clock,
-  Cpu,
   Target,
   Lightbulb,
   MessageSquareText,
+  CheckCircle2,
+  HeartHandshake,
 } from "lucide-react"
 import api from "../../services/api"
+import TeiaVoiceWave from "../../components/TeiaVoiceWave"
 import {
   CATEGORIAS_OPCOES,
   NIVEIS_OPCOES,
@@ -29,8 +30,17 @@ import {
   extractLiveFieldsFromSpeech,
 } from "../../utils/voiceFieldExtractor"
 
-const SILENCE_AUTO_STOP_MS = 2300
+// 4,2 segundos de pausa natural (faixa ideal de 3 a 5s para o professor respirar e pensar sem cortes)
+const SILENCE_AUTO_STOP_MS = 4200
+const SILENCE_FEEDBACK_DELAY_MS = 1600
 const MIN_SPEECH_BEFORE_AUTO_STOP_MS = 1200
+
+const CALM_STRUCTURING_MESSAGES = [
+  "Acolhendo o seu relato com atenção...",
+  "Organizando os momentos principais da sua aula...",
+  "Conectando sua prática às habilidades oficiais da BNCC...",
+  "Preparando sua ficha com carinho — você poderá revisar e ajustar tudo depois.",
+]
 
 const EMPTY_FIELDS = {
   titulo: "",
@@ -106,20 +116,22 @@ const CatalogacaoVoz = () => {
   const manualEditedRef = useRef(new Set())
   const [isEditing, setIsEditing] = useState(false)
 
-  // Ciclo de voz estilo Gemini (idle -> listening -> transcribing -> structuring)
+  // Ciclo de voz estilo Siri / Google Assistente (idle -> listening -> transcribing -> structuring)
   const [stage, setStage] = useState("idle")
   const [autoStopOnSilence, setAutoStopOnSilence] = useState(true)
   const autoStopRef = useRef(true)
   const [elapsed, setElapsed] = useState(0)
-  const [voiceEnergy, setVoiceEnergy] = useState(0) // 0..100 para anel reativo
-  const [silenceProgress, setSilenceProgress] = useState(0) // 0..100 barra de envio automático
+  const [voiceEnergy, setVoiceEnergy] = useState(0) // 0..100 para halo do botão
+  const energyNormalizedRef = useRef(0) // 0..1 em alta frequência para o canvas Siri
+  const [silenceProgress, setSilenceProgress] = useState(0)
+  const [calmMsgIndex, setCalmMsgIndex] = useState(0)
   const [liveCaption, setLiveCaption] = useState("")
   const [transcript, setTranscript] = useState("")
   const transcriptRef = useRef("")
   const [telemetry, setTelemetry] = useState(null)
   const [errorMsg, setErrorMsg] = useState("")
 
-  // Status do worker GPU (Whisper + Ollama)
+  // Status do serviço de voz
   const [workerStatus, setWorkerStatus] = useState(null)
   const [checkingStatus, setCheckingStatus] = useState(true)
 
@@ -151,6 +163,19 @@ const CatalogacaoVoz = () => {
     autoStopRef.current = autoStopOnSilence
   }, [autoStopOnSilence])
 
+  // Rotaciona mensagens acolhedoras durante o processamento para reduzir ansiedade docente
+  useEffect(() => {
+    if (stage !== "transcribing" && stage !== "structuring") {
+      setCalmMsgIndex(0)
+      return undefined
+    }
+    setCalmMsgIndex(stage === "transcribing" ? 0 : 1)
+    const id = setInterval(() => {
+      setCalmMsgIndex((prev) => (prev + 1) % CALM_STRUCTURING_MESSAGES.length)
+    }, 2400)
+    return () => clearInterval(id)
+  }, [stage])
+
   const fetchWorkerStatus = useCallback(async (forceRefresh = false) => {
     setCheckingStatus(true)
     try {
@@ -164,7 +189,7 @@ const CatalogacaoVoz = () => {
         configured: false,
         online: false,
         llm_online: false,
-        detail: "Não foi possível consultar o status do worker de voz.",
+        detail: "Assistente de voz temporariamente indisponível.",
       })
     } finally {
       setCheckingStatus(false)
@@ -202,6 +227,7 @@ const CatalogacaoVoz = () => {
       }
       speechRecRef.current = null
     }
+    energyNormalizedRef.current = 0
     setVoiceEnergy(0)
     setSilenceProgress(0)
   }, [])
@@ -295,7 +321,7 @@ const CatalogacaoVoz = () => {
       rec.start()
       speechRecRef.current = rec
     } catch {
-      // bônus visual; não bloqueia se não suportado
+      // bônus visual
     }
   }
 
@@ -320,7 +346,7 @@ const CatalogacaoVoz = () => {
         voiceSeconds = tResp.data?.processing_seconds ?? null
 
         if (!newPiece) {
-          setErrorMsg("Não captei fala clara nesse trecho. Tente falar um pouco mais perto do microfone.")
+          setErrorMsg("Não conseguimos ouvir com clareza esse trecho. Sem problemas — toque no microfone e tente falar um pouco mais perto.")
           setStage("idle")
           setLiveCaption("")
           return
@@ -333,10 +359,8 @@ const CatalogacaoVoz = () => {
         setTranscript(fullTranscript)
         setLiveCaption("")
 
-        // Preenchimento instantâneo imediato (<1ms) enquanto a IA organiza o restante
         applyFieldPatch(extractLiveFieldsFromSpeech(fullTranscript), { overwriteAuto: false })
 
-        // Refinamento estruturado + BNCC oficial (GPU remota com fallback automático para servidor)
         setStage("structuring")
         const eResp = await api.post(
           "api/production/voice-extract/",
@@ -362,7 +386,7 @@ const CatalogacaoVoz = () => {
         setErrorMsg(
           respData.erro ||
             respData.detail ||
-            "Não foi possível processar a gravação agora.",
+            "Tivemos uma instabilidade momentânea ao organizar sua fala. Você pode tentar novamente.",
         )
         if (respData.offline) {
           fetchWorkerStatus(true)
@@ -401,7 +425,7 @@ const CatalogacaoVoz = () => {
         const source = ctx.createMediaStreamSource(stream)
         const analyser = ctx.createAnalyser()
         analyser.fftSize = 256
-        analyser.smoothingTimeConstant = 0.8
+        analyser.smoothingTimeConstant = 0.78
         source.connect(analyser)
 
         audioCtxRef.current = ctx
@@ -426,13 +450,14 @@ const CatalogacaoVoz = () => {
             sumSq += centered * centered
           }
           const rms = Math.sqrt(sumSq / timeData.length)
-          const normalizedEnergy = Math.min(100, Math.round(rms * 420))
-          setVoiceEnergy(normalizedEnergy)
+          const normalized = Math.min(1, rms * 5.2)
+          energyNormalizedRef.current = normalized
+          setVoiceEnergy(Math.round(normalized * 100))
 
           const now = Date.now()
           const st = speechTimingRef.current
 
-          if (rms > 0.018) {
+          if (rms > 0.017) {
             if (!st.hasSpeech) {
               st.hasSpeech = true
               st.firstSpeechAt = now
@@ -446,10 +471,14 @@ const CatalogacaoVoz = () => {
             now - st.firstSpeechAt >= MIN_SPEECH_BEFORE_AUTO_STOP_MS
           ) {
             const silentFor = now - st.lastSpeechAt
-            if (silentFor > 450) {
+            if (silentFor > SILENCE_FEEDBACK_DELAY_MS) {
               const pct = Math.min(
                 100,
-                Math.round(((silentFor - 450) / (SILENCE_AUTO_STOP_MS - 450)) * 100),
+                Math.round(
+                  ((silentFor - SILENCE_FEEDBACK_DELAY_MS) /
+                    (SILENCE_AUTO_STOP_MS - SILENCE_FEEDBACK_DELAY_MS)) *
+                    100,
+                ),
               )
               setSilenceProgress(pct)
             }
@@ -477,7 +506,7 @@ const CatalogacaoVoz = () => {
     setLiveCaption("")
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setErrorMsg("Seu navegador não suporta microfone nesta página (exige HTTPS).")
+      setErrorMsg("Seu navegador não permite acesso ao microfone nesta página.")
       return
     }
 
@@ -535,11 +564,11 @@ const CatalogacaoVoz = () => {
     } catch (err) {
       cleanupAudio()
       if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
-        setErrorMsg("Permissão de microfone negada. Libere o microfone na barra de endereço do navegador.")
+        setErrorMsg("Para falar, libere o acesso ao microfone no ícone do cadeado da barra de endereço.")
       } else if (err?.name === "NotFoundError") {
         setErrorMsg("Nenhum microfone foi encontrado neste dispositivo.")
       } else {
-        setErrorMsg("Não foi possível acessar o microfone.")
+        setErrorMsg("Não foi possível iniciar o microfone agora.")
       }
     }
   }
@@ -571,36 +600,59 @@ const CatalogacaoVoz = () => {
     })
   }
 
-  // Sugestão inteligente do próximo passo (modo entrevista natural)
   const hasContent = Boolean(
     transcript.trim() || fields.titulo.trim() || fields.experiencia.trim(),
   )
 
   const getNextGuidance = () => {
     if (!hasContent) {
-      return "Conte naturalmente qual foi a turma, a disciplina, a IA usada, como conduziu a aula e os resultados."
+      return "Fale no seu ritmo, como se estivesse contando para um colega: turma, disciplina, ferramenta de IA usada, como foi a aula e como os alunos reagiram."
     }
     if (!fields.resultados.trim()) {
-      return "Ficou faltando contar os resultados — toque no microfone para complementar ou avance para publicar."
+      return "Ótimo relato! Se quiser, toque no microfone para contar como os alunos reagiram nos resultados — ou siga direto para revisar."
     }
     if (!fields.modelo_ia.trim()) {
-      return "Quer tocar no microfone e citar qual ferramenta de IA (ChatGPT, Gemini, Claude...) foi usada?"
+      return "Faltou só dizer qual ferramenta de IA você usou — toque no microfone para acrescentar ou edite no cartão abaixo."
     }
     if (!fields.duracao.trim()) {
-      return "Se quiser, toque no microfone para informar a duração da aula — ou revise e publique abaixo."
+      return "Se quiser, toque no microfone para informar a duração da atividade — ou revise e publique abaixo."
     }
-    return "Sua prática está completa! Revise o cartão abaixo ou clique em Continuar para Publicar."
+    return "Sua prática está organizada! Revise com calma abaixo — nada é publicado sem a sua confirmação."
   }
 
   const bnccList = parseBnccLines(fields.bncc)
   const isVoiceOnline = Boolean(workerStatus?.online)
   const isLlmGpuOnline = Boolean(workerStatus?.llm_online)
   const isBusy = stage === "transcribing" || stage === "structuring"
+  const waveMode = stage === "listening" ? "listening" : isBusy ? "processing" : "idle"
+
+  // Tooltip técnico discreto (visível apenas ao passar o mouse, sem poluir a visão docente)
+  const techTooltip = isVoiceOnline
+    ? isLlmGpuOnline
+      ? `Diagnóstico: Voz GPU (${workerStatus?.model || "whisper"}) + IA GPU (${workerStatus?.llm_model || "ollama"})`
+      : `Diagnóstico: Voz GPU (${workerStatus?.model || "whisper"}) + IA Servidor (fallback)`
+    : workerStatus?.detail || "Serviço de voz offline"
+
+  const telemetryTooltip = telemetry
+    ? `Diagnóstico: Voz ${telemetry.voiceSeconds ?? "-"}s · IA ${telemetry.llmSeconds ?? "-"}s (${
+        telemetry.llmBackend === "gpu_remota"
+          ? "RTX 3050"
+          : telemetry.llmBackend === "servidor_local"
+            ? "Servidor"
+            : telemetry.llmBackend
+      })`
+    : ""
+
+  const processingSteps = [
+    { id: 1, label: "Ouvindo seu relato", done: stage === "structuring", active: stage === "transcribing" },
+    { id: 2, label: "Organizando a prática", done: false, active: stage === "structuring" && calmMsgIndex < 2 },
+    { id: 3, label: "Alinhando à BNCC", done: false, active: stage === "structuring" && calmMsgIndex >= 2 },
+  ]
 
   return (
     <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 p-4 sm:p-6 md:p-8 pb-24 transition-colors duration-200">
       <div className="w-full max-w-4xl mx-auto space-y-6">
-        {/* Topo enxuto */}
+        {/* Topo sereno e limpo */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -611,75 +663,110 @@ const CatalogacaoVoz = () => {
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-100/80 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
-              Beta • Superusuário
-            </span>
-
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${
                 checkingStatus
                   ? "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700"
-                  : isVoiceOnline && isLlmGpuOnline
-                    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
-                    : isVoiceOnline
-                      ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/60"
-                      : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60"
+                  : isVoiceOnline
+                    ? "bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/90 dark:border-emerald-800/60"
+                    : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60"
               }`}
-              title={workerStatus?.detail || ""}
+              title={techTooltip}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
                   checkingStatus
                     ? "bg-slate-400 animate-pulse"
-                    : isVoiceOnline && isLlmGpuOnline
+                    : isVoiceOnline
                       ? "bg-emerald-500"
-                      : isVoiceOnline
-                        ? "bg-sky-500"
-                        : "bg-amber-500"
+                      : "bg-amber-500"
                 }`}
               />
               {checkingStatus
-                ? "Verificando GPU..."
-                : isVoiceOnline && isLlmGpuOnline
-                  ? "Voz GPU + IA GPU Online"
-                  : isVoiceOnline
-                    ? "Voz GPU • IA Servidor"
-                    : "Worker GPU offline"}
+                ? "Preparando assistente..."
+                : isVoiceOnline
+                  ? "Assistente de voz disponível"
+                  : "Assistente temporariamente indisponível"}
             </span>
 
             <button
               type="button"
               onClick={() => fetchWorkerStatus(true)}
               disabled={checkingStatus}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#1565C0] transition-colors cursor-pointer disabled:opacity-50"
-              title="Atualizar status da GPU"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-[#1565C0] transition-colors cursor-pointer disabled:opacity-50"
+              title="Atualizar disponibilidade"
             >
               <RefreshCw size={13} className={checkingStatus ? "animate-spin" : ""} />
             </button>
           </div>
         </div>
 
-        {/* PALCO DE VOZ — Estilo Gemini (limpo, centrado, mãos livres) */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm px-6 py-8 sm:py-10 flex flex-col items-center text-center">
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            {hasContent ? "Continue falando para complementar" : "Conte como foi a sua aula"}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-xl leading-relaxed">
-            {getNextGuidance()}
-          </p>
+        {/* PALCO DE VOZ — Visual Siri / Google Assistente com a identidade leve do T.E.I.A */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm px-5 sm:px-8 py-8 sm:py-10 flex flex-col items-center text-center relative overflow-hidden">
+          {/* Halo ambiente sutil no topo */}
+          <div
+            className={`pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[420px] h-[220px] rounded-full blur-3xl transition-opacity duration-500 ${
+              stage === "listening"
+                ? "bg-gradient-to-r from-blue-300/35 via-sky-300/30 to-teal-300/30 opacity-100"
+                : isBusy
+                  ? "bg-gradient-to-r from-blue-200/30 via-teal-200/25 to-blue-200/30 opacity-90"
+                  : "bg-blue-100/40 dark:bg-blue-950/30 opacity-60"
+            }`}
+          />
 
-          {/* Orbe Central de Voz com Anel Reativo */}
-          <div className="relative mt-8 mb-5 flex items-center justify-center">
-            {stage === "listening" && (
-              <span
-                className="absolute rounded-full bg-[#1565C0]/15 dark:bg-blue-400/20 transition-all duration-75 pointer-events-none"
-                style={{
-                  width: `${104 + Math.round(voiceEnergy * 0.55)}px`,
-                  height: `${104 + Math.round(voiceEnergy * 0.55)}px`,
-                }}
-              />
-            )}
+          <div className="relative z-10 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#F4F7FE] dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 mb-3">
+              <HeartHandshake size={13} /> Assistente de Relato T.E.I.A
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              {stage === "listening"
+                ? "Estou te ouvindo, professor"
+                : isBusy
+                  ? "Cuidando do seu relato..."
+                  : hasContent
+                    ? "Quer complementar algum detalhe?"
+                    : "Conte como foi a sua aula"}
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              {stage === "listening"
+                ? "Fale com tranquilidade, no seu ritmo. Pode fazer pequenas pausas para pensar."
+                : isBusy
+                  ? CALM_STRUCTURING_MESSAGES[calmMsgIndex]
+                  : getNextGuidance()}
+            </p>
+          </div>
 
+          {/* Orbe Central Estilo Assistente com Halos Concêntricos T.E.I.A */}
+          <div className="relative z-10 mt-7 mb-2 flex items-center justify-center h-36 w-36">
+            {/* Halo externo suave (verde-azulado institucional) */}
+            <span
+              className={`absolute rounded-full transition-all duration-150 pointer-events-none ${
+                stage === "listening"
+                  ? "bg-gradient-to-tr from-[#1565C0]/20 via-[#2196F3]/20 to-[#00897B]/20"
+                  : isBusy
+                    ? "bg-gradient-to-tr from-[#1565C0]/15 via-[#2196F3]/15 to-[#00897B]/15 animate-pulse"
+                    : "bg-[#1565C0]/8"
+              }`}
+              style={{
+                width: stage === "listening" ? `${112 + Math.round(voiceEnergy * 0.44)}px` : "116px",
+                height: stage === "listening" ? `${112 + Math.round(voiceEnergy * 0.44)}px` : "116px",
+              }}
+            />
+
+            {/* Halo intermediário */}
+            <span
+              className={`absolute rounded-full transition-all duration-100 pointer-events-none ${
+                stage === "listening"
+                  ? "bg-gradient-to-br from-[#1565C0]/25 to-[#00897B]/20"
+                  : "bg-blue-100/60 dark:bg-blue-900/25"
+              }`}
+              style={{
+                width: stage === "listening" ? `${96 + Math.round(voiceEnergy * 0.28)}px` : "100px",
+                height: stage === "listening" ? `${96 + Math.round(voiceEnergy * 0.28)}px` : "100px",
+              }}
+            />
+
+            {/* Botão principal */}
             <button
               type="button"
               onClick={
@@ -688,78 +775,83 @@ const CatalogacaoVoz = () => {
                   : handleStartListening
               }
               disabled={isBusy}
-              className={`relative z-10 w-24 h-24 rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-70 disabled:cursor-wait ${
+              className={`relative z-10 w-[84px] h-[84px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-200 cursor-pointer disabled:cursor-wait ${
                 stage === "listening"
-                  ? "bg-[#1565C0] hover:bg-[#0D47A1] shadow-blue-900/25 scale-105"
+                  ? "bg-gradient-to-br from-[#1565C0] via-[#1976D2] to-[#00897B] shadow-blue-900/25 scale-105"
                   : isBusy
-                    ? "bg-[#1565C0]/90"
-                    : "bg-[#1565C0] hover:bg-[#0D47A1] shadow-blue-900/20 hover:scale-105"
+                    ? "bg-gradient-to-br from-[#1565C0] to-[#00897B] opacity-90"
+                    : "bg-gradient-to-br from-[#1565C0] to-[#1E88E5] hover:from-[#0D47A1] hover:to-[#1565C0] shadow-blue-900/20 hover:scale-105"
               }`}
               title={
                 stage === "listening"
-                  ? "Parar agora e organizar"
-                  : "Clique e comece a falar"
+                  ? "Finalizar relato agora"
+                  : "Toque e comece a falar"
               }
             >
               {isBusy ? (
-                <Loader2 size={34} className="animate-spin" />
+                <Sparkles size={30} className="animate-pulse" />
               ) : stage === "listening" ? (
-                <Square size={26} fill="currentColor" />
+                <Square size={22} fill="currentColor" className="rounded-sm" />
               ) : (
-                <Mic size={36} />
+                <Mic size={34} />
               )}
             </button>
           </div>
 
-          {/* Estado atual + Barra sutil de auto-envio no silêncio */}
-          <div className="min-h-[44px] flex flex-col items-center justify-center w-full max-w-lg">
+          {/* Ondas Fluidas Estilo Siri / Google Assistente reagindo à voz */}
+          <div className="relative z-10 w-full my-1">
+            <TeiaVoiceWave mode={waveMode} energyRef={energyNormalizedRef} />
+          </div>
+
+          {/* Área de feedback dinâmico (legenda, pausa ou etapas calmas de organização) */}
+          <div className="relative z-10 min-h-[64px] flex flex-col items-center justify-center w-full max-w-xl">
             {stage === "idle" && (
-              <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
+              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">
                 {autoStopOnSilence
-                  ? "Toque uma vez para falar — ao terminar, basta pausar que eu processo sozinho."
-                  : "Toque para começar e toque novamente quando terminar."}
+                  ? "Toque uma vez para falar — quando terminar, basta fazer uma pausa de 4 segundos."
+                  : "Toque para começar a falar e toque novamente quando concluir."}
               </span>
             )}
 
             {stage === "listening" && (
-              <div className="w-full flex flex-col items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 text-sm font-extrabold text-[#1565C0] dark:text-blue-400">
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                  <span>Ouvindo...</span>
-                  <span className="font-mono text-xs bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full">
+              <div className="w-full flex flex-col items-center gap-3">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#1565C0] dark:text-blue-400 bg-[#F4F7FE] dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Escutando sua voz</span>
+                  <span className="font-mono text-slate-500 dark:text-slate-300">
                     {formatTimer(elapsed)}
                   </span>
                 </div>
 
-                {/* Legenda ao vivo enquanto fala */}
+                {/* Legenda ao vivo enquanto o professor fala */}
                 {liveCaption && (
-                  <p className="text-sm text-slate-700 dark:text-slate-200 italic leading-relaxed max-w-xl">
+                  <p className="text-sm text-slate-700 dark:text-slate-200 italic leading-relaxed px-2">
                     “{liveCaption}”
                   </p>
                 )}
 
-                {/* Barra discreta mostrando auto-envio ao pausar */}
+                {/* Indicador gentil de pausa (só aparece após 1,6s em silêncio e vai até 4,2s) */}
                 {autoStopOnSilence && silenceProgress > 0 && (
-                  <div className="w-48 space-y-1">
+                  <div className="w-64 space-y-1.5">
                     <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full bg-[#1565C0] transition-all duration-100 rounded-full"
+                        className="h-full bg-gradient-to-r from-[#1565C0] to-[#00897B] transition-all duration-100 rounded-full"
                         style={{ width: `${silenceProgress}%` }}
                       />
                     </div>
                     <p className="text-[11px] font-semibold text-slate-400">
-                      Pausa detectada — processando em instantes...
+                      Pausa percebida — continue falando ou aguarde para organizarmos.
                     </p>
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => stopRecordingAndProcess(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 text-[#1565C0] dark:text-blue-300 text-xs font-extrabold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
                   >
-                    <Check size={14} /> Concluir agora
+                    <Check size={14} /> Terminei de falar
                   </button>
                   <button
                     type="button"
@@ -772,21 +864,38 @@ const CatalogacaoVoz = () => {
               </div>
             )}
 
-            {stage === "transcribing" && (
-              <p className="text-sm font-bold text-[#1565C0] dark:text-blue-400">
-                Transcrevendo sua fala na RTX 3050...
-              </p>
-            )}
-
-            {stage === "structuring" && (
-              <p className="text-sm font-bold text-[#1565C0] dark:text-blue-400">
-                Montando sua prática e cruzando com a BNCC oficial...
-              </p>
+            {/* Etapas visuais calmas e acolhedoras voltadas à docência */}
+            {isBusy && (
+              <div className="w-full flex flex-col items-center gap-3 mt-1">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {processingSteps.map((step) => (
+                    <span
+                      key={step.id}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all duration-300 ${
+                        step.done
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
+                          : step.active
+                            ? "bg-blue-50 dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border-blue-200 dark:border-blue-800 shadow-xs"
+                            : "bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200/70 dark:border-slate-700"
+                      }`}
+                    >
+                      {step.done ? (
+                        <CheckCircle2 size={13} />
+                      ) : step.active ? (
+                        <span className="w-2 h-2 rounded-full bg-[#1565C0] animate-ping" />
+                      ) : (
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                      )}
+                      {step.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
 
-          {/* Rodapé discreto do palco: switch mãos livres + LGPD */}
-          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 w-full flex flex-wrap items-center justify-between gap-3 text-xs">
+          {/* Rodapé discreto */}
+          <div className="relative z-10 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 w-full flex flex-wrap items-center justify-between gap-3 text-xs">
             <label className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 font-semibold cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -794,43 +903,38 @@ const CatalogacaoVoz = () => {
                 onChange={(e) => setAutoStopOnSilence(e.target.checked)}
                 className="rounded border-slate-300 text-[#1565C0] focus:ring-[#1565C0]"
               />
-              <span>Enviar automaticamente ao pausar a fala</span>
+              <span>Finalizar automaticamente após pausa (~4s)</span>
             </label>
 
             <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500">
               <ShieldCheck size={14} className="text-[#1565C0] dark:text-blue-400 shrink-0" />
-              <span>Áudio descartado imediatamente após transcrever (LGPD)</span>
+              <span>Privacidade garantida: nenhum áudio é armazenado (LGPD)</span>
             </span>
           </div>
 
           {errorMsg && (
-            <div className="mt-4 w-full rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 flex items-center gap-2 text-xs font-medium text-amber-900 dark:text-amber-200 text-left">
+            <div className="relative z-10 mt-4 w-full rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 flex items-center gap-2 text-xs font-medium text-amber-900 dark:text-amber-200 text-left">
               <AlertTriangle size={15} className="text-amber-600 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
         </div>
 
-        {/* CARTÃO PROGRESSIVO DA PRÁTICA (aparece limpo assim que o professor fala) */}
+        {/* CARTÃO PROGRESSIVO DA PRÁTICA */}
         {hasContent && (
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 sm:p-7 space-y-5">
-            {/* Cabeçalho do Cartão */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#1565C0] dark:text-blue-400">
-                  <Sparkles size={14} /> Prática Montada por Voz
+                  <Sparkles size={14} /> Prática Organizada
                 </span>
 
                 {telemetry && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    <Cpu size={11} />
-                    {telemetry.voiceSeconds !== null && `Voz ${telemetry.voiceSeconds}s`}
-                    {telemetry.llmSeconds !== null && ` · IA ${telemetry.llmSeconds}s`}
-                    {telemetry.llmBackend === "gpu_remota"
-                      ? " (RTX 3050)"
-                      : telemetry.llmBackend === "servidor_local"
-                        ? " (Servidor)"
-                        : ""}
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60"
+                    title={telemetryTooltip}
+                  >
+                    <CheckCircle2 size={11} /> Pronta para sua revisão
                   </span>
                 )}
               </div>
@@ -860,10 +964,8 @@ const CatalogacaoVoz = () => {
               </div>
             </div>
 
-            {/* MODO VISUALIZAÇÃO LIMPA (Cartão bonito estilo T.E.I.A) */}
             {!isEditing ? (
               <div className="space-y-5">
-                {/* Título + Chips de Metadados */}
                 <div>
                   <h2
                     onClick={() => setIsEditing(true)}
@@ -902,7 +1004,6 @@ const CatalogacaoVoz = () => {
                   </div>
                 </div>
 
-                {/* Habilidades BNCC Oficiais */}
                 {bnccList.length > 0 && (
                   <div className="rounded-2xl bg-[#F4F7FE]/80 dark:bg-slate-800/50 border border-blue-100 dark:border-slate-700 p-4 space-y-2.5">
                     <p className="text-[11px] font-black uppercase tracking-wider text-[#1565C0] dark:text-blue-400 flex items-center gap-1.5">
@@ -923,7 +1024,6 @@ const CatalogacaoVoz = () => {
                   </div>
                 )}
 
-                {/* Metodologia */}
                 {fields.metodologia && (
                   <div>
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1.5">
@@ -935,7 +1035,6 @@ const CatalogacaoVoz = () => {
                   </div>
                 )}
 
-                {/* Relato da Experiência */}
                 {fields.experiencia && (
                   <div>
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
@@ -947,7 +1046,6 @@ const CatalogacaoVoz = () => {
                   </div>
                 )}
 
-                {/* Resultados */}
                 {fields.resultados && (
                   <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/60 p-4">
                     <p className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
@@ -959,7 +1057,6 @@ const CatalogacaoVoz = () => {
                   </div>
                 )}
 
-                {/* Recursos */}
                 {fields.recursos.length > 0 && (
                   <div>
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
@@ -978,7 +1075,6 @@ const CatalogacaoVoz = () => {
                   </div>
                 )}
 
-                {/* Prompts de IA */}
                 {fields.prompts_ia && (
                   <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4">
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">
@@ -991,7 +1087,6 @@ const CatalogacaoVoz = () => {
                 )}
               </div>
             ) : (
-              /* MODO EDIÇÃO INLINE (só aparece quando o usuário clica em "Editar campos") */
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
@@ -1159,7 +1254,6 @@ const CatalogacaoVoz = () => {
               </div>
             )}
 
-            {/* Barra de ações finais */}
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"

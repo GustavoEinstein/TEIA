@@ -145,8 +145,17 @@ def adicionar_xp(perfil, quantidade, descricao):
 
 
 
-def enviar_email_notificacao_optin(user, campo_preferencia, assunto, mensagem_texto):
-    """Envia e-mail de notificação apenas se o docente tiver opt-in ativo.
+def enviar_email_notificacao_optin(
+    user,
+    campo_preferencia,
+    assunto,
+    mensagem_texto,
+    cta_label=None,
+    cta_path=None,
+    titulo_card=None,
+):
+    """Envia e-mail transacional multipart (texto + HTML limpo anti-spam)
+    apenas se o docente tiver opt-in ativo.
     Nunca propaga erro de SMTP para não bloquear ações da plataforma.
     """
     if not user or not getattr(user, "email", None):
@@ -158,7 +167,37 @@ def enviar_email_notificacao_optin(user, campo_preferencia, assunto, mensagem_te
         return False
     try:
         from_email = settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER
-        send_mail(assunto, mensagem_texto, from_email, [user.email], fail_silently=True)
+        base_url = (getattr(settings, "FRONTEND_URL", "") or "https://teia.cic.unb.br").strip().rstrip("/")
+        cta_url = ""
+        if cta_path:
+            clean_path = str(cta_path).strip()
+            cta_url = clean_path if clean_path.startswith("http") else f"{base_url}/{clean_path.lstrip('/')}"
+        preferences_url = f"{base_url}/privacidade/preferencias"
+
+        paragrafos = [
+            p.strip()
+            for p in re.split(r"\n\s*\n|\n", (mensagem_texto or "").strip())
+            if p.strip()
+        ]
+        context = {
+            "assunto": assunto,
+            "titulo_card": (titulo_card or assunto).strip(),
+            "paragrafos": paragrafos,
+            "cta_label": cta_label or "Acessar a plataforma T.E.I.A",
+            "cta_url": cta_url or f"{base_url}/dashboard",
+            "preferences_url": preferences_url,
+        }
+        plain_body = render_to_string("emails/notification_email.txt", context).strip()
+        html_body = render_to_string("emails/notification_email.html", context)
+
+        send_mail(
+            assunto,
+            plain_body,
+            from_email,
+            [user.email],
+            fail_silently=True,
+            html_message=html_body,
+        )
         return True
     except Exception:
         logging.getLogger("kipo_playground.views").warning(

@@ -246,8 +246,11 @@ def api_submit_review(request, pk):
                 enviar_email_notificacao_optin(
                     p.user,
                     'notif_email_revisao_producao',
-                    f"Ação Necessária: Sua produção '{p.titulo}' precisa de ajustes",
-                    f"Olá, {nome_autor}.\n\nSua prática '{p.titulo}' recebeu um parecer da revisão por pares sugerindo melhorias. Acesse o T.E.I.A para visualizar o feedback e reenviar.",
+                    f"Sugestões de melhoria na sua prática no T.E.I.A: {p.titulo}",
+                    f"Olá, {nome_autor}.\n\nSua prática '{p.titulo}' recebeu um parecer na revisão por pares com sugestões de melhoria.\n\nAcesse a plataforma T.E.I.A para consultar os comentários dos revisores e reenviar quando desejar.",
+                    cta_label="Ver parecer da revisão",
+                    cta_path=f"/dashboard/minha-producao/{p.id}",
+                    titulo_card="Sugestões de melhoria na revisão",
                 )
             total_aprovacoes = p.avaliacoes.filter(aprovado=True).count()
         else:
@@ -271,8 +274,11 @@ def api_submit_review(request, pk):
                     enviar_email_notificacao_optin(
                         p.user,
                         'notif_email_revisao_producao',
-                        f"Parabéns! Sua prática '{p.titulo}' foi aprovada no T.E.I.A",
-                        f"Olá, {nome_autor}!\n\nSua prática '{p.titulo}' foi aprovada na revisão por pares e já está publicada na Comunidade T.E.I.A (+{config_xp.xp_aprovacao} XP).",
+                        f"Prática aprovada na Comunidade T.E.I.A: {p.titulo}",
+                        f"Olá, {nome_autor}.\n\nSua prática '{p.titulo}' foi aprovada na revisão por pares e já está publicada na Comunidade T.E.I.A (+{config_xp.xp_aprovacao} XP).\n\nObrigado por compartilhar sua experiência com outros professores.",
+                        cta_label="Ver minha prática publicada",
+                        cta_path=f"/dashboard/minha-producao/{p.id}",
+                        titulo_card="Prática aprovada na Comunidade T.E.I.A",
                     )
             else:
                 p.status = 'Em revisão'

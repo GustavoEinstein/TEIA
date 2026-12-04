@@ -192,8 +192,11 @@ def api_forum_detalhe_comentarios(request, pk):
             enviar_email_notificacao_optin(
                 topico.autor,
                 'notif_email_forum_respostas',
-                f"Nova resposta no seu tópico: {topico.titulo}",
-                f"Olá, {nome_dono}!\n\n{autor_resposta} comentou no seu tópico '{topico.titulo}' no Fórum T.E.I.A.\nAcesse a plataforma para continuar a conversa.",
+                f"Nova resposta no seu tópico no T.E.I.A: {topico.titulo}",
+                f"Olá, {nome_dono}.\n\n{autor_resposta} comentou no seu tópico '{topico.titulo}' no Fórum da Comunidade T.E.I.A.\n\nAcesse a plataforma para ler a resposta e continuar a conversa.",
+                cta_label="Abrir tópico no Fórum",
+                cta_path=f"/dashboard/forum/{topico.id}",
+                titulo_card="Nova resposta no Fórum T.E.I.A",
             )
 
         return Response({

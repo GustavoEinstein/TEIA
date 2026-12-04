@@ -391,6 +391,9 @@ class LGPDLimboAndAnonymizationTests(TestCase):
                 BACKUP_AUTO_UPLOAD_DRIVE=True,
                 GDRIVE_BACKUP_FOLDER_ID='14KJuhNB8JyTFWoYbzX5him4TlwAvPOgB',
             ), patch(
+                'kipo_playground.management.commands.backup_db.ensure_drive_hierarchy',
+                return_value='fake-slot-folder-id',
+            ) as mock_hierarchy, patch(
                 'kipo_playground.management.commands.backup_db.upload_file_to_drive',
                 side_effect=lambda fp, folder_id, **kw: {
                     'id': 'fake-drive-id',
@@ -398,7 +401,7 @@ class LGPDLimboAndAnonymizationTests(TestCase):
                     'webViewLink': 'https://drive.google.com/file/d/fake/view',
                 },
             ) as mock_upload, patch(
-                'kipo_playground.management.commands.backup_db.prune_drive_folder',
+                'kipo_playground.management.commands.backup_db.prune_drive_daily_folders',
                 return_value=0,
             ):
                 cmd = BackupCmd()
@@ -407,7 +410,14 @@ class LGPDLimboAndAnonymizationTests(TestCase):
 
                 self.assertTrue(entry['encrypted'])
                 self.assertTrue(entry['drive_uploaded'])
-                self.assertEqual(mock_upload.call_count, 2)  # .sqlite3.gz.enc + manifest.json
+                self.assertEqual(mock_upload.call_count, 2)  # .sqlite3.gz.enc + manifesto .json
+                mock_hierarchy.assert_called_once()
+                folder_parts = mock_hierarchy.call_args[0][1]
+                self.assertEqual(len(folder_parts), 3)  # Mês / Dia / Horário
+                self.assertTrue(folder_parts[1].startswith('Backup '))
+                self.assertIn('Backup Manual', folder_parts[2])
+                self.assertTrue(any(f.startswith('TEIA_Banco_de_Dados_') and f.endswith('.sqlite3.gz.enc') for f in entry['files']))
+                self.assertTrue(any(f.startswith('TEIA_Manifesto_Integridade_') and f.endswith('.json') for f in entry['files']))
                 self.assertTrue(LogAuditoriaLGPD.objects.filter(acao='BACKUP_SISTEMA').exists())
 
                 # Valida test-restore no arquivo criptografado!
@@ -434,16 +444,28 @@ class LGPDLimboAndAnonymizationTests(TestCase):
 
         # Master consegue gerar e enviar relatório (PDF + JSON) ao Google Drive (mockado)
         with patch(
+            'kipo_playground.services.lgpd_report.ensure_drive_hierarchy',
+            return_value='fake-audit-slot-id',
+        ) as mock_audit_hierarchy, patch(
             'kipo_playground.services.lgpd_report.upload_bytes_to_drive',
             side_effect=lambda content, folder_id, filename, **kw: {
                 'id': f'id-{filename}',
                 'name': filename,
                 'webViewLink': 'https://drive.google.com/file/d/mock/view',
             },
-        ) as mock_up:
+        ) as mock_up, patch(
+            'kipo_playground.services.lgpd_report.prune_drive_daily_folders',
+            return_value=0,
+        ):
             drive_resp = self.client.post('/api/admin/lgpd/audit-report/send-drive/', {'days': 30}, format='json')
             self.assertEqual(drive_resp.status_code, 200)
             self.assertEqual(mock_up.call_count, 2)  # PDF + JSON
+            mock_audit_hierarchy.assert_called_once()
+            audit_parts = mock_audit_hierarchy.call_args[0][1]
+            self.assertEqual(len(audit_parts), 3)
+            self.assertTrue(audit_parts[1].startswith('Auditoria LGPD '))
+            self.assertTrue(drive_resp.data['resultado']['pdf_name'].startswith('TEIA_Relatorio_Auditoria_LGPD_'))
+            self.assertTrue(drive_resp.data['resultado']['json_name'].startswith('TEIA_Dados_Auditoria_LGPD_'))
             self.assertTrue(drive_resp.data['resultado']['drive_uploaded'])
             self.assertTrue(LogAuditoriaLGPD.objects.filter(acao='RELATORIO_AUDITORIA').exists())
 

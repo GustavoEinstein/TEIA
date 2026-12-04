@@ -44,9 +44,12 @@ backend/.env
 backend/.env.*
 frontend/.env
 frontend/.env.*
+voice-worker/.env
+voice-worker/.env.*
 !.env.example
 !backend/.env.example
 !frontend/.env.example
+!voice-worker/.env.example
 
 # Security audit report (não commitar para não expor vulnerabilidades)
 SECURITY_AUDIT_REPORT.md
@@ -78,6 +81,14 @@ teia_backup_*
 backup_metadata.json
 teia_auditoria_lgpd_*.pdf
 teia_auditoria_lgpd_*.json
+TEIA_Banco_de_Dados_*
+TEIA_Midia_e_Anexos_*
+TEIA_Manifesto_Integridade_*
+TEIA_Relatorio_Auditoria_LGPD_*
+TEIA_Dados_Auditoria_LGPD_*
+voice-worker/venv/
+voice-worker/.venv/
+voice-worker/models_cache/
 *.enc
 *.key
 *.pem

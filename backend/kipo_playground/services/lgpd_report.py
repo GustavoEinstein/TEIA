@@ -24,7 +24,13 @@ from ..models import (
     SolicitacaoExclusao,
 )
 from ..security import mask_email
-from .google_drive import GoogleDriveNotConfiguredError, prune_drive_folder, upload_bytes_to_drive
+from .google_drive import (
+    GoogleDriveNotConfiguredError,
+    ensure_drive_hierarchy,
+    format_month_folder_name,
+    prune_drive_daily_folders,
+    upload_bytes_to_drive,
+)
 from .lgpd import APPROVED_STATUSES, get_retention_policy, registrar_auditoria_lgpd
 
 
@@ -168,9 +174,17 @@ def generate_and_upload_audit_report(
     de Auditoria no Google Drive (GDRIVE_AUDIT_FOLDER_ID).
     """
     pdf_bytes, json_bytes, payload = generate_lgpd_audit_pdf_and_json(days=days)
-    ts = timezone.localtime(timezone.now()).strftime('%Y%m%d_%H%M%S')
-    pdf_name = f'teia_auditoria_lgpd_{ts}.pdf'
-    json_name = f'teia_auditoria_lgpd_{ts}.json'
+    now_local = timezone.localtime(timezone.now())
+    date_br = now_local.strftime('%d-%m-%Y')
+    time_br = now_local.strftime('%Hh%M')
+    month_folder = format_month_folder_name(now_local)
+    day_folder = f'Auditoria LGPD {date_br}'
+    is_auto = ator in ('sistema_automatico', 'agendador_automatico')
+    slot_folder = f"{time_br} - Relatorio {'LGPD' if is_auto else 'Manual'}"
+    drive_path_parts = [month_folder, day_folder, slot_folder]
+
+    pdf_name = f'TEIA_Relatorio_Auditoria_LGPD_{date_br}_{time_br}.pdf'
+    json_name = f'TEIA_Dados_Auditoria_LGPD_{date_br}_{time_br}.json'
 
     folder_id = getattr(settings, 'GDRIVE_AUDIT_FOLDER_ID', '')
     drive_uploads = []
@@ -178,26 +192,27 @@ def generate_and_upload_audit_report(
 
     if upload_drive and folder_id:
         try:
+            target_folder_id = ensure_drive_hierarchy(folder_id, drive_path_parts)
             pdf_up = upload_bytes_to_drive(
                 pdf_bytes,
-                folder_id=folder_id,
+                folder_id=target_folder_id,
                 filename=pdf_name,
                 mime_type='application/pdf',
-                description=f"Relatório de Auditoria LGPD T.E.I.A (últimos {days} dias) — SHA256: {payload['sha256_integridade'][:16]}",
+                description=f"Relatório de Auditoria LGPD T.E.I.A ({date_br} {time_br} BRT, últimos {days} dias) — SHA256: {payload['sha256_integridade'][:16]}",
             )
             json_up = upload_bytes_to_drive(
                 json_bytes,
-                folder_id=folder_id,
+                folder_id=target_folder_id,
                 filename=json_name,
                 mime_type='application/json',
-                description=f"Dados estruturados da Auditoria LGPD T.E.I.A (últimos {days} dias)",
+                description=f"Dados estruturados da Auditoria LGPD T.E.I.A ({date_br} {time_br} BRT, últimos {days} dias)",
             )
             drive_uploads = [
-                {'type': 'pdf', 'id': pdf_up.get('id'), 'name': pdf_up.get('name'), 'link': pdf_up.get('webViewLink')},
-                {'type': 'json', 'id': json_up.get('id'), 'name': json_up.get('name'), 'link': json_up.get('webViewLink')},
+                {'type': 'pdf', 'id': pdf_up.get('id'), 'name': pdf_up.get('name'), 'link': pdf_up.get('webViewLink'), 'folder': ' / '.join(drive_path_parts)},
+                {'type': 'json', 'id': json_up.get('id'), 'name': json_up.get('name'), 'link': json_up.get('webViewLink'), 'folder': ' / '.join(drive_path_parts)},
             ]
-            max_audit_files = getattr(settings, 'AUDIT_DRIVE_MAX_FILES', 60)
-            prune_drive_folder(folder_id, prefix='teia_auditoria_lgpd_', keep_count=max_audit_files)
+            keep_days = getattr(settings, 'AUDIT_DRIVE_KEEP_DAYS', 60)
+            prune_drive_daily_folders(folder_id, day_folder_prefix='Auditoria LGPD ', keep_days=keep_days)
         except GoogleDriveNotConfiguredError as exc:
             drive_error = str(exc)
         except Exception as exc:

@@ -82,5 +82,20 @@ curl -H "Authorization: Bearer SEU_TOKEN" http://100.xx.yy.zz:8001/health
 
 Resposta esperada:
 ```json
-{"status":"ok","ready":true,"model":"large-v3-turbo","device":"cuda","compute_type":"float16","batch_size":8,"load_seconds":2.41}
+{"status":"ok","ready":true,"model":"large-v3-turbo","device":"cuda","compute_type":"int8_float16","batch_size":8,"load_seconds":2.41,"llm_online":true,"llm_model":"qwen2.5:7b"}
 ```
+
+---
+
+## Passo 5 (Opcional — Recomendado) — Rodar também o Ollama (`qwen2.5:7b`) na RTX 3050
+
+Para deixar o preenchimento dos campos e a geração de planos **~10x mais rápidos (~2–4 segundos)** e dar folga total ao servidor do T.E.I.A (que fica como **fallback automático** caso o PC Windows esteja desligado):
+
+1. No PC Windows, instale o [Ollama para Windows](https://ollama.com/download/windows).
+2. Abra o PowerShell/CMD e baixe o modelo:
+   ```bat
+   ollama pull qwen2.5:7b
+   ```
+3. Em `voice-worker/.env`, use `WHISPER_COMPUTE_TYPE=int8_float16` (assim o Whisper usa ~2,2 GB VRAM + `qwen2.5:7b` usa ~4,7 GB VRAM = ~6,9 GB total, cabendo juntos nos 8 GB da RTX 3050!).
+4. Reinicie o `iniciar_worker.bat`. **Nenhuma porta nova precisa ser aberta** — o próprio worker encaminha com segurança para o Ollama local via `VOICE_API_KEY`!
+

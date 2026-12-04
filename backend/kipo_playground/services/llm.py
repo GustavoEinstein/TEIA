@@ -248,7 +248,13 @@ FORMATO JSON OBRIGATÓRIO (responda APENAS o JSON, sem markdown):
 
 
 class LocalOllamaProvider(BaseLLMProvider):
-    """Provedor Ollama local otimizado para CPU."""
+    """
+    Provedor Ollama inteligente:
+    - Tenta primeiro a GPU remota (via T.E.I.A Voice Worker /v1/chat/completions no PC RTX 3050),
+      dando folga total ao servidor e respondendo em ~2-4s.
+    - Se o PC remoto estiver offline ou sem Ollama rodando, faz fallback automático e silencioso
+      para o Ollama local (CPU do servidor).
+    """
 
     def __init__(self):
         raw_url = getattr(settings, 'LOCAL_LLM_URL', None) or os.getenv('LOCAL_LLM_URL', 'http://localhost:11434/v1')
@@ -263,41 +269,93 @@ class LocalOllamaProvider(BaseLLMProvider):
             timeout=180.0,
         )
 
+    def _get_remote_gpu_client(self):
+        """Retorna (OpenAI_client, model_name) da GPU remota se configurada, ou (None, None)."""
+        prefer_remote = getattr(settings, 'REMOTE_GPU_LLM_ENABLED', True)
+        if not prefer_remote:
+            return None, None
+        voice_url = _clean_env(getattr(settings, 'VOICE_API_URL', '') or os.getenv('VOICE_API_URL', '')).rstrip('/')
+        voice_key = _clean_env(getattr(settings, 'VOICE_API_KEY', '') or os.getenv('VOICE_API_KEY', ''))
+        if not voice_url or not voice_key:
+            return None, None
+        remote_model = _clean_env(
+            getattr(settings, 'REMOTE_GPU_LLM_MODEL', '') or os.getenv('REMOTE_GPU_LLM_MODEL', '')
+        ) or self.model_name
+        remote_client = OpenAI(
+            api_key=voice_key,
+            base_url=f"{voice_url}/v1",
+            timeout=45.0,
+            max_retries=0,
+        )
+        return remote_client, remote_model
+
+    def create_chat_completion(
+        self,
+        messages: list,
+        temperature: float = 0.25,
+        num_predict: int = 1200,
+        num_ctx: int = 4096,
+        json_mode: bool = True,
+    ) -> tuple[str, str, str]:
+        """
+        Executa chat completion tentando primeiro a RTX 3050 remota e caindo
+        automaticamente para o Ollama CPU do servidor se a GPU estiver offline.
+        Retorna (content, source_label, model_name).
+        """
+        kwargs = {
+            "messages": messages,
+            "temperature": temperature,
+            "extra_body": {
+                "keep_alive": -1,
+                "options": {
+                    "num_ctx": num_ctx,
+                    "num_predict": num_predict,
+                },
+            },
+        }
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+
+        remote_client, remote_model = self._get_remote_gpu_client()
+        if remote_client is not None:
+            try:
+                resp = remote_client.chat.completions.create(model=remote_model, **kwargs)
+                return (resp.choices[0].message.content or "").strip(), "gpu_remota", remote_model
+            except Exception as exc:
+                print(f"ℹ️ GPU remota indisponível ({exc}); usando fallback Ollama do servidor.")
+
+        resp = self.client.chat.completions.create(model=self.model_name, **kwargs)
+        return (resp.choices[0].message.content or "").strip(), "servidor_local", self.model_name
+
     def catalog_production(self, raw_text: str, contexto_bncc: str = "") -> dict:
         prompt = self.build_prompt(raw_text, contexto_bncc)
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Você é um assistente pedagógico especialista na BNCC. "
+                    "Escreva de forma detalhada, fluida e objetiva em texto corrido (estilo ChatGPT/Gemini). "
+                    "Nunca use listas cronometradas ('1. (5 min)') no relato. "
+                    "Nos resultados (campo 'avaliacao'), descreva os resultados alcançados/esperados com base no relato. "
+                    "Responda estritamente em JSON válido."
+                ),
+            },
+            {"role": "user", "content": prompt},
+        ]
 
         try:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "Você é um assistente pedagógico especialista na BNCC. "
-                            "Escreva de forma detalhada, fluida e objetiva em texto corrido (estilo ChatGPT/Gemini). "
-                            "Nunca use listas cronometradas ('1. (5 min)') no relato. "
-                            "Nos resultados (campo 'avaliacao'), descreva os resultados alcançados/esperados com base no relato. "
-                            "Responda estritamente em JSON válido."
-                        ),
-                    },
-                    {"role": "user", "content": prompt},
-                ],
+            raw_response, _, _ = self.create_chat_completion(
+                messages=messages,
                 temperature=0.3,
-                response_format={"type": "json_object"},
-                extra_body={
-                    "keep_alive": -1,
-                    "options": {
-                        "num_ctx": 4096,
-                        "num_predict": 1400,
-                    }
-                }
+                num_predict=1400,
+                num_ctx=4096,
+                json_mode=True,
             )
-            raw_response = response.choices[0].message.content
             return self.parse_json_response(raw_response, original_prompt=raw_text)
 
         except Exception as err:
             causa = repr(err.__cause__) if getattr(err, '__cause__', None) else repr(err)
-            print(f"\n❌ Falha Ollama Local ({self.model_name}): {causa}")
+            print(f"\n❌ Falha Ollama ({self.model_name}): {causa}")
             raise RuntimeError(f"Erro no provedor Local ({self.model_name}): {causa}")
 
 

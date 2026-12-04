@@ -142,7 +142,7 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         # ---------------------------------------------------------------------
         response['Permissions-Policy'] = (
             'geolocation=(), '
-            'microphone=(), '
+            'microphone=(self), '
             'camera=(), '
             'payment=(), '
             'usb=(), '

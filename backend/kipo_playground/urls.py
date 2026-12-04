@@ -6,7 +6,15 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 # IMPORTAÇÃO ATUALIZADA DA NOVA VIEW: GeradorPlanoAulaView
-from .views import AutoCatalogAIView, ExportProducaoPDFView, GeradorPlanoAulaView, api_health_check, CookieTokenRefreshView
+from .views import (
+    AutoCatalogAIView,
+    ExportProducaoPDFView,
+    GeradorPlanoAulaView,
+    TranscribeAudioView,
+    VoiceStatusView,
+    api_health_check,
+    CookieTokenRefreshView,
+)
 
 urlpatterns = [
 
@@ -55,6 +63,10 @@ urlpatterns = [
     
     # NOVA ROTA: Conecta o frontend ao Agente Híbrido (Ollama/Qwen + BNCC)
     path('api/production/gerar-plano-qwen/', GeradorPlanoAulaView.as_view(), name='gerar_plano_qwen'),
+
+    # CATALOGAÇÃO POR VOZ (Superusuário — Worker GPU remoto via Tailscale)
+    path('api/production/voice-status/', VoiceStatusView.as_view(), name='voice_status'),
+    path('api/production/transcribe-audio/', TranscribeAudioView.as_view(), name='transcribe_audio'),
     
     path('api/production/<int:pk>/export-pdf/', ExportProducaoPDFView.as_view(), name='export_production_pdf'),
 

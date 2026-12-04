@@ -33,6 +33,7 @@ const DetalharProducao = lazy(() => import("./pages/DetalharProducao"))
 const VisualizarMinhaProducao = lazy(() => import("./pages/VisualizarMinhaProducao"))
 const FormularioManual = lazy(() => import("./pages/formularios/FormularioManual"))
 const CatalogarAssistido = lazy(() => import("./pages/formularios/FormularioAssistido"))
+const CatalogacaoVoz = lazy(() => import("./pages/formularios/CatalogacaoVoz"))
 const SelecionarMetodo = lazy(() => import("./pages/SelecionarMetodo"))
 const BuscarBase = lazy(() => import("./pages/BuscarBase"))
 const MinhasProducoes = lazy(() => import("./pages/MinhasProducoes"))
@@ -123,6 +124,7 @@ function App() {
               </Route>
 
               <Route element={<SuperuserRoute />}>
+                <Route path="catalogar/voz" element={<CatalogacaoVoz />} />
                 <Route path="admin/lgpd" element={<GestaoLGPDAdmin />} />
                 <Route path="admin/impacto" element={<DashboardImpactoAdmin />} />
               </Route>

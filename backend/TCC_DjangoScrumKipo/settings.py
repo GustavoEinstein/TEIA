@@ -316,6 +316,13 @@ UNB_LLM_URL = os.getenv('UNB_LLM_URL', 'https://ia-router.unb.br/v1/')
 UNB_LLM_MODEL = os.getenv('UNB_LLM_MODEL', 'UnB-Llama-3.3-70B-Instruct')
 UNB_API_KEY = os.getenv('UNB_API_KEY', '')
 
+# Configurações do Worker de Voz remoto (faster-whisper em GPU via Tailscale)
+VOICE_API_URL = _clean_env_str('VOICE_API_URL', '').rstrip('/')
+VOICE_API_KEY = _clean_env_str('VOICE_API_KEY', '')
+VOICE_API_CONNECT_TIMEOUT = float(_clean_env_str('VOICE_API_CONNECT_TIMEOUT', '5'))
+VOICE_API_TIMEOUT = float(_clean_env_str('VOICE_API_TIMEOUT', '45'))
+VOICE_MAX_AUDIO_MB = int(_clean_env_str('VOICE_MAX_AUDIO_MB', '20'))
+
 # Frontend URL (para links de reset de senha, etc.)
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
 

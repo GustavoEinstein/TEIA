@@ -5,6 +5,7 @@ import {
   FileEdit, ShieldCheck, Users, Award, ArrowRight,
   Wand2, Radio,
 } from "lucide-react"
+import { useAuth } from "../context/AuthContext"
 
 function detectSavedDraft() {
   try {
@@ -50,6 +51,8 @@ function detectSavedDraft() {
 
 const SelecionarMetodo = () => {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const isSuperuser = user?.is_superuser === true
   const [savedDraft, setSavedDraft] = useState(() => detectSavedDraft())
 
   const handleDiscardDraft = () => {
@@ -221,41 +224,79 @@ const SelecionarMetodo = () => {
             </span>
           </button>
 
-          {/* Card 4: Catalogação por Voz (Em Desenvolvimento — apenas informativo) */}
-          <div
-            aria-disabled="true"
-            className="text-left bg-gradient-to-br from-rose-50/70 via-amber-50/40 to-white dark:from-rose-950/20 dark:via-slate-900 dark:to-slate-900 border-2 border-dashed border-rose-300/80 dark:border-rose-800/60 rounded-2xl p-7 flex flex-col justify-between select-none relative overflow-hidden"
-          >
-            <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-rose-200/30 dark:bg-rose-900/20 blur-2xl pointer-events-none" />
+          {/* Card 4: Catalogação por Voz (Liberado apenas para superusuário em fase de testes; professores veem o card original 'Em desenvolvimento') */}
+          {isSuperuser ? (
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard/catalogar/voz")}
+              className="group text-left bg-white dark:bg-slate-900 border-2 border-blue-200 dark:border-blue-800/70 hover:border-[#1565C0] dark:hover:border-blue-500 rounded-2xl p-7 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer relative overflow-hidden"
+            >
+              <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-blue-100/70 dark:bg-blue-900/20 blur-2xl pointer-events-none" />
 
-            <div>
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center shadow-md shadow-rose-500/20">
-                  <Mic size={26} />
-                  <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500 border-2 border-white dark:border-slate-900" />
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div className="relative w-14 h-14 rounded-2xl bg-[#1565C0] text-white flex items-center justify-center shadow-md shadow-blue-900/15 group-hover:scale-105 transition-transform">
+                    <Mic size={26} />
+                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900" />
+                    </span>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-300 border border-blue-200 dark:border-blue-800/70">
+                    <Radio size={12} /> Beta • Superusuário
                   </span>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70">
-                  <Radio size={12} /> Em desenvolvimento
-                </span>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2 group-hover:text-[#1565C0] dark:group-hover:text-blue-400 transition-colors">
+                  Catalogação por Voz
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                  Dite sua prática pedagógica pelo microfone para transcrição em GPU dedicada
+                  (Whisper Large v3 Turbo) e estruture automaticamente com a IA do T.E.I.A.
+                </p>
               </div>
 
-              <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">
-                Catalogação por Voz
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-                Em breve, você poderá contar como foi sua aula falando — como em um áudio rápido —
-                e a IA do T.E.I.A vai transcrever e estruturar sua prática automaticamente.
-              </p>
-            </div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#1565C0] dark:text-blue-400 group-hover:gap-2.5 transition-all">
+                Testar catalogação por voz <ArrowRight size={16} />
+              </span>
+            </button>
+          ) : (
+            <div
+              aria-disabled="true"
+              className="text-left bg-gradient-to-br from-rose-50/70 via-amber-50/40 to-white dark:from-rose-950/20 dark:via-slate-900 dark:to-slate-900 border-2 border-dashed border-rose-300/80 dark:border-rose-800/60 rounded-2xl p-7 flex flex-col justify-between select-none relative overflow-hidden"
+            >
+              <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-rose-200/30 dark:bg-rose-900/20 blur-2xl pointer-events-none" />
 
-            <div className="inline-flex items-center gap-2 text-xs font-extrabold text-rose-600 dark:text-rose-400">
-              <span>Novidade sendo preparada para os professores</span>
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center shadow-md shadow-rose-500/20">
+                    <Mic size={26} />
+                    <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500 border-2 border-white dark:border-slate-900" />
+                    </span>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70">
+                    <Radio size={12} /> Em desenvolvimento
+                  </span>
+                </div>
+
+                <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">
+                  Catalogação por Voz
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                  Em breve, você poderá contar como foi sua aula falando — como em um áudio rápido —
+                  e a IA do T.E.I.A vai transcrever e estruturar sua prática automaticamente.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-rose-600 dark:text-rose-400">
+                <span>Novidade sendo preparada para os professores</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Mini-guia de como a prática vai ao ar */}

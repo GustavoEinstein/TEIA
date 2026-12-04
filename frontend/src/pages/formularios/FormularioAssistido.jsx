@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import {
   ArrowLeft,
   Sparkles,
@@ -20,12 +20,21 @@ import {
   FileText,
 } from "lucide-react"
 import api from "../../services/api"
+import { useAuth } from "../../context/AuthContext"
+import VoiceDictationBar from "../../components/VoiceDictationBar"
 
 const CatalogarAssistido = () => {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { user } = useAuth()
+  const isSuperuser = user?.is_superuser === true
 
-  // Estados para o prompt livre (com restauração automática de rascunho)
+  // Estados para o prompt livre (aceita texto vindo da Catalogação por Voz ou rascunho salvo)
   const [promptTexto, setPromptTexto] = useState(() => {
+    const fromVoice = location.state?.initialPrompt
+    if (typeof fromVoice === "string" && fromVoice.trim()) {
+      return fromVoice.trim()
+    }
     try {
       const saved = JSON.parse(localStorage.getItem("teia_assistido_draft") || "null")
       return saved?.promptTexto || ""
@@ -508,6 +517,18 @@ const CatalogarAssistido = () => {
                 rows="6"
                 className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-base focus:border-purple-600 dark:focus:border-purple-400 outline-none transition-all dark:text-white placeholder-slate-400 font-sans leading-relaxed resize-y shadow-inner"
               />
+              {isSuperuser && (
+                <div className="mt-2.5">
+                  <VoiceDictationBar
+                    compact
+                    onTranscribed={(spokenText) =>
+                      setPromptTexto((prev) =>
+                        prev.trim() ? `${prev.trim()}\n\n${spokenText}` : spokenText,
+                      )
+                    }
+                  />
+                </div>
+              )}
               {draftSavedAt && (
                 <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1.5 flex items-center gap-1.5">
                   <CheckCircle2 size={13} /> Rascunho salvo automaticamente às {draftSavedAt}

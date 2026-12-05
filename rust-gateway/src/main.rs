@@ -1,10 +1,13 @@
+mod admin_read;
 mod auth;
 mod bncc;
 mod config;
+mod forum_write;
 mod llm;
 mod proxy;
 mod read_api;
 mod review;
+mod user_prod;
 mod voice_ai;
 
 use std::net::SocketAddr;
@@ -17,7 +20,7 @@ use axum::{
     http::{header, HeaderName, HeaderValue, Method},
     middleware::{self, Next},
     response::Response,
-    routing::{delete, get, post},
+    routing::{delete, get, post, put},
     Router,
 };
 use serde_json::Value;
@@ -164,15 +167,23 @@ async fn main() {
     // Rotas nativas em Rust (alta velocidade, assincronas, Brotli/Gzip)
     // Tudo o mais cai automaticamente no fallback transparente -> Django!
     let app = Router::new()
-        // Saúde e Política Pública
+        // Saúde, Política Pública e Opções de Cadastro
         .route("/api/health/", get(read_api::health_check))
         .route("/api/public/retention-policy/", get(read_api::public_retention_policy))
+        .route("/api/register-options/", get(user_prod::register_options))
+        // Perfil, Sessão e Onboarding (GET em Rust; PUT/avatar continua no Django)
+        .route(
+            "/api/user/me/",
+            get(user_prod::get_user_me).put(proxy::proxy_to_django),
+        )
+        .route("/api/user/account-status/", get(user_prod::get_account_status))
+        .route("/api/user/onboarding-complete/", post(user_prod::complete_onboarding))
         // Voz & IA Assíncrona (zero travamento de workers!)
         .route("/api/production/voice-status/", get(voice_ai::voice_status))
         .route("/api/production/transcribe-audio/", post(voice_ai::transcribe_audio))
         .route("/api/production/voice-extract/", post(voice_ai::voice_extract))
         .route("/api/production/gerar-plano-qwen/", post(voice_ai::gerar_plano_qwen))
-        // Feed, Produções (leitura e interações rápidas) & Ranking
+        // Feed, Produções (leitura e ações rápidas sem upload) & Ranking
         .route("/api/public/feed/", get(read_api::public_feed))
         .route("/api/production/create/", post(proxy::proxy_to_django))
         .route("/api/production/auto-catalog-ai/", post(proxy::proxy_to_django))
@@ -187,6 +198,9 @@ async fn main() {
         )
         .route("/api/production/:pk/like/", post(read_api::toggle_like_production))
         .route("/api/production/:pk/favorite/", post(read_api::toggle_favorite_production))
+        .route("/api/production/:pk/toggle-author/", put(user_prod::toggle_author_visibility))
+        .route("/api/production/:pk/delete/", delete(user_prod::delete_draft_production))
+        .route("/api/production/:pk/duplicate/", post(user_prod::duplicate_production))
         .route("/api/ranking/", get(read_api::ranking_gamificacao))
         // Revisão Duplo-Cega completa em Rust (+ e-mail assíncrono via Django)
         .route("/api/production/review-list/", get(review::list_review_queue))
@@ -197,7 +211,7 @@ async fn main() {
         .route("/api/notificacoes/ler/", post(read_api::mark_notifications_read))
         .route("/api/notificacoes/:pk/ler/", post(read_api::mark_single_notification_read))
         .route("/api/notificacoes/limpar/", delete(read_api::clear_read_notifications))
-        // Fórum (leitura em Rust; escrita POST/PUT/DELETE vai pro proxy Django)
+        // Fórum (leitura + comentário/resolução/exclusão em Rust; criação com anexo vai pro Django)
         .route(
             "/api/forum/topicos/",
             get(read_api::list_forum_topics).post(proxy::proxy_to_django),
@@ -205,11 +219,26 @@ async fn main() {
         .route(
             "/api/forum/topicos/:pk/",
             get(read_api::get_forum_topic_detail)
-                .post(proxy::proxy_to_django)
-                .put(proxy::proxy_to_django)
-                .delete(proxy::proxy_to_django),
+                .post(forum_write::post_forum_comment)
+                .put(forum_write::resolve_forum_topic)
+                .delete(forum_write::delete_forum_topic),
         )
-        // Todas as demais rotas (Auth, Admin, LGPD, PDF, Uploads...) -> Proxy Django transparente
+        // Leituras rápidas do Painel Admin + Dashboard de Impacto Pedagógico em Rust
+        // (escritas/uploads/PDF/LGPD/Backup continuam no Django)
+        .route("/api/admin/pending-users/", get(admin_read::list_pending_users))
+        .route("/api/admin/users/", get(admin_read::admin_list_users))
+        .route("/api/admin/productions/", get(admin_read::admin_list_productions))
+        .route("/api/admin/forum/", get(admin_read::admin_list_forum))
+        .route(
+            "/api/admin/diario/",
+            get(admin_read::admin_list_diario).post(proxy::proxy_to_django),
+        )
+        .route(
+            "/api/admin/configuracoes/",
+            get(admin_read::admin_get_configuracoes).post(proxy::proxy_to_django),
+        )
+        .route("/api/admin/impact/overview/", get(admin_read::admin_impact_overview))
+        // Todas as demais rotas (Auth, Escritas Admin, LGPD, PDF, Uploads, Backup...) -> Proxy Django transparente
         .fallback(proxy::proxy_to_django)
         .layer(DefaultBodyLimit::max(30 * 1024 * 1024))
         .layer(middleware::from_fn(security_headers_middleware))

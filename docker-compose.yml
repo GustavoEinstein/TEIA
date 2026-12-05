@@ -1,5 +1,6 @@
 services:
   teia-backend:
+    image: teia-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -117,11 +118,9 @@ services:
         compress: "true"
 
   # Agendador automático T.E.I.A (17:00 e 00:00 Brasília: Backup + Drive + Auditoria LGPD + Retenção)
+  # Reutiliza a mesma imagem teia-backend:latest (evita rebuild duplicado!)
   teia-lgpd-scheduler:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-      target: runtime
+    image: teia-backend:latest
     env_file:
       - path: ./.env
         required: false
@@ -157,10 +156,6 @@ services:
 
 volumes:
   dados_db:
-    driver: local
-  static_files:
-    driver: local
-  media_files:
     driver: local
   backups_locais:
     driver: local

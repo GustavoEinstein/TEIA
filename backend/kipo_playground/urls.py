@@ -92,6 +92,7 @@ urlpatterns = [
     # ============================================================================
     path('api/forum/topicos/', views.api_forum_topicos, name='forum_topicos'),
     path('api/forum/topicos/<int:pk>/', views.api_forum_detalhe_comentarios, name='forum_detalhes'),
+    path('api/internal/forum-email/', views.api_internal_forum_email, name='internal_forum_email'),
 
     # ============================================================================
     # 7. CENTRAL DE ADMINISTRAÇÃO E CONFIGURAÇÕES

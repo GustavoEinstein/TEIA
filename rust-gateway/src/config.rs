@@ -20,6 +20,14 @@ pub struct AppConfig {
     pub local_llm_url: String,
     pub local_llm_model: String,
     pub bncc_dir: String,
+    pub llm_provider: String,
+    pub gemini_configured: bool,
+    pub ollama_url: String,
+    pub email_host: String,
+    pub email_host_user: String,
+    pub email_port: u16,
+    pub gdrive_folder_id: String,
+    pub gdrive_token_file: String,
 }
 
 fn clean_env(key: &str, default: &str) -> String {
@@ -80,6 +88,19 @@ impl AppConfig {
             .to_string();
         let local_llm_model = clean_env("LOCAL_LLM_MODEL", "qwen2.5:7b");
         let bncc_dir = clean_env("BNCC_DIR", "/app/bncc_fatiada");
+        let llm_provider = clean_env("LLM_PROVIDER", "local").to_lowercase();
+        let gemini_configured = !clean_env("GEMINI_API_KEY", "").is_empty();
+        let raw_ollama = clean_env("OLLAMA_URL", "http://host.docker.internal:11434");
+        let ollama_url = if raw_ollama.ends_with("/api/chat") {
+            raw_ollama
+        } else {
+            format!("{}/api/chat", raw_ollama.trim_end_matches('/'))
+        };
+        let email_host = clean_env("EMAIL_HOST", "");
+        let email_host_user = clean_env("EMAIL_HOST_USER", "");
+        let email_port = clean_env("EMAIL_PORT", "587").parse::<u16>().unwrap_or(587);
+        let gdrive_folder_id = clean_env("GDRIVE_FOLDER_ID", "");
+        let gdrive_token_file = clean_env("GDRIVE_TOKEN_FILE", "/app/secrets/gdrive_token.json");
 
         Self {
             port,
@@ -99,6 +120,14 @@ impl AppConfig {
             local_llm_url,
             local_llm_model,
             bncc_dir,
+            llm_provider,
+            gemini_configured,
+            ollama_url,
+            email_host,
+            email_host_user,
+            email_port,
+            gdrive_folder_id,
+            gdrive_token_file,
         }
     }
 }

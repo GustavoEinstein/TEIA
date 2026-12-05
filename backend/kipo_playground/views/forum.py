@@ -290,3 +290,44 @@ def api_forum_topicos(request):
             'xp_ganho': config_xp.xp_topico
         }, status=201)
 
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@authentication_classes([])
+def api_internal_forum_email(request):
+    """
+    Gancho interno exclusivo do teia-rust-gateway (rede privada Docker) para
+    disparar o e-mail anti-spam HTML+texto em background após novo comentário gravado em Rust.
+    """
+    import hashlib
+    import hmac
+
+    expected = hashlib.sha256(f"teia-internal:{settings.SECRET_KEY}".encode("utf-8")).hexdigest()
+    provided = (request.headers.get("X-Internal-Gateway-Secret") or "").strip()
+    if not provided or not hmac.compare_digest(provided, expected):
+        return Response({"erro": "Acesso negado."}, status=403)
+
+    topico_id = request.data.get("topico_id")
+    autor_resposta = str(request.data.get("autor_resposta") or "Um docente").strip()[:150]
+
+    try:
+        topico = Topico.objects.select_related("autor__profile").get(id=topico_id)
+    except Topico.DoesNotExist:
+        return Response({"erro": "Tópico não encontrado."}, status=404)
+
+    if not topico.autor:
+        return Response({"enviado": False})
+
+    nome_dono = topico.autor.first_name.split()[0].title() if topico.autor.first_name else "Professor(a)"
+    sent = enviar_email_notificacao_optin(
+        topico.autor,
+        'notif_email_forum_respostas',
+        f"Nova resposta no seu tópico no T.E.I.A: {topico.titulo}",
+        f"Olá, {nome_dono}.\n\n{autor_resposta} comentou no seu tópico '{topico.titulo}' no Fórum da Comunidade T.E.I.A.\n\nAcesse a plataforma para ler a resposta e continuar a conversa.",
+        cta_label="Abrir tópico no Fórum",
+        cta_path=f"/dashboard/forum/{topico.id}",
+        titulo_card="Nova resposta no Fórum T.E.I.A",
+    )
+    return Response({"enviado": bool(sent)})
+
+

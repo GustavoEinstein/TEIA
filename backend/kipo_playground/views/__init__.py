@@ -53,6 +53,7 @@ from .revisao import (
 from .forum import (
     api_forum_detalhe_comentarios,
     api_forum_topicos,
+    api_internal_forum_email,
 )
 from .gamificacao import (
     api_ranking_gamificacao,

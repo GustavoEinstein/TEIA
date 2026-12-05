@@ -1036,68 +1036,13 @@ pub async fn toggle_favorite_production(
         .into_response()
 }
 
-/// GET /api/ranking/ (Hall da Fama em 4 abas respeitando opt-out LGPD)
+/// GET /api/ranking/ (Hall da Fama em 4 abas respeitando opt-out LGPD e curadoria administrativa)
 pub async fn ranking_gamificacao(
     user: AuthUser,
     State(state): State<Arc<AppState>>,
 ) -> Response {
-    let rows = sqlx::query(
-        r#"
-        SELECT
-            u.id, u.username, COALESCE(u.first_name, '') AS first_name,
-            COALESCE(p.disciplina, 'Geral') AS disciplina,
-            COALESCE(p.escola, '') AS escola,
-            COALESCE(p.pontos, 0) AS pontos,
-            (SELECT COUNT(*) FROM kipo_playground_conquistausuario cu WHERE cu.perfil_id = p.id) AS total_conquistas,
-            (SELECT COUNT(*) FROM kipo_playground_producao pr
-             WHERE pr.user_id = u.id AND pr.status IN ('Aprovado', 'Concluído') AND pr.is_anonymized = 0) AS total_aprovadas,
-            (SELECT COUNT(*) FROM kipo_playground_avaliacao av WHERE av.revisor_id = u.id) AS total_revisoes,
-            (SELECT COUNT(*) FROM kipo_playground_topico tp WHERE tp.autor_id = u.id)
-              + (SELECT COUNT(*) FROM kipo_playground_comentario cm WHERE cm.autor_id = u.id) AS total_forum
-        FROM auth_user u
-        INNER JOIN kipo_playground_profile p ON p.user_id = u.id
-        WHERE p.in_deletion_limbo = 0
-          AND p.is_frozen = 0
-          AND p.aparecer_no_ranking = 1
-        "#,
-    )
-    .fetch_all(&state.db)
-    .await
-    .unwrap_or_default();
-
-    #[derive(Clone)]
-    struct RankItem {
-        id: i64,
-        nome: String,
-        disciplina: String,
-        escola: String,
-        pontos: i64,
-        conquistas: i64,
-        aprovadas: i64,
-        revisoes: i64,
-        forum: i64,
-    }
-
-    let items: Vec<RankItem> = rows
-        .into_iter()
-        .map(|r| {
-            let fnm: String = r.try_get("first_name").unwrap_or_default();
-            let unm: String = r.try_get("username").unwrap_or_default();
-            let nome = if !fnm.trim().is_empty() { fnm } else { unm };
-            let disc: String = r.try_get("disciplina").unwrap_or_else(|_| "Geral".to_string());
-            RankItem {
-                id: r.try_get("id").unwrap_or(0),
-                nome,
-                disciplina: if disc.is_empty() { "Geral".to_string() } else { disc },
-                escola: r.try_get("escola").unwrap_or_default(),
-                pontos: r.try_get("pontos").unwrap_or(0),
-                conquistas: r.try_get("total_conquistas").unwrap_or(0),
-                aprovadas: r.try_get("total_aprovadas").unwrap_or(0),
-                revisoes: r.try_get("total_revisoes").unwrap_or(0),
-                forum: r.try_get("total_forum").unwrap_or(0),
-            }
-        })
-        .collect();
+    let items = crate::ranking_admin::load_eligible_users(&state).await;
+    let cur_map = crate::ranking_admin::load_curadoria_map(&state).await;
 
     let compute_my_rank = |ordered: &[(i64, i64)]| -> Value {
         if !user.aparecer_no_ranking {
@@ -1148,44 +1093,64 @@ pub async fn ranking_gamificacao(
     };
 
     // 1. Top XP
-    let mut xp_items: Vec<&RankItem> = items.iter().filter(|i| i.pontos > 0).collect();
-    xp_items.sort_by(|a, b| b.pontos.cmp(&a.pontos).then_with(|| a.id.cmp(&b.id)));
-    let xp_pairs: Vec<(i64, i64)> = xp_items.iter().map(|i| (i.id, i.pontos)).collect();
-    let top_xp: Vec<Value> = xp_items.iter().take(10).map(|i| json!({
-        "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
-        "pontos": i.pontos, "nivel": nivel_por_pontos(i.pontos),
-        "total_conquistas": i.conquistas, "is_me": i.id == user.id
-    })).collect();
+    let (all_xp, top_xp_users) =
+        crate::ranking_admin::resolve_category_ranking(&items, "xp", cur_map.get("xp"));
+    let xp_pairs: Vec<(i64, i64)> = all_xp.iter().map(|i| (i.id, i.pontos)).collect();
+    let top_xp: Vec<Value> = top_xp_users
+        .into_iter()
+        .map(|i| {
+            json!({
+                "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
+                "pontos": i.pontos, "nivel": nivel_por_pontos(i.pontos),
+                "total_conquistas": i.conquistas, "is_me": i.id == user.id
+            })
+        })
+        .collect();
 
     // 2. Top Autores
-    let mut aut_items: Vec<&RankItem> = items.iter().filter(|i| i.aprovadas > 0).collect();
-    aut_items.sort_by(|a, b| b.aprovadas.cmp(&a.aprovadas).then_with(|| b.pontos.cmp(&a.pontos)).then_with(|| a.id.cmp(&b.id)));
-    let aut_pairs: Vec<(i64, i64)> = aut_items.iter().map(|i| (i.id, i.aprovadas)).collect();
-    let top_autores: Vec<Value> = aut_items.iter().take(10).map(|i| json!({
-        "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
-        "total": i.aprovadas, "nivel": nivel_por_pontos(i.pontos),
-        "total_conquistas": i.conquistas, "is_me": i.id == user.id
-    })).collect();
+    let (all_aut, top_aut_users) =
+        crate::ranking_admin::resolve_category_ranking(&items, "autores", cur_map.get("autores"));
+    let aut_pairs: Vec<(i64, i64)> = all_aut.iter().map(|i| (i.id, i.aprovadas)).collect();
+    let top_autores: Vec<Value> = top_aut_users
+        .into_iter()
+        .map(|i| {
+            json!({
+                "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
+                "total": i.aprovadas, "nivel": nivel_por_pontos(i.pontos),
+                "total_conquistas": i.conquistas, "is_me": i.id == user.id
+            })
+        })
+        .collect();
 
     // 3. Top Revisores
-    let mut rev_items: Vec<&RankItem> = items.iter().filter(|i| i.revisoes > 0).collect();
-    rev_items.sort_by(|a, b| b.revisoes.cmp(&a.revisoes).then_with(|| b.pontos.cmp(&a.pontos)).then_with(|| a.id.cmp(&b.id)));
-    let rev_pairs: Vec<(i64, i64)> = rev_items.iter().map(|i| (i.id, i.revisoes)).collect();
-    let top_revisores: Vec<Value> = rev_items.iter().take(10).map(|i| json!({
-        "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
-        "total": i.revisoes, "nivel": nivel_por_pontos(i.pontos),
-        "total_conquistas": i.conquistas, "is_me": i.id == user.id
-    })).collect();
+    let (all_rev, top_rev_users) =
+        crate::ranking_admin::resolve_category_ranking(&items, "revisores", cur_map.get("revisores"));
+    let rev_pairs: Vec<(i64, i64)> = all_rev.iter().map(|i| (i.id, i.revisoes)).collect();
+    let top_revisores: Vec<Value> = top_rev_users
+        .into_iter()
+        .map(|i| {
+            json!({
+                "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
+                "total": i.revisoes, "nivel": nivel_por_pontos(i.pontos),
+                "total_conquistas": i.conquistas, "is_me": i.id == user.id
+            })
+        })
+        .collect();
 
     // 4. Vozes do Fórum
-    let mut for_items: Vec<&RankItem> = items.iter().filter(|i| i.forum > 0).collect();
-    for_items.sort_by(|a, b| b.forum.cmp(&a.forum).then_with(|| b.pontos.cmp(&a.pontos)).then_with(|| a.id.cmp(&b.id)));
-    let for_pairs: Vec<(i64, i64)> = for_items.iter().map(|i| (i.id, i.forum)).collect();
-    let top_forum: Vec<Value> = for_items.iter().take(10).map(|i| json!({
-        "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
-        "total": i.forum, "nivel": nivel_por_pontos(i.pontos),
-        "total_conquistas": i.conquistas, "is_me": i.id == user.id
-    })).collect();
+    let (all_for, top_for_users) =
+        crate::ranking_admin::resolve_category_ranking(&items, "forum", cur_map.get("forum"));
+    let for_pairs: Vec<(i64, i64)> = all_for.iter().map(|i| (i.id, i.forum)).collect();
+    let top_forum: Vec<Value> = top_for_users
+        .into_iter()
+        .map(|i| {
+            json!({
+                "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
+                "total": i.forum, "nivel": nivel_por_pontos(i.pontos),
+                "total_conquistas": i.conquistas, "is_me": i.id == user.id
+            })
+        })
+        .collect();
 
     (
         StatusCode::OK,

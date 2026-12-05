@@ -5,6 +5,7 @@ mod config;
 mod forum_write;
 mod llm;
 mod proxy;
+mod ranking_admin;
 mod read_api;
 mod review;
 mod user_prod;
@@ -238,6 +239,9 @@ async fn main() {
             get(admin_read::admin_get_configuracoes).post(proxy::proxy_to_django),
         )
         .route("/api/admin/impact/overview/", get(admin_read::admin_impact_overview))
+        // Curadoria do Ranking (Hall da Fama) 100% em Rust
+        .route("/api/admin/ranking/", get(ranking_admin::admin_get_ranking))
+        .route("/api/admin/ranking/action/", post(ranking_admin::admin_ranking_action))
         // Todas as demais rotas (Auth, Escritas Admin, LGPD, PDF, Uploads, Backup...) -> Proxy Django transparente
         .fallback(proxy::proxy_to_django)
         .layer(DefaultBodyLimit::max(30 * 1024 * 1024))

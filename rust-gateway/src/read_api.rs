@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use axum::{
@@ -183,9 +183,9 @@ pub async fn public_retention_policy(State(state): State<Arc<AppState>>) -> Resp
             .into_response();
     };
 
-    let ultima: Option<String> = r.try_get("ultima_limpeza_em").ok();
-    let atualizado: Option<String> = r.try_get("atualizado_em").ok();
-    let por: Option<String> = r.try_get("atualizado_por").ok();
+    let ultima: Option<String> = r.try_get::<Option<String>, _>("ultima_limpeza_em").ok().flatten();
+    let atualizado: Option<String> = r.try_get::<Option<String>, _>("atualizado_em").ok().flatten();
+    let por: Option<String> = r.try_get::<Option<String>, _>("atualizado_por").ok().flatten();
 
     (
         StatusCode::OK,
@@ -208,11 +208,14 @@ pub async fn public_retention_policy(State(state): State<Arc<AppState>>) -> Resp
 
 #[derive(Deserialize)]
 pub struct FeedQuery {
+    pub q: Option<String>,
+    pub search: Option<String>,
     pub busca: Option<String>,
     pub disciplina: Option<String>,
     pub nivel: Option<String>,
     pub bncc: Option<String>,
     pub ia: Option<String>,
+    pub modelo_ia: Option<String>,
     pub categoria: Option<String>,
     pub only_favorites: Option<String>,
     pub order: Option<String>,
@@ -324,13 +327,13 @@ pub async fn public_feed(
         let status: String = r.try_get("status").unwrap_or_default();
         let exibir_autor: bool = r.try_get("exibir_autor").unwrap_or(false);
         let is_anonymized: bool = r.try_get("is_anonymized").unwrap_or(false);
-        let author_uid: Option<i64> = r.try_get("user_id").ok();
+        let author_uid: Option<i64> = r.try_get::<Option<i64>, _>("user_id").ok().flatten();
         let u_first: String = r.try_get("u_first_name").unwrap_or_default();
         let u_last: String = r.try_get("u_last_name").unwrap_or_default();
         let u_user: String = r.try_get("u_username").unwrap_or_default();
         let u_limbo: bool = r.try_get("u_in_limbo").unwrap_or(false);
-        let base_id: Option<i64> = r.try_get("producao_base_id").ok();
-        let base_titulo: Option<String> = r.try_get("base_titulo").ok();
+        let base_id: Option<i64> = r.try_get::<Option<i64>, _>("producao_base_id").ok().flatten();
+        let base_titulo: Option<String> = r.try_get::<Option<String>, _>("base_titulo").ok().flatten();
         let likes: i64 = r.try_get("likes_count").unwrap_or(0);
         let favs: i64 = r.try_get("favs_count").unwrap_or(0);
 
@@ -406,11 +409,24 @@ pub async fn public_feed(
         });
     }
 
-    let busca = q.busca.as_deref().unwrap_or("").trim().to_lowercase();
+    let busca = q
+        .q
+        .as_deref()
+        .or(q.search.as_deref())
+        .or(q.busca.as_deref())
+        .unwrap_or("")
+        .trim()
+        .to_lowercase();
     let f_disc = q.disciplina.as_deref().unwrap_or("").trim().to_lowercase();
     let f_nivel = q.nivel.as_deref().unwrap_or("").trim().to_lowercase();
     let f_bncc = q.bncc.as_deref().unwrap_or("").trim().to_lowercase();
-    let f_ia = q.ia.as_deref().unwrap_or("").trim().to_lowercase();
+    let f_ia = q
+        .ia
+        .as_deref()
+        .or(q.modelo_ia.as_deref())
+        .unwrap_or("")
+        .trim()
+        .to_lowercase();
     let f_cat = q.categoria.as_deref().unwrap_or("").trim().to_lowercase();
     let only_favs = matches!(
         q.only_favorites.as_deref().map(|s| s.trim().to_lowercase()).as_deref(),
@@ -423,6 +439,7 @@ pub async fn public_feed(
             if !busca.is_empty() {
                 let hit = item.titulo.to_lowercase().contains(&busca)
                     || item.disciplina.to_lowercase().contains(&busca)
+                    || item.categoria.to_lowercase().contains(&busca)
                     || item.bncc.to_lowercase().contains(&busca)
                     || item.bncc_comp.to_lowercase().contains(&busca)
                     || item.modelo_ia.to_lowercase().contains(&busca)
@@ -476,7 +493,10 @@ pub async fn public_feed(
         }),
     }
 
-    let quer_paginado = q.paginated.as_deref() == Some("1") || q.page.is_some();
+    let quer_paginado = matches!(
+        q.paginated.as_deref(),
+        Some("1" | "true" | "True")
+    ) || q.page.is_some();
     if !quer_paginado {
         let arr: Vec<Value> = filtered.into_iter().map(|f| f.json_val).collect();
         return (StatusCode::OK, Json(Value::Array(arr))).into_response();
@@ -559,13 +579,13 @@ pub async fn list_my_productions(
         .into_iter()
         .map(|r| {
             let status: String = r.try_get("status").unwrap_or_default();
-            let base_id: Option<i64> = r.try_get("producao_base_id").ok();
-            let base_titulo: Option<String> = r.try_get("base_titulo").ok();
+            let base_id: Option<i64> = r.try_get::<Option<i64>, _>("producao_base_id").ok().flatten();
+            let base_titulo: Option<String> = r.try_get::<Option<String>, _>("base_titulo").ok().flatten();
             let producao_base = match (base_id, base_titulo) {
                 (Some(bid), Some(bt)) => json!({ "id": bid, "titulo": bt }),
                 _ => Value::Null,
             };
-            let last_feedback: Option<String> = r.try_get("last_feedback").ok();
+            let last_feedback: Option<String> = r.try_get::<Option<String>, _>("last_feedback").ok().flatten();
             let xp_ganho = if status == "Aprovado" || status == "Concluído" {
                 xp_aprovacao
             } else {
@@ -640,7 +660,7 @@ pub async fn get_production_details(
             .into_response();
     };
 
-    let author_uid: Option<i64> = r.try_get("user_id").ok();
+    let author_uid: Option<i64> = r.try_get::<Option<i64>, _>("user_id").ok().flatten();
     let status: String = r.try_get("status").unwrap_or_default();
     let disciplina: String = r.try_get("disciplina").unwrap_or_default();
 
@@ -1483,7 +1503,6 @@ pub async fn get_forum_topic_detail(
     };
 
     let arquivo_url = build_media_url(&state, r.try_get("arquivo").ok().flatten());
-    let _unused: HashMap<String, String> = HashMap::new();
 
     (
         StatusCode::OK,

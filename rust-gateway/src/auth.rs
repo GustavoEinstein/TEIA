@@ -168,7 +168,7 @@ pub async fn load_auth_user_from_token(
         email: row.try_get("email").unwrap_or_default(),
         is_staff: row.try_get("is_staff").unwrap_or(false),
         is_superuser: row.try_get("is_superuser").unwrap_or(false),
-        profile_id: row.try_get("profile_id").ok(),
+        profile_id: row.try_get::<Option<i64>, _>("profile_id").ok().flatten(),
         disciplina: row.try_get("disciplina").unwrap_or_else(|_| "Outra".to_string()),
         escola: row.try_get("escola").unwrap_or_default(),
         pontos: row.try_get("pontos").unwrap_or(0),

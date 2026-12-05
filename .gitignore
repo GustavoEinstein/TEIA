@@ -89,6 +89,9 @@ TEIA_Dados_Auditoria_LGPD_*
 voice-worker/venv/
 voice-worker/.venv/
 voice-worker/models_cache/
+voice-worker/logs/
+voice-worker/_run_*_service.cmd
+rust-gateway/target/
 *.enc
 *.key
 *.pem

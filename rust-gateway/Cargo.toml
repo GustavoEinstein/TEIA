@@ -1,0 +1,32 @@
+[package]
+name = "teia-rust-gateway"
+version = "0.1.0"
+edition = "2021"
+description = "Gateway assincrono de alta performance em Rust (Axum + Tokio + SQLx) para a plataforma T.E.I.A (UnB)."
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["compression-br", "compression-gzip", "cors", "limit", "trace"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jsonwebtoken = "9"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+once_cell = "1"
+sha2 = "0.10"
+hex = "0.4"
+unicode-normalization = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+http = "1"
+bytes = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

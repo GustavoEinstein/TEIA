@@ -98,7 +98,7 @@ pub fn author_display_name(
     }
 }
 
-fn build_media_url(state: &AppState, rel: Option<String>) -> Option<String> {
+pub(crate) fn build_media_url(state: &AppState, rel: Option<String>) -> Option<String> {
     let path = rel?.trim().to_string();
     if path.is_empty() {
         return None;
@@ -297,7 +297,6 @@ pub async fn public_feed(
         categoria: String,
         bncc: String,
         bncc_comp: String,
-        duracao: String,
         metodologia: String,
         experiencia: String,
         resultados: String,
@@ -397,7 +396,6 @@ pub async fn public_feed(
             categoria,
             bncc,
             bncc_comp,
-            duracao,
             metodologia,
             experiencia,
             resultados,

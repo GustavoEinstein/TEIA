@@ -416,7 +416,12 @@ class GeminiProvider(BaseLLMProvider):
     """Provedor Google Gemini."""
 
     def __init__(self):
-        import google.generativeai as genai
+        try:
+            import google.generativeai as genai
+        except ImportError as exc:
+            raise RuntimeError(
+                "Pacote opcional 'google-generativeai' não está instalado no servidor (modo padrão usa Qwen/Ollama + Rust)."
+            ) from exc
 
         raw_key = getattr(settings, 'GEMINI_API_KEY', None) or os.getenv('GEMINI_API_KEY')
         api_key = _clean_env(raw_key)

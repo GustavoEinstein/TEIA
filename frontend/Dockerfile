@@ -5,9 +5,7 @@
 # -----------------------------------------------------------------------------
 # STAGE 1: Builder
 # -----------------------------------------------------------------------------
-FROM node:21-alpine AS builder
-
-RUN apk add --no-cache python3 make g++
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 

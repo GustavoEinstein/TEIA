@@ -17,7 +17,7 @@ use crate::{
     AppState,
 };
 
-async fn award_xp_tx(
+pub(crate) async fn award_xp_tx(
     tx: &mut Transaction<'_, Sqlite>,
     user_id: i64,
     quantidade: i64,

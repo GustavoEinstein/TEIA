@@ -50,6 +50,7 @@ from ..models import (
     ConfiguracaoXP,
     Conquista,
     ConquistaUsuario,
+    CuradoriaRanking,
     CurtidaProducao,
     DiarioOperacao,
     Disciplina,
@@ -111,6 +112,43 @@ from ..services.llm import get_llm_provider
 from .helpers import adicionar_xp, enviar_email_notificacao_optin
 
 
+def _load_ranking_curadoria_map():
+    """Retorna {categoria: (ordem_manual_ids, ocultos_set, obj)}."""
+    res = {}
+    for c in CuradoriaRanking.objects.all():
+        ordem = [int(x) for x in (c.ordem_manual_ids or []) if str(x).isdigit()]
+        ocultos = [int(x) for x in (c.ocultos_ids or []) if str(x).isdigit()]
+        res[c.categoria] = (ordem, ocultos, c)
+    return res
+
+
+def _apply_curadoria_list(all_eligible_by_id, auto_entries, curadoria_tuple):
+    """Aplica ocultação e ordem manual mantendo paridade exata entre Django e Rust."""
+    ordem_manual, ocultos_list, _ = curadoria_tuple or ([], [], None)
+    ocultos_set = set(ocultos_list)
+    auto_filtered = [item for item in auto_entries if item['id'] not in ocultos_set]
+    if not ordem_manual:
+        return auto_filtered, auto_filtered[:10]
+
+    manual_top = []
+    seen = set()
+    for uid in ordem_manual:
+        if uid in seen or uid in ocultos_set:
+            continue
+        item = all_eligible_by_id.get(uid)
+        if item is not None:
+            manual_top.append(item)
+            seen.add(uid)
+            if len(manual_top) >= 10:
+                break
+
+    combined = list(manual_top)
+    for item in auto_filtered:
+        if item['id'] not in seen:
+            combined.append(item)
+    return combined, manual_top
+
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def api_ranking_gamificacao(request):
@@ -120,10 +158,11 @@ def api_ranking_gamificacao(request):
     - top_autores: Top Autores (práticas aprovadas na comunidade)
     - top_revisores: Top Revisores (avaliações duplo-cego)
     - top_forum: Vozes do Fórum (tópicos + comentários)
-    Inclui `minha_posicao` para cada aba (respeitando opt-out LGPD `aparecer_no_ranking`).
+    Respeita opt-out LGPD `aparecer_no_ranking` e curadoria administrativa (`CuradoriaRanking`).
     """
     current_user = request.user
     current_profile, _ = Profile.objects.get_or_create(user=current_user)
+    curadoria_map = _load_ranking_curadoria_map()
 
     def _compute_my_rank(ordered_entries, score_key):
         if not current_profile.aparecer_no_ranking:
@@ -160,127 +199,73 @@ def api_ranking_gamificacao(request):
             'total_participantes': len(ordered_entries),
         }
 
-    # 1. Mestres em XP
-    xp_qs = (
-        Profile.objects.select_related('user')
-        .filter(
-            in_deletion_limbo=False,
-            is_frozen=False,
-            aparecer_no_ranking=True,
-            pontos__gt=0,
-        )
-        .annotate(total_conquistas=Count('conquistas', distinct=True))
-        .order_by('-pontos', 'user_id')
-    )
-    all_xp = [
-        {
-            'id': p.user.id,
-            'nome': p.user.first_name or p.user.username,
-            'disciplina': p.disciplina or 'Geral',
-            'escola': p.escola or '',
-            'pontos': p.pontos,
-            'nivel': p.get_nivel(),
-            'total_conquistas': p.total_conquistas,
-            'is_me': p.user.id == current_user.id,
-        }
-        for p in xp_qs
-    ]
-    top_xp = all_xp[:10]
-
-    # 2. Top Autores (Práticas Aprovadas na Comunidade)
-    autores_qs = (
+    eligible_users = (
         User.objects.select_related('profile')
         .filter(
+            is_active=True,
             profile__in_deletion_limbo=False,
             profile__is_frozen=False,
             profile__aparecer_no_ranking=True,
         )
         .annotate(
+            total_conquistas=Count('profile__conquistas', distinct=True),
             total_aprovadas=Count(
                 'producoes',
                 filter=Q(producoes__status__in=APPROVED_STATUSES, producoes__is_anonymized=False),
                 distinct=True,
             ),
-            total_conquistas=Count('profile__conquistas', distinct=True),
-        )
-        .filter(total_aprovadas__gt=0)
-        .order_by('-total_aprovadas', '-profile__pontos', 'id')
-    )
-    all_autores = [
-        {
-            'id': u.id,
-            'nome': u.first_name or u.username,
-            'disciplina': u.profile.disciplina if hasattr(u, 'profile') else 'Geral',
-            'escola': u.profile.escola or '' if hasattr(u, 'profile') else '',
-            'total': u.total_aprovadas,
-            'nivel': u.profile.get_nivel() if hasattr(u, 'profile') else '',
-            'total_conquistas': u.total_conquistas,
-            'is_me': u.id == current_user.id,
-        }
-        for u in autores_qs
-    ]
-    top_autores = all_autores[:10]
-
-    # 3. Top Revisores
-    revisores_qs = (
-        User.objects.select_related('profile')
-        .filter(
-            profile__in_deletion_limbo=False,
-            profile__is_frozen=False,
-            profile__aparecer_no_ranking=True,
-        )
-        .annotate(
             total_revisoes=Count('revisoes_feitas', distinct=True),
-            total_conquistas=Count('profile__conquistas', distinct=True),
-        )
-        .filter(total_revisoes__gt=0)
-        .order_by('-total_revisoes', '-profile__pontos', 'id')
-    )
-    all_revisores = [
-        {
-            'id': u.id,
-            'nome': u.first_name or u.username,
-            'disciplina': u.profile.disciplina if hasattr(u, 'profile') else 'Geral',
-            'escola': u.profile.escola or '' if hasattr(u, 'profile') else '',
-            'total': u.total_revisoes,
-            'nivel': u.profile.get_nivel() if hasattr(u, 'profile') else '',
-            'total_conquistas': u.total_conquistas,
-            'is_me': u.id == current_user.id,
-        }
-        for u in revisores_qs
-    ]
-    top_revisores = all_revisores[:10]
-
-    # 4. Vozes do Fórum
-    forum_qs = (
-        User.objects.select_related('profile')
-        .filter(
-            profile__in_deletion_limbo=False,
-            profile__is_frozen=False,
-            profile__aparecer_no_ranking=True,
-        )
-        .annotate(
             total_forum=Count('topicos_forum', distinct=True)
             + Count('comentarios_usuario', distinct=True),
-            total_conquistas=Count('profile__conquistas', distinct=True),
         )
-        .filter(total_forum__gt=0)
-        .order_by('-total_forum', '-profile__pontos', 'id')
     )
-    all_forum = [
-        {
+
+    xp_by_id = {}
+    autores_by_id = {}
+    revisores_by_id = {}
+    forum_by_id = {}
+    auto_xp = []
+    auto_autores = []
+    auto_revisores = []
+    auto_forum = []
+
+    for u in eligible_users:
+        p = u.profile
+        base = {
             'id': u.id,
             'nome': u.first_name or u.username,
-            'disciplina': u.profile.disciplina if hasattr(u, 'profile') else 'Geral',
-            'escola': u.profile.escola or '' if hasattr(u, 'profile') else '',
-            'total': u.total_forum,
-            'nivel': u.profile.get_nivel() if hasattr(u, 'profile') else '',
+            'disciplina': p.disciplina or 'Geral',
+            'escola': p.escola or '',
+            'nivel': p.get_nivel(),
             'total_conquistas': u.total_conquistas,
             'is_me': u.id == current_user.id,
         }
-        for u in forum_qs
-    ]
-    top_forum = all_forum[:10]
+        item_xp = {**base, 'pontos': p.pontos}
+        item_aut = {**base, 'total': u.total_aprovadas}
+        item_rev = {**base, 'total': u.total_revisoes}
+        item_for = {**base, 'total': u.total_forum}
+        xp_by_id[u.id] = item_xp
+        autores_by_id[u.id] = item_aut
+        revisores_by_id[u.id] = item_rev
+        forum_by_id[u.id] = item_for
+        if p.pontos > 0:
+            auto_xp.append(item_xp)
+        if u.total_aprovadas > 0:
+            auto_autores.append((u.total_aprovadas, p.pontos, u.id, item_aut))
+        if u.total_revisoes > 0:
+            auto_revisores.append((u.total_revisoes, p.pontos, u.id, item_rev))
+        if u.total_forum > 0:
+            auto_forum.append((u.total_forum, p.pontos, u.id, item_for))
+
+    auto_xp.sort(key=lambda x: (-x['pontos'], x['id']))
+    auto_autores = [x[3] for x in sorted(auto_autores, key=lambda t: (-t[0], -t[1], t[2]))]
+    auto_revisores = [x[3] for x in sorted(auto_revisores, key=lambda t: (-t[0], -t[1], t[2]))]
+    auto_forum = [x[3] for x in sorted(auto_forum, key=lambda t: (-t[0], -t[1], t[2]))]
+
+    all_xp, top_xp = _apply_curadoria_list(xp_by_id, auto_xp, curadoria_map.get('xp'))
+    all_autores, top_autores = _apply_curadoria_list(autores_by_id, auto_autores, curadoria_map.get('autores'))
+    all_revisores, top_revisores = _apply_curadoria_list(revisores_by_id, auto_revisores, curadoria_map.get('revisores'))
+    all_forum, top_forum = _apply_curadoria_list(forum_by_id, auto_forum, curadoria_map.get('forum'))
 
     return Response({
         'top_xp': top_xp,

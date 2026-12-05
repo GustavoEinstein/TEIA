@@ -162,6 +162,25 @@ class ConquistaUsuario(models.Model):
     class Meta:
         unique_together = ('perfil', 'conquista')
 
+
+class CuradoriaRanking(models.Model):
+    """Curadoria administrativa do Hall da Fama (remoção e substituição manual por categoria)."""
+    CATEGORIA_CHOICES = (
+        ('xp', 'Mestres em XP'),
+        ('autores', 'Top Autores'),
+        ('revisores', 'Top Revisores'),
+        ('forum', 'Vozes do Fórum'),
+    )
+    categoria = models.CharField(max_length=20, choices=CATEGORIA_CHOICES, unique=True)
+    ordem_manual_ids = models.JSONField(default=list, blank=True)
+    ocultos_ids = models.JSONField(default=list, blank=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+    atualizado_por = models.CharField(max_length=150, blank=True, null=True)
+
+    def __str__(self):
+        modo = 'Manual' if self.ordem_manual_ids else 'Automático'
+        return f"Ranking [{self.categoria}] ({modo}, ocultos={len(self.ocultos_ids or [])})"
+
 # ============================================================================
 # 4. PRODUÇÕES DIDÁTICAS
 # ============================================================================

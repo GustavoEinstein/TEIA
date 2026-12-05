@@ -28,7 +28,25 @@ import {
   X,
   Save,
   Users,
+  ArrowUp,
+  ArrowDown,
+  ArrowLeftRight,
+  RotateCcw,
+  UserMinus,
+  UserPlus,
+  EyeOff,
+  Crown,
+  BookOpen,
+  MessageSquare,
+  Star,
 } from "lucide-react"
+
+const RANKING_TABS = [
+  { id: "xp", label: "Mestres em XP", icon: Star, unit: "XP" },
+  { id: "autores", label: "Top Autores", icon: BookOpen, unit: "prática(s)" },
+  { id: "revisores", label: "Top Revisores", icon: ShieldCheck, unit: "revisão(ões)" },
+  { id: "forum", label: "Vozes do Fórum", icon: MessageSquare, unit: "contrib." },
+]
 
 const PRESETS_MEDALHAS = [
   {
@@ -101,6 +119,88 @@ export default function GamificacaoAdmin() {
   // Busca na auditoria de XP
   const [buscaLog, setBuscaLog] = useState("")
 
+  // Curadoria do Ranking (Hall da Fama)
+  const [rankingAdmin, setRankingAdmin] = useState({
+    categorias: {},
+    candidatos: [],
+  })
+  const [rankingTab, setRankingTab] = useState("xp")
+  const [rankingBusy, setRankingBusy] = useState(false)
+  const [swapTargetId, setSwapTargetId] = useState(null)
+  const [swapNewUserId, setSwapNewUserId] = useState("")
+  const [addRankingUserId, setAddRankingUserId] = useState("")
+
+  const fetchRankingAdmin = useCallback(async () => {
+    try {
+      const response = await api.get("api/admin/ranking/")
+      setRankingAdmin({
+        categorias: response.data?.categorias || {},
+        candidatos: response.data?.candidatos || [],
+      })
+    } catch {
+      /* silencioso se tabela ainda não migrada */
+    }
+  }, [])
+
+  const runRankingAction = async (payload) => {
+    setRankingBusy(true)
+    try {
+      const response = await api.post("api/admin/ranking/action/", {
+        categoria: rankingTab,
+        ...payload,
+      })
+      setRankingAdmin({
+        categorias: response.data?.categorias || {},
+        candidatos: response.data?.candidatos || [],
+      })
+      Alert.toast(response.data?.mensagem || "Ranking atualizado!", "success")
+      setSwapTargetId(null)
+      setSwapNewUserId("")
+      setAddRankingUserId("")
+    } catch (err) {
+      Alert.erro("Erro", err.response?.data?.erro || "Não foi possível atualizar o ranking.")
+    } finally {
+      setRankingBusy(false)
+    }
+  }
+
+  const handleConfirmSwap = (oldUserId) => {
+    if (!swapNewUserId) {
+      Alert.aviso("Selecione um docente", "Escolha quem vai ocupar esta posição no Ranking.")
+      return
+    }
+    runRankingAction({
+      acao: "trocar",
+      old_user_id: oldUserId,
+      new_user_id: Number(swapNewUserId),
+    })
+  }
+
+  const handleRemoveFromRanking = async (item, todasCategorias = false) => {
+    const escopo = todasCategorias ? "de TODAS as abas do Ranking" : "desta aba do Ranking"
+    const ok = await Alert.confirmar(
+      "Remover do Ranking?",
+      `Deseja ocultar "${item.nome}" ${escopo}? Você poderá restaurar depois sem perder XP ou produções.`,
+      "Sim, remover",
+    )
+    if (!ok) return
+    runRankingAction({
+      acao: "remover",
+      user_id: item.id,
+      todas_categorias: todasCategorias,
+    })
+  }
+
+  const handleResetRanking = async () => {
+    const ok = await Alert.confirmar(
+      "Voltar ao Ranking Automático?",
+      "Isso desfaz as trocas manuais e restaura os docentes ocultos desta aba para o cálculo automático padrão.",
+      "Restaurar automático",
+    )
+    if (!ok) return
+    runRankingAction({ acao: "resetar", limpar_ocultos: true })
+  }
+
   const fetchDados = useCallback(async () => {
     try {
       const response = await api.get("api/admin/gamificacao/")
@@ -124,7 +224,8 @@ export default function GamificacaoAdmin() {
   useEffect(() => {
     fetchDados()
     fetchUsuarios()
-  }, [fetchDados, fetchUsuarios])
+    fetchRankingAdmin()
+  }, [fetchDados, fetchUsuarios, fetchRankingAdmin])
 
   const openCreateStudio = () => {
     setEditingBadge(null)
@@ -352,6 +453,313 @@ export default function GamificacaoAdmin() {
             </div>
           </div>
         </div>
+
+        {/* GERENCIAR RANKING (HALL DA FAMA) */}
+        {(() => {
+          const catData = rankingAdmin.categorias?.[rankingTab] || {
+            modo: "automatico",
+            itens: [],
+            ocultos: [],
+          }
+          const tabMeta = RANKING_TABS.find((t) => t.id === rankingTab) || RANKING_TABS[0]
+          const itensAtuais = catData.itens || []
+          const ocultosAtuais = catData.ocultos || []
+          const idsNoTop = new Set(itensAtuais.map((i) => i.id))
+          const candidatosFora = (rankingAdmin.candidatos || []).filter((c) => !idsNoTop.has(c.id))
+          const isManual = catData.modo === "manual"
+
+          return (
+            <section className="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 mb-7">
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <h2 className="text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+                    <Crown size={19} className="text-amber-500" /> Gerenciar Ranking (Hall da Fama)
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                    Remova pessoas do pódio, troque posições por outros docentes ou restaure o modo automático a qualquer momento.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider ${
+                      isManual
+                        ? "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700"
+                        : "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                    }`}
+                  >
+                    {isManual ? "Curadoria Manual" : "Ranking Automático"}
+                  </span>
+
+                  {(isManual || ocultosAtuais.length > 0) && (
+                    <button
+                      type="button"
+                      disabled={rankingBusy}
+                      onClick={handleResetRanking}
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+                    >
+                      <RotateCcw size={13} /> Voltar ao Automático
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Abas das 4 categorias */}
+              <div className="flex flex-wrap gap-2 mb-5">
+                {RANKING_TABS.map((tab) => {
+                  const Icon = tab.icon
+                  const info = rankingAdmin.categorias?.[tab.id]
+                  const active = rankingTab === tab.id
+                  const customizado = info?.modo === "manual" || (info?.ocultos?.length || 0) > 0
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setRankingTab(tab.id)
+                        setSwapTargetId(null)
+                        setSwapNewUserId("")
+                      }}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all border ${
+                        active
+                          ? "bg-[#1565C0] text-white border-[#1565C0] shadow-xs"
+                          : "bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#1565C0]/50"
+                      }`}
+                    >
+                      <Icon size={14} />
+                      {tab.label}
+                      {customizado && (
+                        <span
+                          className={`w-2 h-2 rounded-full ${active ? "bg-amber-300" : "bg-amber-500"}`}
+                          title="Possui curadoria manual ou ocultos"
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Lista atual do Top 10 */}
+              {itensAtuais.length === 0 ? (
+                <div className="text-center py-8 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl mb-4">
+                  <p className="text-sm font-bold text-slate-500 dark:text-slate-400 m-0">
+                    Nenhum docente listado nesta aba no momento. Adicione alguém abaixo ou restaure o modo automático.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5 mb-5">
+                  {itensAtuais.map((item, idx) => {
+                    const isSwapping = swapTargetId === item.id
+                    const medalColor =
+                      idx === 0
+                        ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700"
+                        : idx === 1
+                          ? "bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600"
+                          : idx === 2
+                            ? "bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-900/40 dark:text-orange-300 dark:border-orange-700"
+                            : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-3.5 transition-all"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <span
+                              className={`w-9 h-9 rounded-xl border font-black text-xs flex items-center justify-center shrink-0 ${medalColor}`}
+                            >
+                              {idx + 1}º
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-black text-sm text-slate-900 dark:text-white truncate">
+                                  {item.nome}
+                                </span>
+                                {item.is_superuser && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
+                                    Admin
+                                  </span>
+                                )}
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300">
+                                  {item.score} {tabMeta.unit}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0 truncate">
+                                {item.disciplina}
+                                {item.escola ? ` • ${item.escola}` : ""} • @{item.username}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={rankingBusy || idx === 0}
+                              title="Subir posição"
+                              onClick={() =>
+                                runRankingAction({ acao: "mover", user_id: item.id, direcao: "up" })
+                              }
+                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-[#1565C0] disabled:opacity-35 disabled:cursor-not-allowed"
+                            >
+                              <ArrowUp size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={rankingBusy || idx === itensAtuais.length - 1}
+                              title="Descer posição"
+                              onClick={() =>
+                                runRankingAction({ acao: "mover", user_id: item.id, direcao: "down" })
+                              }
+                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-[#1565C0] disabled:opacity-35 disabled:cursor-not-allowed"
+                            >
+                              <ArrowDown size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={rankingBusy}
+                              onClick={() => {
+                                setSwapTargetId(isSwapping ? null : item.id)
+                                setSwapNewUserId("")
+                              }}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition-all ${
+                                isSwapping
+                                  ? "bg-[#1565C0] text-white border-[#1565C0]"
+                                  : "bg-white dark:bg-slate-800 text-[#1565C0] dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50"
+                              }`}
+                            >
+                              <ArrowLeftRight size={13} /> Trocar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={rankingBusy}
+                              title="Remover apenas desta aba"
+                              onClick={() => handleRemoveFromRanking(item, false)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/60 cursor-pointer hover:bg-red-50"
+                            >
+                              <UserMinus size={13} /> Remover
+                            </button>
+                            <button
+                              type="button"
+                              disabled={rankingBusy}
+                              title="Ocultar de todas as 4 abas do Ranking"
+                              onClick={() => handleRemoveFromRanking(item, true)}
+                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-red-600 hover:border-red-300"
+                            >
+                              <EyeOff size={14} />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Painel inline de troca de docente */}
+                        {isSwapping && (
+                          <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2">
+                            <select
+                              value={swapNewUserId}
+                              onChange={(e) => setSwapNewUserId(e.target.value)}
+                              className={`${inputClass} flex-1 min-w-[220px] cursor-pointer`}
+                            >
+                              <option value="">
+                                Escolha quem vai entrar no lugar de {item.nome}...
+                              </option>
+                              {(rankingAdmin.candidatos || [])
+                                .filter((c) => c.id !== item.id)
+                                .map((c) => (
+                                  <option key={c.id} value={c.id}>
+                                    {c.nome} ({c.disciplina}) — {c.pontos} XP
+                                    {idsNoTop.has(c.id) ? " [trocar posição]" : ""}
+                                  </option>
+                                ))}
+                            </select>
+                            <button
+                              type="button"
+                              disabled={rankingBusy || !swapNewUserId}
+                              onClick={() => handleConfirmSwap(item.id)}
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-xs font-extrabold border-none cursor-pointer disabled:opacity-50"
+                            >
+                              <Save size={14} /> Confirmar Troca
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSwapTargetId(null)
+                                setSwapNewUserId("")
+                              }}
+                              className="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border-none cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Adicionar docente ao Top 10 (quando houver vaga) */}
+              {itensAtuais.length < 10 && candidatosFora.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 p-3.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50 mb-4">
+                  <select
+                    value={addRankingUserId}
+                    onChange={(e) => setAddRankingUserId(e.target.value)}
+                    className={`${inputClass} flex-1 min-w-[220px] cursor-pointer`}
+                  >
+                    <option value="">Adicionar docente ao Top 10 desta aba...</option>
+                    {candidatosFora.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome} ({c.disciplina}) — {c.pontos} XP
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={rankingBusy || !addRankingUserId}
+                    onClick={() =>
+                      runRankingAction({ acao: "adicionar", user_id: Number(addRankingUserId) })
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold border-none cursor-pointer disabled:opacity-50"
+                  >
+                    <UserPlus size={14} /> Adicionar ao Ranking
+                  </button>
+                </div>
+              )}
+
+              {/* Docentes removidos / ocultos (com restauração em 1 clique) */}
+              {ocultosAtuais.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5 mt-0">
+                    <EyeOff size={13} /> Ocultos desta aba ({ocultosAtuais.length})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {ocultosAtuais.map((oc) => (
+                      <span
+                        key={oc.id}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"
+                      >
+                        <span>{oc.nome}</span>
+                        <button
+                          type="button"
+                          disabled={rankingBusy}
+                          onClick={() =>
+                            runRankingAction({
+                              acao: "restaurar",
+                              user_id: oc.id,
+                              todas_categorias: false,
+                            })
+                          }
+                          className="text-[11px] font-black text-[#1565C0] dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer p-0"
+                        >
+                          Restaurar
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )
+        })()}
 
         {/* VITRINE DE MEDALHAS ATIVAS */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 mb-7">

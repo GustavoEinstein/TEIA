@@ -85,5 +85,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=15s --start-period=60s --retries=5 \
     CMD curl -f http://localhost:8000/api/health/ || exit 1
 
-# Comando de inicialização via módulo Python (garante execução sem erro de PATH)
-CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120", "TCC_DjangoScrumKipo.wsgi:application"]
+# Comando de inicialização via módulo Python (gthread: 3 workers x 4 threads = 12 reqs simultâneas)
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--worker-class", "gthread", "--threads", "4", "--timeout", "120", "TCC_DjangoScrumKipo.wsgi:application"]

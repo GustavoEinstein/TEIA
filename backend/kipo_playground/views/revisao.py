@@ -108,6 +108,11 @@ from ..services.lgpd_report import (
 )
 from ..services.llm import get_llm_provider
 
+import hashlib
+import hmac
+
+from django.conf import settings
+
 from .helpers import adicionar_xp, enviar_email_notificacao_optin
 
 
@@ -330,4 +335,53 @@ def api_review_history(request):
         })
     
     return Response(lista)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@authentication_classes([])
+def api_internal_review_email(request):
+    """
+    Gancho interno exclusivo do teia-rust-gateway (rede privada Docker) para
+    disparar o e-mail anti-spam HTML+texto em background após revisão gravada em Rust.
+    """
+    expected = hashlib.sha256(f"teia-internal:{settings.SECRET_KEY}".encode("utf-8")).hexdigest()
+    provided = (request.headers.get("X-Internal-Gateway-Secret") or "").strip()
+    if not provided or not hmac.compare_digest(provided, expected):
+        return Response({"erro": "Acesso negado."}, status=403)
+
+    prod_id = request.data.get("producao_id")
+    aprovado = bool(request.data.get("aprovado"))
+    xp_aprovacao = int(request.data.get("xp_aprovacao") or 0)
+
+    try:
+        p = Producao.objects.select_related("user__profile").get(id=prod_id)
+    except Producao.DoesNotExist:
+        return Response({"erro": "Produção não encontrada."}, status=404)
+
+    if not p.user:
+        return Response({"enviado": False})
+
+    nome_autor = p.user.first_name.split()[0].title() if p.user.first_name else "Professor(a)"
+    if aprovado:
+        sent = enviar_email_notificacao_optin(
+            p.user,
+            'notif_email_revisao_producao',
+            f"Prática aprovada na Comunidade T.E.I.A: {p.titulo}",
+            f"Olá, {nome_autor}.\n\nSua prática '{p.titulo}' foi aprovada na revisão por pares e já está publicada na Comunidade T.E.I.A (+{xp_aprovacao} XP).\n\nObrigado por compartilhar sua experiência com outros professores.",
+            cta_label="Ver minha prática publicada",
+            cta_path=f"/dashboard/minha-producao/{p.id}",
+            titulo_card="Prática aprovada na Comunidade T.E.I.A",
+        )
+    else:
+        sent = enviar_email_notificacao_optin(
+            p.user,
+            'notif_email_revisao_producao',
+            f"Sugestões de melhoria na sua prática no T.E.I.A: {p.titulo}",
+            f"Olá, {nome_autor}.\n\nSua prática '{p.titulo}' recebeu um parecer na revisão por pares com sugestões de melhoria.\n\nAcesse a plataforma T.E.I.A para consultar os comentários dos revisores e reenviar quando desejar.",
+            cta_label="Ver parecer da revisão",
+            cta_path=f"/dashboard/minha-producao/{p.id}",
+            titulo_card="Sugestões de melhoria na revisão",
+        )
+    return Response({"enviado": bool(sent)})
 

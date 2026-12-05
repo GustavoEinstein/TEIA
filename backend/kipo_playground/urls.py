@@ -78,6 +78,7 @@ urlpatterns = [
     path('api/production/review-list/', views.api_list_review_queue, name='list_review_queue'),
     path('api/production/<int:pk>/review/', views.api_submit_review, name='submit_review'),
     path('api/production/history/', views.api_review_history, name='review_history'),
+    path('api/internal/review-email/', views.api_internal_review_email, name='internal_review_email'),
 
     # ============================================================================
     # 5. FEED PÚBLICO, POLÍTICA DE RETENÇÃO PÚBLICA E RANKING GLOBAL

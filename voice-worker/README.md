@@ -99,3 +99,13 @@ Para deixar o preenchimento dos campos e a geração de planos **~10x mais rápi
 3. Em `voice-worker/.env`, use `WHISPER_COMPUTE_TYPE=int8_float16` (assim o Whisper usa ~2,2 GB VRAM + `qwen2.5:7b` usa ~4,7 GB VRAM = ~6,9 GB total, cabendo juntos nos 8 GB da RTX 3050!).
 4. Reinicie o `iniciar_worker.bat`. **Nenhuma porta nova precisa ser aberta** — o próprio worker encaminha com segurança para o Ollama local via `VOICE_API_KEY`!
 
+---
+
+## Passo 6 — Iniciar tudo automaticamente após queda de luz (SEM precisar fazer login no Windows)
+
+1. Na pasta `voice-worker/`, clique com o botão direito em **`instalar_autostart_windows.ps1`** → **"Executar com PowerShell"** (como Administrador).
+   - Ele ativa o **Tailscale Unattended** (`tailscale set --unattended`) e cria duas tarefas `AtStartup` rodando como `SYSTEM` (**antes da tela de login**, com reinício automático e logs em `voice-worker/logs/`): `TEIA-Ollama-GPU` e `TEIA-Voice-Worker`.
+2. **Na BIOS/UEFI do PC Windows (1 única vez):** ative **`Restore on AC Power Loss → Power On`** para o computador ligar sozinho assim que a energia voltar.
+3. Para remover as tarefas no futuro, execute **`desinstalar_autostart_windows.ps1`** como Administrador.
+
+

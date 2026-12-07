@@ -85,7 +85,7 @@ pub async fn voice_status(
                 "llm_online": false,
                 "llm_model": null,
                 "max_audio_mb": state.config.voice_max_audio_mb,
-                "detail": "Worker de voz ainda não configurado no servidor (.env)."
+                "detail": "Serviço de voz não configurado no momento."
             })),
         )
             .into_response();
@@ -119,12 +119,10 @@ pub async fn voice_status(
                 .get("llm_online")
                 .and_then(|v| v.as_bool())
                 .unwrap_or(false);
-            let detail = if ready && llm_online {
-                "Voz GPU + LLM GPU prontos."
-            } else if ready {
-                "Voz GPU pronta (LLM usando servidor de fallback)."
+            let detail = if ready {
+                "Assistente de voz pronto para uso."
             } else {
-                "Modelo de voz ainda carregando na GPU."
+                "Assistente de voz inicializando. Aguarde alguns instantes."
             };
             json!({
                 "configured": true,
@@ -147,7 +145,7 @@ pub async fn voice_status(
                 "llm_online": false,
                 "llm_model": null,
                 "max_audio_mb": state.config.voice_max_audio_mb,
-                "detail": "Falha de autenticação com o worker de voz (verifique VOICE_API_KEY)."
+                "detail": "Serviço de voz temporariamente indisponível."
             })
         }
         _ => json!({
@@ -158,7 +156,7 @@ pub async fn voice_status(
             "llm_online": false,
             "llm_model": null,
             "max_audio_mb": state.config.voice_max_audio_mb,
-            "detail": "PC de transcrição em GPU está offline ou inacessível no momento."
+            "detail": "Assistente de voz temporariamente indisponível."
         }),
     };
 
@@ -319,14 +317,14 @@ pub async fn transcribe_audio(
         },
         Ok(r) if r.status() == StatusCode::PAYLOAD_TOO_LARGE => (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "erro": "O áudio excede o tamanho máximo aceito pelo worker de voz." })),
+            Json(json!({ "erro": "O áudio excede o limite máximo permitido." })),
         )
             .into_response(),
         Ok(r) if r.status() == StatusCode::SERVICE_UNAVAILABLE || r.status() == StatusCode::UNAUTHORIZED || r.status() == StatusCode::FORBIDDEN => {
             *state.voice_status_cache.write().await = None;
             (
                 StatusCode::SERVICE_UNAVAILABLE,
-                Json(json!({ "erro": "Serviço de voz em GPU temporariamente indisponível.", "offline": true })),
+                Json(json!({ "erro": "Assistente de voz temporariamente indisponível.", "offline": true })),
             )
                 .into_response()
         }
@@ -344,7 +342,7 @@ pub async fn transcribe_audio(
             (
                 StatusCode::SERVICE_UNAVAILABLE,
                 Json(json!({
-                    "erro": "O computador de transcrição por voz está offline no momento.",
+                    "erro": "Assistente de voz temporariamente indisponível.",
                     "offline": true
                 })),
             )

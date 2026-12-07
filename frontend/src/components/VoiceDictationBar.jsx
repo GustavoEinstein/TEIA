@@ -204,7 +204,6 @@ const VoiceDictationBar = ({
 
     try {
       const response = await api.post("api/production/transcribe-audio/", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
         timeout: 60000,
       })
 
@@ -406,7 +405,7 @@ const VoiceDictationBar = ({
             <ShieldCheck size={14} className="text-[#1565C0] dark:text-blue-400 shrink-0" />
             <span>
               {workerOffline
-                ? "Worker GPU offline (verifique o PC Windows)"
+                ? "Assistente de voz temporariamente indisponível"
                 : "Áudio descartado logo após transcrever (LGPD)"}
             </span>
           </div>
@@ -479,7 +478,7 @@ const VoiceDictationBar = ({
                 type="button"
                 onClick={handleConfirm}
                 className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
-                title="Finalizar e transcrever na GPU"
+                title="Finalizar e transcrever áudio"
               >
                 <Check size={16} />
                 <span>Transcrever</span>
@@ -501,12 +500,12 @@ const VoiceDictationBar = ({
         </div>
       )}
 
-      {/* Transcrevendo na RTX 3050 */}
+      {/* Transcrevendo áudio */}
       {phase === "transcribing" && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-[#F4F7FE] dark:bg-blue-950/30 px-4 py-3">
           <div className="flex items-center gap-2.5 text-sm font-bold text-[#1565C0] dark:text-blue-300">
             <Loader2 size={18} className="animate-spin" />
-            <span>Transcrevendo áudio com Whisper Large v3 Turbo na GPU...</span>
+            <span>Transcrevendo seu áudio com a IA do T.E.I.A...</span>
           </div>
           <Sparkles size={16} className="text-[#1565C0] dark:text-blue-400 shrink-0" />
         </div>

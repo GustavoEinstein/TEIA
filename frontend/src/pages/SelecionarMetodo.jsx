@@ -252,8 +252,8 @@ const SelecionarMetodo = () => {
                   Catalogação por Voz
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-                  Dite sua prática pedagógica pelo microfone para transcrição em GPU dedicada
-                  (Whisper Large v3 Turbo) e estruture automaticamente com a IA do T.E.I.A.
+                  Conte como foi a sua aula falando pelo microfone — a IA do T.E.I.A transcreve
+                  o relato e organiza automaticamente os campos pedagógicos e a BNCC para sua revisão.
                 </p>
               </div>
 

@@ -132,7 +132,7 @@ def check_voice_worker_status(force_refresh: bool = False) -> dict[str, Any]:
             "model": None,
             "device": None,
             "max_audio_mb": max_mb,
-            "detail": "Worker de voz ainda não configurado no servidor (.env).",
+            "detail": "Serviço de voz não configurado no momento.",
         }
 
     if not force_refresh:
@@ -153,9 +153,9 @@ def check_voice_worker_status(force_refresh: bool = False) -> dict[str, Any]:
             llm_online = bool(payload.get("llm_online", False))
             llm_model = payload.get("llm_model")
             detail_msg = (
-                "Voz GPU + LLM GPU prontos."
-                if (ready and llm_online)
-                else ("Voz GPU pronta (LLM usando servidor de fallback)." if ready else "Modelo de voz ainda carregando na GPU.")
+                "Assistente de voz pronto para uso."
+                if ready
+                else "Assistente de voz inicializando. Aguarde alguns instantes."
             )
             result = {
                 "configured": True,
@@ -175,7 +175,7 @@ def check_voice_worker_status(force_refresh: bool = False) -> dict[str, Any]:
                 "model": None,
                 "device": None,
                 "max_audio_mb": max_mb,
-                "detail": "Falha de autenticação com o worker de voz (verifique VOICE_API_KEY).",
+                "detail": "Serviço de voz temporariamente indisponível.",
             }
         else:
             result = {
@@ -184,7 +184,7 @@ def check_voice_worker_status(force_refresh: bool = False) -> dict[str, Any]:
                 "model": None,
                 "device": None,
                 "max_audio_mb": max_mb,
-                "detail": f"Worker de voz retornou status HTTP {resp.status_code}.",
+                "detail": "Assistente de voz temporariamente indisponível.",
             }
     except requests.RequestException:
         result = {
@@ -193,7 +193,7 @@ def check_voice_worker_status(force_refresh: bool = False) -> dict[str, Any]:
             "model": None,
             "device": None,
             "max_audio_mb": max_mb,
-            "detail": "PC de transcrição em GPU está offline ou inacessível no momento.",
+            "detail": "Assistente de voz temporariamente indisponível.",
         }
 
     cache.set(VOICE_STATUS_CACHE_KEY, result, VOICE_STATUS_CACHE_TTL)
@@ -232,13 +232,13 @@ def transcribe_audio_remote(
         logger.warning("Timeout ao transcrever áudio no worker remoto: %s", exc)
         cache.delete(VOICE_STATUS_CACHE_KEY)
         raise VoiceServiceUnavailable(
-            "O computador de transcrição demorou para responder. Verifique se o worker está ativo ou tente um áudio mais curto."
+            "O processamento do áudio demorou mais que o esperado. Tente gravar um trecho mais curto."
         ) from exc
     except requests.ConnectionError as exc:
         logger.warning("Worker de voz inacessível: %s", exc)
         cache.delete(VOICE_STATUS_CACHE_KEY)
         raise VoiceServiceUnavailable(
-            "O computador de transcrição por voz está offline no momento."
+            "Assistente de voz temporariamente indisponível."
         ) from exc
     except requests.RequestException as exc:
         logger.warning("Erro de rede ao contatar worker de voz: %s", exc)
@@ -265,14 +265,14 @@ def transcribe_audio_remote(
     if resp.status_code in (401, 403):
         logger.error("Worker de voz rejeitou VOICE_API_KEY (HTTP %s).", resp.status_code)
         raise VoiceServiceUnavailable(
-            "Erro de autenticação entre o servidor T.E.I.A e o worker de voz."
+            "Assistente de voz temporariamente indisponível."
         )
 
     if resp.status_code == 413:
-        raise VoiceValidationError("O áudio excede o tamanho máximo aceito pelo worker de voz.")
+        raise VoiceValidationError("O áudio excede o limite máximo permitido.")
 
     if resp.status_code == 503:
-        raise VoiceServiceUnavailable("O modelo de voz ainda está carregando na GPU. Aguarde alguns segundos.")
+        raise VoiceServiceUnavailable("O assistente de voz está inicializando. Aguarde alguns segundos e tente novamente.")
 
     detail = ""
     try:

@@ -330,7 +330,6 @@ const CatalogacaoVoz = () => {
       setStage("transcribing")
       setErrorMsg("")
 
-      let voiceSeconds = null
       try {
         const ext = extensionFromMime(mime)
         const formData = new FormData()
@@ -338,12 +337,10 @@ const CatalogacaoVoz = () => {
         formData.append("language", "pt")
 
         const tResp = await api.post("api/production/transcribe-audio/", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
           timeout: 60000,
         })
 
         const newPiece = (tResp.data?.text || "").trim()
-        voiceSeconds = tResp.data?.processing_seconds ?? null
 
         if (!newPiece) {
           setErrorMsg("Não conseguimos ouvir com clareza esse trecho. Sem problemas — toque no microfone e tente falar um pouco mais perto.")
@@ -376,10 +373,7 @@ const CatalogacaoVoz = () => {
         }
 
         setTelemetry({
-          voiceSeconds,
-          llmSeconds: eResp.data?.processing_seconds ?? null,
-          llmBackend: eResp.data?.llm_backend || eResp.data?.source || "llm",
-          model: eResp.data?.model || "",
+          ready: true,
         })
       } catch (err) {
         const respData = err?.response?.data || {}
@@ -621,26 +615,17 @@ const CatalogacaoVoz = () => {
   }
 
   const bnccList = parseBnccLines(fields.bncc)
+  const bnccCompList = parseBnccLines(fields.bncc_computacao)
   const isVoiceOnline = Boolean(workerStatus?.online)
-  const isLlmGpuOnline = Boolean(workerStatus?.llm_online)
   const isBusy = stage === "transcribing" || stage === "structuring"
   const waveMode = stage === "listening" ? "listening" : isBusy ? "processing" : "idle"
 
-  // Tooltip técnico discreto (visível apenas ao passar o mouse, sem poluir a visão docente)
-  const techTooltip = isVoiceOnline
-    ? isLlmGpuOnline
-      ? `Diagnóstico: Voz GPU (${workerStatus?.model || "whisper"}) + IA GPU (${workerStatus?.llm_model || "ollama"})`
-      : `Diagnóstico: Voz GPU (${workerStatus?.model || "whisper"}) + IA Servidor (fallback)`
-    : workerStatus?.detail || "Serviço de voz offline"
+  const statusTooltip = isVoiceOnline
+    ? "Assistente de voz ativo e pronto para ouvir seu relato."
+    : "Assistente de voz temporariamente indisponível. Tente atualizar em alguns instantes."
 
   const telemetryTooltip = telemetry
-    ? `Diagnóstico: Voz ${telemetry.voiceSeconds ?? "-"}s · IA ${telemetry.llmSeconds ?? "-"}s (${
-        telemetry.llmBackend === "gpu_remota"
-          ? "RTX 3050"
-          : telemetry.llmBackend === "servidor_local"
-            ? "Servidor"
-            : telemetry.llmBackend
-      })`
+    ? "Relato transcrito e organizado automaticamente pela IA do T.E.I.A."
     : ""
 
   const processingSteps = [
@@ -663,6 +648,10 @@ const CatalogacaoVoz = () => {
           </button>
 
           <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-[#1565C0] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
+              Beta
+            </span>
+
             <span
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${
                 checkingStatus
@@ -671,7 +660,7 @@ const CatalogacaoVoz = () => {
                     ? "bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/90 dark:border-emerald-800/60"
                     : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60"
               }`}
-              title={techTooltip}
+              title={statusTooltip}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
@@ -715,9 +704,14 @@ const CatalogacaoVoz = () => {
           />
 
           <div className="relative z-10 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#F4F7FE] dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 mb-3">
-              <HeartHandshake size={13} /> Assistente de Relato T.E.I.A
-            </span>
+            <div className="inline-flex items-center justify-center gap-2 mb-3 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#F4F7FE] dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
+                <HeartHandshake size={13} /> Assistente de Voz T.E.I.A
+              </span>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+                Versão Beta
+              </span>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               {stage === "listening"
                 ? "Estou te ouvindo, professor"
@@ -1014,6 +1008,26 @@ const CatalogacaoVoz = () => {
                         <div key={idx} className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                           {item.codigo && (
                             <span className="inline-block font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-[#1565C0] dark:text-blue-300 border border-blue-200 dark:border-blue-800 mr-2">
+                              {item.codigo}
+                            </span>
+                          )}
+                          <span>{item.descricao}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {bnccCompList.length > 0 && (
+                  <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-900/60 p-4 space-y-2.5">
+                    <p className="text-[11px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                      <Target size={13} /> BNCC Computação
+                    </p>
+                    <div className="space-y-2">
+                      {bnccCompList.map((item, idx) => (
+                        <div key={idx} className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                          {item.codigo && (
+                            <span className="inline-block font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mr-2">
                               {item.codigo}
                             </span>
                           )}

@@ -114,7 +114,8 @@ const FormularioManual = () => {
   })
 
   const [customResource, setCustomResource] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submittingMode, setSubmittingMode] = useState(null)
+  const isSubmitting = submittingMode !== null
   const [autoSaveTime, setAutoSaveTime] = useState(null)
 
   // Lógica de exibição do campo de Computação
@@ -164,8 +165,27 @@ const FormularioManual = () => {
   }, [baseDataInfo, initialDataInfo])
 
   useEffect(() => {
+    // Não sobrescreve rascunho manual do navegador quando o formulário foi aberto via Releitura ou IA Assistida
+    if (baseDataInfo || initialDataInfo) return
+
     const { arquivo: _arquivo, ...dataToSave } = formData
-    if (dataToSave.titulo || dataToSave.experiencia || dataToSave.bncc) {
+    const hasAnyContent = Boolean(
+      dataToSave.titulo ||
+        dataToSave.nivel ||
+        dataToSave.categoria ||
+        dataToSave.modelo_ia ||
+        dataToSave.prompts_ia ||
+        dataToSave.bncc ||
+        dataToSave.bncc_computacao ||
+        dataToSave.metodologia ||
+        dataToSave.duracao ||
+        dataToSave.experiencia ||
+        dataToSave.resultados ||
+        dataToSave.link_material ||
+        (Array.isArray(dataToSave.recursos) && dataToSave.recursos.length > 0),
+    )
+
+    if (hasAnyContent) {
       const timer = setTimeout(() => {
         try {
           localStorage.setItem(
@@ -184,7 +204,7 @@ const FormularioManual = () => {
       }, 600)
       return () => clearTimeout(timer)
     }
-  }, [formData])
+  }, [formData, baseDataInfo, initialDataInfo])
 
   const RECURSOS_COMUNS = [
     "Projetor",
@@ -243,13 +263,13 @@ const FormularioManual = () => {
       )
       return
     }
-    setIsSubmitting(true)
+    setSubmittingMode(isDraft ? "draft" : "submit")
     try {
       const url = "api/production/create/"
       const dataToSend = new FormData()
 
-      dataToSend.append("is_draft", isDraft)
-      dataToSend.append("anonimo", formData.anonimo)
+      dataToSend.append("is_draft", String(isDraft))
+      dataToSend.append("anonimo", String(formData.anonimo))
 
       Object.keys(formData).forEach((key) => {
         if (key === "recursos") {
@@ -259,7 +279,7 @@ const FormularioManual = () => {
         } else if (key === "arquivo" && formData.arquivo) {
           dataToSend.append("arquivo", formData.arquivo)
         } else if (key === "nivel") {
-          dataToSend.append("nivel_ensino", formData.nivel)
+          dataToSend.append("nivel_ensino", formData.nivel || "")
         } else if (
           key !== "anonimo" &&
           formData[key] !== null &&
@@ -269,12 +289,10 @@ const FormularioManual = () => {
         }
       })
 
-      await api.post(url, dataToSend, {
-        headers: { "Content-Type": "multipart/form-data" },
-      })
+      await api.post(url, dataToSend)
       localStorage.removeItem("producao_autosave_draft")
 
-      Swal.fire({
+      await Swal.fire({
         icon: "success",
         title: isDraft ? "Rascunho Salvo!" : "Prática Enviada!",
         confirmButtonColor: "#1565C0",
@@ -284,11 +302,12 @@ const FormularioManual = () => {
       console.error(error)
       Swal.fire(
         "Erro",
-        "Ocorreu um problema ao salvar. Verifique se os dados estão corretos.",
+        error.response?.data?.erro ||
+          "Ocorreu um problema ao salvar. Verifique se os dados estão corretos.",
         "error",
       )
     } finally {
-      setIsSubmitting(false)
+      setSubmittingMode(null)
     }
   }
 
@@ -375,6 +394,26 @@ const FormularioManual = () => {
                 onClick={() => {
                   localStorage.removeItem("producao_autosave_draft")
                   setAutoSaveTime(null)
+                  setFormData({
+                    titulo: "",
+                    disciplina: storedDisc !== "Outra" ? storedDisc : "Geral",
+                    nivel: "",
+                    modelo_ia: "",
+                    prompts_ia: "",
+                    categoria: "",
+                    bncc: "",
+                    bncc_computacao: "",
+                    metodologia: "",
+                    duracao: "",
+                    recursos: [],
+                    experiencia: "",
+                    resultados: "",
+                    arquivo: null,
+                    producao_base: "",
+                    link_material: "",
+                    anonimo: true,
+                  })
+                  if (!isProfessorComputacao) setMostrarCampoComp(false)
                 }}
                 className="text-emerald-800 dark:text-emerald-200 underline bg-transparent border-none cursor-pointer font-bold"
               >
@@ -738,18 +777,23 @@ const FormularioManual = () => {
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleSubmit(true)}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition-colors"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-70"
                 >
-                  <Save size={16} /> Salvar como Rascunho
+                  <Save size={16} />{" "}
+                  {submittingMode === "draft"
+                    ? "Salvando rascunho..."
+                    : "Salvar como Rascunho"}
                 </button>
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleSubmit(false)}
-                  className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-bold text-white bg-[#1565C0] hover:bg-blue-700 transition-colors border-none cursor-pointer"
+                  className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-bold text-white bg-[#1565C0] hover:bg-blue-700 transition-colors border-none cursor-pointer disabled:opacity-70"
                 >
                   <Send size={16} />{" "}
-                  {isSubmitting ? "Enviando..." : "Enviar Prática"}
+                  {submittingMode === "submit"
+                    ? "Enviando..."
+                    : "Enviar Prática"}
                 </button>
               </div>
             </div>

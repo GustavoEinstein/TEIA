@@ -389,6 +389,7 @@ def api_get_production_details(request, pk):
         # Só envia o nome do autor se a prática estiver APROVADA, exibir_autor=True, não anonimizada e fora do limbo
         nome_autor_final = p.get_nome_autor_exibicao()
         mostrar_autor = bool(nome_autor_final)
+        exibir_autor_resp = bool(p.exibir_autor) if is_dono else mostrar_autor
 
         data = {
             'id': p.id,
@@ -412,8 +413,8 @@ def api_get_production_details(request, pk):
             
             # --- LÓGICA DE AUTORIA ESTRITA ---
             'autor': nome_autor_final,
-            'exibir_autor': mostrar_autor,
-            'anonimo': not mostrar_autor,
+            'exibir_autor': exibir_autor_resp,
+            'anonimo': not exibir_autor_resp,
             
             'is_dono': is_dono,
             'is_admin': is_admin,
@@ -473,9 +474,16 @@ def api_update_production(request, pk):
             exibir_autor_val = data.get('exibir_autor')
             p.exibir_autor = str(exibir_autor_val).strip().lower() in ['true', '1', 't', 'y', 'yes']
 
-        recursos_input = data.getlist('recursos') if hasattr(data, 'getlist') else data.get('recursos')
-        if recursos_input:
-            p.recursos = ", ".join(recursos_input) if isinstance(recursos_input, list) else str(recursos_input)
+        if 'recursos' in data:
+            recursos_input = data.getlist('recursos') if hasattr(data, 'getlist') else data.get('recursos')
+            if isinstance(recursos_input, list):
+                p.recursos = ", ".join(r.strip() for r in recursos_input if str(r).strip())
+            else:
+                p.recursos = str(recursos_input or '').strip()
+
+        remover_arquivo_val = data.get('remover_arquivo')
+        if str(remover_arquivo_val).strip().lower() in ['true', '1', 't', 'y', 'yes', 'on']:
+            p.arquivo = ''
 
         novo_arquivo = request.FILES.get('arquivo')
         if novo_arquivo:
@@ -486,10 +494,10 @@ def api_update_production(request, pk):
             p.arquivo = novo_arquivo
 
         is_draft_val = data.get('is_draft')
-        is_draft = str(is_draft_val).strip().lower() in ['true', '1', 't', 'y', 'yes']
-        
+        is_draft = str(is_draft_val).strip().lower() in ['true', '1', 't', 'y', 'yes', 'on']
+
         if is_draft:
-            p.status = 'Rascunho'
+            p.status = 'Correção solicitada' if p.status == 'Correção solicitada' else 'Rascunho'
         else:
             p.status = 'Em revisão'
             p.avaliacoes.all().delete()

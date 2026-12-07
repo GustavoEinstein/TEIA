@@ -718,6 +718,13 @@ pub async fn update_production(
     }
 
     let mut arquivo_rel: String = r.try_get::<Option<String>, _>("arquivo").ok().flatten().unwrap_or_default();
+    let remover_arquivo = payload
+        .get_str("remover_arquivo")
+        .map(parse_bool_str)
+        .unwrap_or(false);
+    if remover_arquivo {
+        arquivo_rel.clear();
+    }
     if let Some(file) = payload.files.remove("arquivo") {
         match validate_and_save_file(&state, file, "producoes", "arquivo", false).await {
             Ok(rel) => arquivo_rel = rel,
@@ -788,9 +795,9 @@ pub async fn update_production(
         exibir_autor = parse_bool_str(ex);
     }
 
-    let recursos_vals = payload.get_all("recursos");
-    let recursos = if !recursos_vals.is_empty() && recursos_vals.iter().any(|s| !s.trim().is_empty()) {
-        recursos_vals
+    let recursos = if payload.has_key("recursos") {
+        payload
+            .get_all("recursos")
             .into_iter()
             .filter(|s| !s.trim().is_empty())
             .collect::<Vec<_>>()
@@ -800,7 +807,15 @@ pub async fn update_production(
     };
 
     let is_draft = payload.get_str("is_draft").map(parse_bool_str).unwrap_or(false);
-    let novo_status = if is_draft { "Rascunho" } else { "Em revisão" };
+    let novo_status = if is_draft {
+        if current_status == "Correção solicitada" {
+            "Correção solicitada"
+        } else {
+            "Rascunho"
+        }
+    } else {
+        "Em revisão"
+    };
 
     let mut tx = match state.db.begin().await {
         Ok(t) => t,

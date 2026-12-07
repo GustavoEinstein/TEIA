@@ -782,6 +782,71 @@ class TeiaProductAndSQLiteTests(TestCase):
             ).exists()
         )
 
+    def test_draft_lifecycle_preserves_authorship_clears_fields_and_keeps_correction_status(self):
+        """Rascunho preserva autoria para o dono, permite limpar recursos/campos e preserva Correção solicitada."""
+        self._auth_as(self.autor)
+        r_create = self.client.post(
+            '/api/production/create/',
+            {
+                'is_draft': 'true',
+                'anonimo': 'false',
+                'titulo': 'Rascunho Assinado',
+                'disciplina': 'Matemática',
+                'nivel_ensino': 'Ensino Médio',
+                'categoria': 'Plano de Aula',
+                'bncc': 'EM13MAT101',
+                'bncc_computacao': 'EM13CO01',
+                'recursos': 'Projetor, Tablets',
+                'link_material': 'https://example.com/material',
+            },
+            format='multipart',
+        )
+        self.assertEqual(r_create.status_code, 201)
+        pid = r_create.data['id']
+
+        # Dono vê sua preferência de autoria (exibir_autor=True), mantendo autor=None até aprovação
+        r_det = self.client.get(f'/api/production/{pid}/')
+        self.assertEqual(r_det.status_code, 200)
+        self.assertEqual(r_det.data['status'], 'Rascunho')
+        self.assertTrue(r_det.data['exibir_autor'])
+        self.assertFalse(r_det.data['anonimo'])
+        self.assertIsNone(r_det.data['autor'])
+        self.assertEqual(r_det.data['bncc_computacao'], 'EM13CO01')
+
+        # Limpar recursos e link_material e atualizar bncc_computacao
+        r_upd = self.client.put(
+            f'/api/production/{pid}/update/',
+            {
+                'is_draft': 'true',
+                'anonimo': 'false',
+                'titulo': 'Rascunho Editado',
+                'bncc_computacao': '',
+                'recursos': '',
+                'link_material': '',
+            },
+            format='multipart',
+        )
+        self.assertEqual(r_upd.status_code, 200)
+        r_det2 = self.client.get(f'/api/production/{pid}/')
+        self.assertEqual(r_det2.data['recursos'], [])
+        self.assertEqual(r_det2.data['link_material'], '')
+        self.assertEqual(r_det2.data['bncc_computacao'], '')
+        self.assertTrue(r_det2.data['exibir_autor'])
+
+        # Salvar progresso em "Correção solicitada" mantém status "Correção solicitada"
+        prod = Producao.objects.get(id=pid)
+        prod.status = 'Correção solicitada'
+        prod.save(update_fields=['status'])
+        r_wip = self.client.put(
+            f'/api/production/{pid}/update/',
+            {'is_draft': 'true', 'titulo': 'Correção em progresso'},
+            format='multipart',
+        )
+        self.assertEqual(r_wip.status_code, 200)
+        prod.refresh_from_db()
+        self.assertEqual(prod.status, 'Correção solicitada')
+
+
 
 
 

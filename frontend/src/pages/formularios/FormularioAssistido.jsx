@@ -52,8 +52,23 @@ const CatalogarAssistido = () => {
       return ""
     }
   })
-  const [materia, setMateria] = useState("")
-  const [ano, setAno] = useState("")
+  const [materia, setMateria] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("teia_assistido_draft") || "null")
+      return saved?.materia || ""
+    } catch {
+      return ""
+    }
+  })
+  const [ano, setAno] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("teia_assistido_draft") || "null")
+      return saved?.ano || ""
+    } catch {
+      return ""
+    }
+  })
+  const prevEtapaRef = useRef(etapa)
 
   // Estados de controle e resposta
   const [loading, setLoading] = useState(false)
@@ -125,8 +140,11 @@ const CatalogarAssistido = () => {
   const opcoesAno = etapa ? anosPorEtapa[etapa] || [] : []
 
   useEffect(() => {
-    setAno("")
-    setMateria("")
+    if (prevEtapaRef.current !== etapa) {
+      prevEtapaRef.current = etapa
+      setAno("")
+      setMateria("")
+    }
   }, [etapa])
 
   // Auto-save do prompt no navegador para não perder texto em quedas de conexão
@@ -306,6 +324,7 @@ const CatalogarAssistido = () => {
       prompts_ia: planoGerado.prompts_ia || promptTexto,
     }
 
+    localStorage.removeItem("teia_assistido_draft")
     navigate("/dashboard/catalogar/manual", {
       state: { initialData: catalogedData },
     })
@@ -530,9 +549,25 @@ const CatalogarAssistido = () => {
                 </div>
               )}
               {draftSavedAt && (
-                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1.5 flex items-center gap-1.5">
-                  <CheckCircle2 size={13} /> Rascunho salvo automaticamente às {draftSavedAt}
-                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 size={13} /> Rascunho salvo automaticamente às {draftSavedAt}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem("teia_assistido_draft")
+                      setPromptTexto("")
+                      setEtapa("")
+                      setMateria("")
+                      setAno("")
+                      setDraftSavedAt(null)
+                    }}
+                    className="underline text-emerald-700 dark:text-emerald-300 bg-transparent border-none cursor-pointer font-bold"
+                  >
+                    Limpar rascunho
+                  </button>
+                </div>
               )}
 
               {error && (

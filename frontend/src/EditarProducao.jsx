@@ -26,6 +26,9 @@ import {
   Sparkles,
   GitMerge,
   ExternalLink,
+  AlertCircle,
+  Trash2,
+  Cpu,
 } from "lucide-react"
 
 const EditarProducao = () => {
@@ -33,11 +36,12 @@ const EditarProducao = () => {
   const navigate = useNavigate()
 
   const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
+  const [submittingMode, setSubmittingMode] = useState(null)
+  const submitting = submittingMode !== null
   const [customResource, setCustomResource] = useState("")
 
   const RECURSOS_COMUNS = [
-    "Projetor / Datashow",
+    "Projetor",
     "Internet / Wi-Fi",
     "Celulares (BYOD)",
     "Laboratório de Informática",
@@ -56,6 +60,7 @@ const EditarProducao = () => {
     prompts_ia: "",
     categoria: "",
     bncc: "",
+    bncc_computacao: "",
     metodologia: "",
     duracao: "",
     recursos: [],
@@ -67,8 +72,16 @@ const EditarProducao = () => {
   })
 
   const [existingFile, setExistingFile] = useState(null)
-  const [isDraftStatus, setIsDraftStatus] = useState(false)
+  const [removeExistingFile, setRemoveExistingFile] = useState(false)
+  const [mostrarCampoComp, setMostrarCampoComp] = useState(false)
+  const [statusProducao, setStatusProducao] = useState("Rascunho")
+  const [feedbackRevisor, setFeedbackRevisor] = useState(null)
   const [producaoBase, setProducaoBase] = useState(null)
+
+  const isDraftStatus = statusProducao === "Rascunho"
+  const isCorrectionStatus = statusProducao === "Correção solicitada"
+  const isProfessorComputacao =
+    (formData.disciplina || "").toLowerCase() === "computação"
 
   useEffect(() => {
     const loadData = async () => {
@@ -85,19 +98,25 @@ const EditarProducao = () => {
           recursosArray = d.recursos
         }
 
-        setIsDraftStatus(
-          d.status === "Rascunho" || d.status === "Correção solicitada",
-        )
+        setStatusProducao(d.status || "Rascunho")
+        setFeedbackRevisor(d.feedback_texto || null)
         setProducaoBase(d.producao_base || null)
+
+        const discAtual = d.disciplina || ""
+        const bnccCompAtual = d.bncc_computacao || ""
+        setMostrarCampoComp(
+          discAtual.toLowerCase() === "computação" || Boolean(bnccCompAtual),
+        )
 
         setFormData({
           titulo: d.titulo || "",
-          disciplina: d.disciplina || "",
+          disciplina: discAtual,
           nivel: d.nivel || "",
           modelo_ia: d.modelo_ia || "",
           prompts_ia: d.prompts_ia || "",
           categoria: d.categoria || "",
           bncc: d.bncc || "",
+          bncc_computacao: bnccCompAtual,
           metodologia: d.metodologia || "",
           duracao: d.duracao || "",
           recursos: recursosArray,
@@ -109,6 +128,7 @@ const EditarProducao = () => {
         })
 
         if (d.arquivo) setExistingFile(d.arquivo)
+        setRemoveExistingFile(false)
       } catch {
         Swal.fire("Erro", "Erro ao carregar dados da produção.", "error")
         navigate("/dashboard/minhas-producoes")
@@ -121,8 +141,21 @@ const EditarProducao = () => {
 
   const handleChange = (e) =>
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  const handleFileChange = (e) =>
-    setFormData((prev) => ({ ...prev, arquivo: e.target.files[0] }))
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0] || null
+    if (file) {
+      setRemoveExistingFile(false)
+      setFormData((prev) => ({ ...prev, arquivo: file }))
+    }
+  }
+
+  const handleToggleComp = () => {
+    if (!isProfessorComputacao) {
+      const next = !mostrarCampoComp
+      setMostrarCampoComp(next)
+      if (!next) setFormData((prev) => ({ ...prev, bncc_computacao: "" }))
+    }
+  }
 
   const toggleRecurso = (recurso) => {
     setFormData((prev) => {
@@ -166,40 +199,61 @@ const EditarProducao = () => {
       return
     }
 
-    setSubmitting(true)
+    setSubmittingMode(isDraft ? "draft" : "submit")
     const dataToSend = new FormData()
-    dataToSend.append("is_draft", isDraft)
-    dataToSend.append("anonimo", formData.anonimo) // Envia a flag
-    Object.keys(formData).forEach((key) => {
-      if (key === "recursos") {
-        formData.recursos.forEach((r) => dataToSend.append("recursos", r))
-      } else if (key === "arquivo") {
-        if (formData.arquivo) dataToSend.append("arquivo", formData.arquivo)
-      } else if (key === "nivel") {
-        dataToSend.append("nivel_ensino", formData.nivel)
-      } else if (
-        key !== "anonimo" &&
-        formData[key] !== null &&
-        formData[key] !== ""
-      ) {
-        dataToSend.append(key, formData[key])
-      }
-    })
+    dataToSend.append("is_draft", String(isDraft))
+    dataToSend.append("anonimo", String(formData.anonimo))
+    if (removeExistingFile && !formData.arquivo) {
+      dataToSend.append("remover_arquivo", "true")
+    }
+
+    // Envia todos os campos editáveis (mesmo vazios) para permitir limpar valores salvos no rascunho
+    dataToSend.append("titulo", formData.titulo || "")
+    dataToSend.append("disciplina", formData.disciplina || "")
+    dataToSend.append("nivel_ensino", formData.nivel || "")
+    dataToSend.append("modelo_ia", formData.modelo_ia || "")
+    dataToSend.append("prompts_ia", formData.prompts_ia || "")
+    dataToSend.append("categoria", formData.categoria || "")
+    dataToSend.append("bncc", formData.bncc || "")
+    dataToSend.append("bncc_computacao", formData.bncc_computacao || "")
+    dataToSend.append("metodologia", formData.metodologia || "")
+    dataToSend.append("duracao", formData.duracao || "")
+    dataToSend.append("experiencia", formData.experiencia || "")
+    dataToSend.append("resultados", formData.resultados || "")
+    dataToSend.append("link_material", formData.link_material || "")
+
+    if (formData.recursos.length > 0) {
+      formData.recursos.forEach((r) => dataToSend.append("recursos", r))
+    } else {
+      dataToSend.append("recursos", "")
+    }
+
+    if (formData.arquivo) {
+      dataToSend.append("arquivo", formData.arquivo)
+    }
 
     try {
-      await api.put(`api/production/${id}/update/`, dataToSend, {
-        headers: { "Content-Type": "multipart/form-data" },
-      })
-      Swal.fire({
+      await api.put(`api/production/${id}/update/`, dataToSend)
+      await Swal.fire({
         icon: "success",
-        title: isDraft ? "Alterações Salvas!" : "Prática Reenviada!",
+        title: isDraft
+          ? isDraftStatus
+            ? "Rascunho Salvo!"
+            : "Alterações Salvas!"
+          : isDraftStatus
+            ? "Prática Enviada para Revisão!"
+            : "Prática Reenviada!",
         confirmButtonColor: "#1565C0",
       })
       navigate("/dashboard/minhas-producoes")
-    } catch {
-      Swal.fire("Erro", "Erro ao atualizar produção.", "error")
+    } catch (err) {
+      Swal.fire(
+        "Erro",
+        err.response?.data?.erro || "Erro ao atualizar produção.",
+        "error",
+      )
     } finally {
-      setSubmitting(false)
+      setSubmittingMode(null)
     }
   }
 
@@ -231,18 +285,34 @@ const EditarProducao = () => {
           </button>
           <div className="text-left sm:text-right">
             <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {isDraftStatus ? "Continuar Editando" : "Editar Prática"}
+              {isDraftStatus ? "Continuar Editando Rascunho" : "Corrigir Prática"}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {isDraftStatus
-                ? "Termine de preencher seu rascunho."
-                : "Faça as correções solicitadas e reenvie."}
+                ? "Termine de preencher seu rascunho e envie quando estiver pronto."
+                : "Faça as correções solicitadas pelos revisores e reenvie."}
             </p>
           </div>
         </div>
 
         {/* Formulário */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10">
+          {/* Banner Feedback da Revisão (Correção solicitada) */}
+          {isCorrectionStatus && feedbackRevisor && (
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 p-5 rounded-xl mb-8 flex items-start gap-4">
+              <div className="bg-white dark:bg-slate-800 p-2.5 rounded-full shrink-0 shadow-sm border border-red-100 dark:border-red-800/60">
+                <AlertCircle size={22} className="text-red-600 dark:text-red-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-black text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">
+                  Feedback dos Revisores
+                </p>
+                <p className="text-sm text-red-900 dark:text-red-200 whitespace-pre-wrap leading-relaxed m-0">
+                  {feedbackRevisor}
+                </p>
+              </div>
+            </div>
+          )}
           {/* Banner Prática Inspirada / Adaptação */}
           {producaoBase && (
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 p-5 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -429,7 +499,7 @@ const EditarProducao = () => {
                           Novo: {formData.arquivo.name}
                         </span>
                       </>
-                    ) : existingFile ? (
+                    ) : existingFile && !removeExistingFile ? (
                       <>
                         <FileText
                           size={32}
@@ -448,12 +518,31 @@ const EditarProducao = () => {
                           />
                         </div>
                         <span className="text-sm font-bold text-[#1565C0] dark:text-blue-400">
-                          Substituir Arquivo
+                          {existingFile ? "Anexar Novo Arquivo" : "Carregar Arquivo"}
                         </span>
                       </>
                     )}
                   </label>
                 </div>
+                {existingFile && !removeExistingFile && !formData.arquivo && (
+                  <div className="flex items-center justify-between gap-2 mt-2 px-1">
+                    <a
+                      href={existingFile}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline truncate"
+                    >
+                      Ver arquivo atual
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setRemoveExistingFile(true)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-red-600 dark:text-red-400 hover:underline bg-transparent border-none cursor-pointer"
+                    >
+                      <Trash2 size={12} /> Remover anexo
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -479,16 +568,53 @@ const EditarProducao = () => {
               </h3>
 
               <div>
-                <label className={labelClass}>BNCC / Objetivos</label>
+                <label className={labelClass}>
+                  {isProfessorComputacao
+                    ? "Outros Objetivos (BNCC)"
+                    : "BNCC / Objetivos"}
+                </label>
                 <textarea
                   name="bncc"
                   value={formData.bncc}
                   onChange={handleChange}
-                  rows="2"
+                  rows="3"
                   className={inputClass}
                   placeholder="Cite os códigos e objetivos da BNCC relacionados..."
                 />
               </div>
+
+              {!isProfessorComputacao && (
+                <div
+                  onClick={handleToggleComp}
+                  className="flex items-center gap-3 p-4 rounded-xl cursor-pointer bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-slate-300 transition-colors"
+                >
+                  <input
+                    type="checkbox"
+                    checked={mostrarCampoComp}
+                    readOnly
+                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                  />
+                  <span className="font-bold text-sm text-slate-700 dark:text-slate-300">
+                    Esta prática possui interdisciplinaridade com Computação?
+                  </span>
+                </div>
+              )}
+
+              {mostrarCampoComp && (
+                <div>
+                  <label className={labelClass}>
+                    <Cpu size={14} /> BNCC Computação
+                  </label>
+                  <textarea
+                    name="bncc_computacao"
+                    value={formData.bncc_computacao}
+                    onChange={handleChange}
+                    rows="3"
+                    className={inputClass}
+                    placeholder="Habilidades de computação abordadas..."
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -638,32 +764,39 @@ const EditarProducao = () => {
 
               {/* Botões */}
               <div className="flex flex-col-reverse sm:flex-row justify-end gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-                {isDraftStatus && (
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => handleUpdate(true)}
-                    className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors"
-                  >
-                    <Save size={18} /> Salvar Alterações
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleUpdate(true)}
+                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-70"
+                >
+                  {submittingMode === "draft" ? (
+                    <Loader2 className="animate-spin" size={18} />
+                  ) : (
+                    <Save size={18} />
+                  )}
+                  {submittingMode === "draft"
+                    ? "Salvando..."
+                    : isDraftStatus
+                      ? "Salvar Rascunho"
+                      : "Salvar Alterações"}
+                </button>
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => handleUpdate(false)}
                   className="flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-[#1565C0] hover:bg-blue-700 transition-all shadow-md shadow-blue-500/20 disabled:opacity-70"
                 >
-                  {submitting ? (
+                  {submittingMode === "submit" ? (
                     <Loader2 className="animate-spin" size={18} />
                   ) : (
                     <Send size={18} />
                   )}
-                  {submitting
-                    ? " Enviando..."
+                  {submittingMode === "submit"
+                    ? "Enviando..."
                     : isDraftStatus
-                      ? " Enviar para Revisão"
-                      : " Salvar e Reenviar"}
+                      ? "Enviar para Revisão"
+                      : "Salvar e Reenviar"}
                 </button>
               </div>
             </div>

@@ -792,8 +792,9 @@ pub async fn get_production_details(
         Value::Null
     };
 
+    let raw_exibir_autor: bool = r.try_get("exibir_autor").unwrap_or(false);
     let nome_autor = author_display_name(
-        r.try_get("exibir_autor").unwrap_or(false),
+        raw_exibir_autor,
         &status,
         r.try_get("is_anonymized").unwrap_or(false),
         author_uid,
@@ -803,6 +804,8 @@ pub async fn get_production_details(
         &r.try_get::<String, _>("u_username").unwrap_or_default(),
     );
     let mostrar_autor = nome_autor.is_some();
+    // Para o próprio autor (edição de rascunho/correção), retorna a preferência salva sem vazar a revisores.
+    let exibir_autor_resp = if is_dono { raw_exibir_autor } else { mostrar_autor };
 
     let min_aprovacoes: i64 = sqlx::query_scalar::<_, i64>(
         "SELECT min_aprovacoes_revisao FROM kipo_playground_configuracaoxp WHERE id = 1",
@@ -873,8 +876,8 @@ pub async fn get_production_details(
             "data": fmt_br_date(&r.try_get::<String, _>("data_criacao").unwrap_or_default()),
             "status": status,
             "autor": nome_autor,
-            "exibir_autor": mostrar_autor,
-            "anonimo": !mostrar_autor,
+            "exibir_autor": exibir_autor_resp,
+            "anonimo": !exibir_autor_resp,
             "is_dono": is_dono,
             "is_admin": is_admin,
             "is_revisor": is_revisor_desta_pratica,

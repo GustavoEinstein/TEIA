@@ -1,115 +1,23 @@
 """Views do domínio: gamificacao."""
 
-import json
-import logging
-import os
-import re
-import traceback
-import requests
-
-from django.conf import settings
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import default_token_generator
-from django.core.cache import cache
-from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db.models import Count, Q
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
-from django.template.loader import render_to_string
 from django.utils import timezone
-from django.utils.encoding import force_bytes, force_str
-from django.utils.html import strip_tags
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-from django.views.decorators.csrf import csrf_exempt
-
-from rest_framework import status
-from rest_framework.decorators import (
-    api_view,
-    authentication_classes,
-    permission_classes,
-    throttle_classes,
-)
-from rest_framework.exceptions import APIException, AuthenticationFailed
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
-from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from rest_framework_simplejwt.serializers import (
-    TokenObtainPairSerializer,
-    TokenRefreshSerializer,
-)
-from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-
-from weasyprint import HTML
 
 from ..models import (
-    Avaliacao,
-    Comentario,
-    ConfiguracaoXP,
     Conquista,
     ConquistaUsuario,
     CuradoriaRanking,
-    CurtidaProducao,
-    DiarioOperacao,
-    Disciplina,
-    Escola,
-    FavoritoProducao,
-    LogAuditoriaLGPD,
-    NotaDiario,
     Notificacao,
-    PoliticaRetencao,
-    Producao,
     Profile,
     RegistroXP,
-    SolicitacaoExclusao,
-    Topico,
 )
-from ..security import (
-    ALLOWED_EXTENSIONS,
-    AICatalogThrottle,
-    AIPlannerThrottle,
-    PasswordResetConfirmThrottle,
-    PasswordResetRequestThrottle,
-    RegisterThrottle,
-    consume_password_reset_token,
-    get_ollama_url,
-    mask_email,
-    mask_phone,
-    sanitize_crm_data,
-    store_password_reset_token,
-    validate_file_upload,
-    validate_multiple_files,
-    validate_ollama_url,
-)
-from ..serializers import (
-    ConfiguracaoXPSerializer,
-    DisciplinaSerializer,
-    EscolaSerializer,
-    NotificacaoSerializer,
-    NotificationPreferencesSerializer,
-    ProducaoFeedItemSerializer,
-)
-from ..services.google_drive import get_drive_config_status
-from ..services.lgpd import (
-    APPROVED_STATUSES,
-    cancelar_exclusao_limbo,
-    colocar_conta_em_limbo,
-    executar_exclusao_definitiva,
-    executar_limpeza_retencao,
-    get_client_ip,
-    get_retention_policy,
-    processar_limbo_expirado,
-    registrar_auditoria_lgpd,
-)
-from ..services.lgpd_report import (
-    generate_and_upload_audit_report,
-    generate_lgpd_audit_pdf_and_json,
-)
-from ..services.llm import get_llm_provider
-
-from .helpers import adicionar_xp, enviar_email_notificacao_optin
+from ..services.lgpd import APPROVED_STATUSES
+from .helpers import adicionar_xp
 
 
 def _load_ranking_curadoria_map():

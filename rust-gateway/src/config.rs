@@ -20,6 +20,7 @@ pub struct AppConfig {
     pub local_llm_url: String,
     pub local_llm_model: String,
     pub bncc_dir: String,
+    pub media_dir: String,
     pub llm_provider: String,
     pub gemini_configured: bool,
     pub ollama_url: String,
@@ -88,6 +89,7 @@ impl AppConfig {
             .to_string();
         let local_llm_model = clean_env("LOCAL_LLM_MODEL", "qwen2.5:7b");
         let bncc_dir = clean_env("BNCC_DIR", "/app/bncc_fatiada");
+        let media_dir = clean_env("MEDIA_DIR", "/app/media");
         let llm_provider = clean_env("LLM_PROVIDER", "local").to_lowercase();
         let gemini_configured = !clean_env("GEMINI_API_KEY", "").is_empty();
         let raw_ollama = clean_env("OLLAMA_URL", "http://host.docker.internal:11434");
@@ -120,6 +122,7 @@ impl AppConfig {
             local_llm_url,
             local_llm_model,
             bncc_dir,
+            media_dir,
             llm_provider,
             gemini_configured,
             ollama_url,

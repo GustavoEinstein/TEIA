@@ -33,7 +33,7 @@ WORKDIR /app
 
 COPY --from=builder /build/target/release/teia-rust-gateway /usr/local/bin/teia-rust-gateway
 
-RUN mkdir -p /app/database /app/bncc_fatiada && \
+RUN mkdir -p /app/database /app/bncc_fatiada /app/media && \
     chown -R appuser:appgroup /app
 
 USER appuser

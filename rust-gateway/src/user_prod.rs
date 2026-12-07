@@ -16,7 +16,7 @@ use crate::{
     AppState,
 };
 
-fn progresso_proximo_nivel(pontos: i64) -> Value {
+pub(crate) fn progresso_proximo_nivel(pontos: i64) -> Value {
     let marcos: [i64; 5] = [0, 100, 400, 1000, 2500];
     let mut nivel_atual_idx = 0usize;
     for (i, &marco) in marcos.iter().enumerate() {

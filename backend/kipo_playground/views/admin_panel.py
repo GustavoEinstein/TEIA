@@ -1,114 +1,58 @@
 """Views do domínio: admin_panel."""
 
-import json
-import logging
 import os
-import re
-import traceback
-import requests
+import threading
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
-from django.core.mail import EmailMultiAlternatives, send_mail
+from django.db import close_old_connections
 from django.db.models import Count, Q
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
-from django.template.loader import render_to_string
 from django.utils import timezone
-from django.utils.encoding import force_bytes, force_str
-from django.utils.html import strip_tags
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-from django.views.decorators.csrf import csrf_exempt
-
 from rest_framework import status
-from rest_framework.decorators import (
-    api_view,
-    authentication_classes,
-    permission_classes,
-    throttle_classes,
-)
-from rest_framework.exceptions import APIException, AuthenticationFailed
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from rest_framework_simplejwt.serializers import (
-    TokenObtainPairSerializer,
-    TokenRefreshSerializer,
-)
-from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-
-from weasyprint import HTML
 
 from ..models import (
-    Avaliacao,
-    Comentario,
     ConfiguracaoXP,
-    Conquista,
-    ConquistaUsuario,
-    CurtidaProducao,
     DiarioOperacao,
     Disciplina,
     Escola,
-    FavoritoProducao,
-    LogAuditoriaLGPD,
     NotaDiario,
     Notificacao,
-    PoliticaRetencao,
     Producao,
     Profile,
-    RegistroXP,
-    SolicitacaoExclusao,
     Topico,
 )
-from ..security import (
-    ALLOWED_EXTENSIONS,
-    AICatalogThrottle,
-    AIPlannerThrottle,
-    PasswordResetConfirmThrottle,
-    PasswordResetRequestThrottle,
-    RegisterThrottle,
-    consume_password_reset_token,
-    get_ollama_url,
-    mask_email,
-    mask_phone,
-    sanitize_crm_data,
-    store_password_reset_token,
-    validate_file_upload,
-    validate_multiple_files,
-    validate_ollama_url,
-)
-from ..serializers import (
-    ConfiguracaoXPSerializer,
-    DisciplinaSerializer,
-    EscolaSerializer,
-    NotificacaoSerializer,
-    NotificationPreferencesSerializer,
-    ProducaoFeedItemSerializer,
-)
+from ..security import get_ollama_url, sanitize_crm_data, validate_file_upload
+from ..serializers import ConfiguracaoXPSerializer
 from ..services.google_drive import get_drive_config_status
-from ..services.lgpd import (
-    APPROVED_STATUSES,
-    cancelar_exclusao_limbo,
-    colocar_conta_em_limbo,
-    executar_exclusao_definitiva,
-    executar_limpeza_retencao,
-    get_client_ip,
-    get_retention_policy,
-    processar_limbo_expirado,
-    registrar_auditoria_lgpd,
-)
-from ..services.lgpd_report import (
-    generate_and_upload_audit_report,
-    generate_lgpd_audit_pdf_and_json,
-)
-from ..services.llm import get_llm_provider
+from ..services.lgpd import APPROVED_STATUSES, executar_exclusao_definitiva
+from .helpers import enviar_email_notificacao_optin
 
-from .helpers import adicionar_xp, enviar_email_notificacao_optin
+
+def _dispatch_emails_background(jobs):
+    """Envia e-mails opt-in em thread daemon para não travar aprovações em lote.
+    Em ambiente de testes (locmem), executa de forma síncrona para manter determinismo."""
+    if not jobs:
+        return
+    backend = str(getattr(settings, 'EMAIL_BACKEND', ''))
+    if 'locmem' in backend or 'dummy' in backend:
+        for fn, args, kwargs in jobs:
+            fn(*args, **kwargs)
+        return
+
+    def _worker():
+        try:
+            for fn, args, kwargs in jobs:
+                fn(*args, **kwargs)
+        finally:
+            close_old_connections()
+
+    threading.Thread(target=_worker, daemon=True, name='teia-bulk-email').start()
 
 
 def _serialize_approval_profile(p):
@@ -130,7 +74,7 @@ def _serialize_approval_profile(p):
     }
 
 
-def _apply_account_decision(user_target, acao, motivo=''):
+def _apply_account_decision(user_target, acao, motivo='', email_jobs=None):
     profile, _ = Profile.objects.get_or_create(user=user_target)
     profile.status_conta = acao
     profile.save(update_fields=['status_conta'])
@@ -140,6 +84,7 @@ def _apply_account_decision(user_target, acao, motivo=''):
         if user_target.first_name
         else user_target.username
     )
+    job = None
     if acao == 'Aprovado':
         Notificacao.objects.create(
             user=user_target,
@@ -147,26 +92,42 @@ def _apply_account_decision(user_target, acao, motivo=''):
             mensagem="Sua conta foi aprovada pela coordenação. Explore a comunidade, revise práticas e compartilhe seus planos de aula!",
             tipo='SISTEMA',
         )
-        enviar_email_notificacao_optin(
-            user_target,
-            'notif_email_aprovacao_conta',
-            "Sua conta na Comunidade T.E.I.A foi aprovada",
-            f"Olá, {nome_user}.\n\nSua conta na plataforma T.E.I.A (UnB) foi aprovada pela coordenação. Você já pode acessar a comunidade, catalogar suas práticas com IA e colaborar com outros docentes.",
-            cta_label="Acessar o T.E.I.A",
-            cta_path="/login",
-            titulo_card="Conta aprovada na Comunidade T.E.I.A",
+        job = (
+            enviar_email_notificacao_optin,
+            (
+                user_target,
+                'notif_email_aprovacao_conta',
+                "Sua conta na Comunidade T.E.I.A foi aprovada",
+                f"Olá, {nome_user}.\n\nSua conta na plataforma T.E.I.A (UnB) foi aprovada pela coordenação. Você já pode acessar a comunidade, catalogar suas práticas com IA e colaborar com outros docentes.",
+            ),
+            {
+                'cta_label': "Acessar o T.E.I.A",
+                'cta_path': "/login",
+                'titulo_card': "Conta aprovada na Comunidade T.E.I.A",
+            },
         )
     elif acao == 'Rejeitado':
         motivo_txt = f"\n\nMotivo informado pela coordenação: {motivo}" if motivo else ""
-        enviar_email_notificacao_optin(
-            user_target,
-            'notif_email_aprovacao_conta',
-            "Atualização sobre seu cadastro na Comunidade T.E.I.A",
-            f"Olá, {nome_user}.\n\nNo momento, sua solicitação de cadastro na plataforma T.E.I.A (UnB) não pôde ser aprovada.{motivo_txt}\n\nEm caso de dúvidas, responda a este e-mail para falar com a coordenação do projeto.",
-            cta_label="Visitar o T.E.I.A",
-            cta_path="/",
-            titulo_card="Atualização sobre seu cadastro",
+        job = (
+            enviar_email_notificacao_optin,
+            (
+                user_target,
+                'notif_email_aprovacao_conta',
+                "Atualização sobre seu cadastro na Comunidade T.E.I.A",
+                f"Olá, {nome_user}.\n\nNo momento, sua solicitação de cadastro na plataforma T.E.I.A (UnB) não pôde ser aprovada.{motivo_txt}\n\nEm caso de dúvidas, responda a este e-mail para falar com a coordenação do projeto.",
+            ),
+            {
+                'cta_label': "Visitar o T.E.I.A",
+                'cta_path': "/",
+                'titulo_card': "Atualização sobre seu cadastro",
+            },
         )
+
+    if job is not None:
+        if email_jobs is not None:
+            email_jobs.append(job)
+        else:
+            _dispatch_emails_background([job])
 
 
 @api_view(['GET'])
@@ -249,9 +210,11 @@ def api_bulk_approve_reject_users(request):
 
     targets = User.objects.filter(id__in=user_ids).select_related('profile')
     processados = 0
+    email_jobs = []
     for u in targets:
-        _apply_account_decision(u, acao, motivo=motivo)
+        _apply_account_decision(u, acao, motivo=motivo, email_jobs=email_jobs)
         processados += 1
+    _dispatch_emails_background(email_jobs)
 
     return Response({
         'mensagem': f"{processados} conta(s) marcada(s) como {acao.lower()} com sucesso.",
@@ -421,25 +384,35 @@ def api_admin_update_production_status(request, pk):
         if status_anterior != novo_status and novo_status in ('Aprovado', 'Correção solicitada'):
             nome_autor = prod.user.first_name.split()[0].title() if prod.user.first_name else "Professor(a)"
             if novo_status == 'Aprovado':
-                enviar_email_notificacao_optin(
-                    prod.user,
-                    'notif_email_revisao_producao',
-                    f"Prática aprovada na Comunidade T.E.I.A: {prod.titulo}",
-                    f"Olá, {nome_autor}.\n\nSua prática '{prod.titulo}' foi aprovada pela coordenação e já está publicada na Comunidade T.E.I.A.\n\nAcesse a plataforma para visualizar sua publicação.",
-                    cta_label="Ver minha prática",
-                    cta_path=f"/dashboard/minha-producao/{prod.id}",
-                    titulo_card="Sua prática foi aprovada",
-                )
+                _dispatch_emails_background([(
+                    enviar_email_notificacao_optin,
+                    (
+                        prod.user,
+                        'notif_email_revisao_producao',
+                        f"Prática aprovada na Comunidade T.E.I.A: {prod.titulo}",
+                        f"Olá, {nome_autor}.\n\nSua prática '{prod.titulo}' foi aprovada pela coordenação e já está publicada na Comunidade T.E.I.A.\n\nAcesse a plataforma para visualizar sua publicação.",
+                    ),
+                    {
+                        'cta_label': "Ver minha prática",
+                        'cta_path': f"/dashboard/minha-producao/{prod.id}",
+                        'titulo_card': "Sua prática foi aprovada",
+                    },
+                )])
             else:
-                enviar_email_notificacao_optin(
-                    prod.user,
-                    'notif_email_revisao_producao',
-                    f"Sugestões de ajuste na sua prática no T.E.I.A: {prod.titulo}",
-                    f"Olá, {nome_autor}.\n\nA coordenação atualizou o status da sua prática '{prod.titulo}' para 'Correção solicitada'.\n\nAcesse o T.E.I.A para revisar os detalhes e reenviar quando desejar.",
-                    cta_label="Revisar minha prática",
-                    cta_path=f"/dashboard/minha-producao/{prod.id}",
-                    titulo_card="Ajustes solicitados na sua prática",
-                )
+                _dispatch_emails_background([(
+                    enviar_email_notificacao_optin,
+                    (
+                        prod.user,
+                        'notif_email_revisao_producao',
+                        f"Sugestões de ajuste na sua prática no T.E.I.A: {prod.titulo}",
+                        f"Olá, {nome_autor}.\n\nA coordenação atualizou o status da sua prática '{prod.titulo}' para 'Correção solicitada'.\n\nAcesse o T.E.I.A para revisar os detalhes e reenviar quando desejar.",
+                    ),
+                    {
+                        'cta_label': "Revisar minha prática",
+                        'cta_path': f"/dashboard/minha-producao/{prod.id}",
+                        'titulo_card': "Ajustes solicitados na sua prática",
+                    },
+                )])
 
     return Response({'mensagem': f'Status alterado para "{novo_status}".', 'status': prod.status})
 

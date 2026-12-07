@@ -6,8 +6,10 @@ mod forum_write;
 mod llm;
 mod proxy;
 mod ranking_admin;
+mod rate_limit;
 mod read_api;
 mod review;
+mod uploads;
 mod user_prod;
 mod voice_ai;
 
@@ -36,7 +38,7 @@ use tower_http::{
 };
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
-use crate::{bncc::BnccIndex, config::AppConfig};
+use crate::{bncc::BnccIndex, config::AppConfig, rate_limit::EdgeRateLimiter};
 
 pub struct AppState {
     pub config: AppConfig,
@@ -45,6 +47,7 @@ pub struct AppState {
     pub http_gpu: reqwest::Client,
     pub http_proxy: reqwest::Client,
     pub voice_status_cache: RwLock<Option<(Instant, Value)>>,
+    pub rate_limiter: EdgeRateLimiter,
 }
 
 async fn security_headers_middleware(
@@ -163,6 +166,7 @@ async fn main() {
         http_gpu,
         http_proxy,
         voice_status_cache: RwLock::new(None),
+        rate_limiter: EdgeRateLimiter::new(),
     });
 
     // Rotas nativas em Rust (alta velocidade, assincronas, Brotli/Gzip)
@@ -172,10 +176,10 @@ async fn main() {
         .route("/api/health/", get(read_api::health_check))
         .route("/api/public/retention-policy/", get(read_api::public_retention_policy))
         .route("/api/register-options/", get(user_prod::register_options))
-        // Perfil, Sessão e Onboarding (GET em Rust; PUT/avatar continua no Django)
+        // Perfil, Sessão e Onboarding (GET + PUT/avatar com limpeza EXIF 100% em Rust!)
         .route(
             "/api/user/me/",
-            get(user_prod::get_user_me).put(proxy::proxy_to_django),
+            get(user_prod::get_user_me).put(uploads::update_user_profile),
         )
         .route("/api/user/account-status/", get(user_prod::get_account_status))
         .route("/api/user/onboarding-complete/", post(user_prod::complete_onboarding))
@@ -184,10 +188,10 @@ async fn main() {
         .route("/api/production/transcribe-audio/", post(voice_ai::transcribe_audio))
         .route("/api/production/voice-extract/", post(voice_ai::voice_extract))
         .route("/api/production/gerar-plano-qwen/", post(voice_ai::gerar_plano_qwen))
-        // Feed, Produções (leitura e ações rápidas sem upload) & Ranking
+        .route("/api/production/auto-catalog-ai/", post(voice_ai::auto_catalog_ai))
+        // Feed, Produções (leitura, uploads seguros com EXIF strip e ações rápidas) & Ranking
         .route("/api/public/feed/", get(read_api::public_feed))
-        .route("/api/production/create/", post(proxy::proxy_to_django))
-        .route("/api/production/auto-catalog-ai/", post(proxy::proxy_to_django))
+        .route("/api/production/create/", post(uploads::create_production))
         .route("/api/production/list/", get(read_api::list_my_productions))
         .route(
             "/api/production/:pk/",
@@ -197,6 +201,7 @@ async fn main() {
                 .patch(proxy::proxy_to_django)
                 .delete(proxy::proxy_to_django),
         )
+        .route("/api/production/:pk/update/", put(uploads::update_production))
         .route("/api/production/:pk/like/", post(read_api::toggle_like_production))
         .route("/api/production/:pk/favorite/", post(read_api::toggle_favorite_production))
         .route("/api/production/:pk/toggle-author/", put(user_prod::toggle_author_visibility))
@@ -212,10 +217,10 @@ async fn main() {
         .route("/api/notificacoes/ler/", post(read_api::mark_notifications_read))
         .route("/api/notificacoes/:pk/ler/", post(read_api::mark_single_notification_read))
         .route("/api/notificacoes/limpar/", delete(read_api::clear_read_notifications))
-        // Fórum (leitura + comentário/resolução/exclusão em Rust; criação com anexo vai pro Django)
+        // Fórum 100% em Rust (leitura + criação com anexo seguro + comentário/resolução/exclusão)
         .route(
             "/api/forum/topicos/",
-            get(read_api::list_forum_topics).post(proxy::proxy_to_django),
+            get(read_api::list_forum_topics).post(uploads::create_forum_topic),
         )
         .route(
             "/api/forum/topicos/:pk/",
@@ -225,11 +230,14 @@ async fn main() {
                 .delete(forum_write::delete_forum_topic),
         )
         // Leituras rápidas do Painel Admin + Dashboard de Impacto Pedagógico em Rust
-        // (escritas/uploads/PDF/LGPD/Backup continuam no Django)
         .route("/api/admin/pending-users/", get(admin_read::list_pending_users))
         .route("/api/admin/users/", get(admin_read::admin_list_users))
         .route("/api/admin/productions/", get(admin_read::admin_list_productions))
         .route("/api/admin/forum/", get(admin_read::admin_list_forum))
+        .route(
+            "/api/admin/gamificacao/",
+            get(admin_read::admin_get_gamificacao).post(proxy::proxy_to_django),
+        )
         .route(
             "/api/admin/diario/",
             get(admin_read::admin_list_diario).post(proxy::proxy_to_django),
@@ -242,9 +250,13 @@ async fn main() {
         // Curadoria do Ranking (Hall da Fama) 100% em Rust
         .route("/api/admin/ranking/", get(ranking_admin::admin_get_ranking))
         .route("/api/admin/ranking/action/", post(ranking_admin::admin_ranking_action))
-        // Todas as demais rotas (Auth, Escritas Admin, LGPD, PDF, Uploads, Backup...) -> Proxy Django transparente
+        // Todas as demais rotas (Auth, Escritas Admin, LGPD, PDF, Backup...) -> Proxy Django transparente
         .fallback(proxy::proxy_to_django)
         .layer(DefaultBodyLimit::max(30 * 1024 * 1024))
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
+            rate_limit::edge_rate_limit_middleware,
+        ))
         .layer(middleware::from_fn(security_headers_middleware))
         // Compressao Brotli + Gzip nativa em TODAS as respostas (otimo para internet fraca!)
         .layer(CompressionLayer::new().br(true).gzip(true))

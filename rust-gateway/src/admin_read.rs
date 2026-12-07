@@ -1180,3 +1180,92 @@ pub async fn admin_impact_overview(
     )
         .into_response()
 }
+
+/// GET /api/admin/gamificacao/ (Medalhas disponíveis + últimos 50 registros de auditoria XP)
+pub async fn admin_get_gamificacao(
+    user: AuthUser,
+    State(state): State<Arc<AppState>>,
+) -> Response {
+    if !user.is_superuser {
+        return (StatusCode::FORBIDDEN, Json(json!({ "erro": "Acesso negado" }))).into_response();
+    }
+
+    let badges_rows = sqlx::query(
+        r#"
+        SELECT
+            c.id, c.nome, c.descricao, c.icone, c.xp_bonus,
+            (SELECT COUNT(*) FROM kipo_playground_conquistausuario cu WHERE cu.conquista_id = c.id) AS total_concedidas
+        FROM kipo_playground_conquista c
+        ORDER BY c.id DESC
+        "#,
+    )
+    .fetch_all(&state.db)
+    .await
+    .unwrap_or_default();
+
+    let conquistas_disponiveis: Vec<Value> = badges_rows
+        .into_iter()
+        .map(|r| {
+            json!({
+                "id": r.try_get::<i64, _>("id").unwrap_or(0),
+                "nome": r.try_get::<String, _>("nome").unwrap_or_default(),
+                "descricao": r.try_get::<String, _>("descricao").unwrap_or_default(),
+                "icone": r.try_get::<String, _>("icone").unwrap_or_default(),
+                "xp_bonus": r.try_get::<i64, _>("xp_bonus").unwrap_or(0),
+                "total_concedidas": r.try_get::<i64, _>("total_concedidas").unwrap_or(0),
+            })
+        })
+        .collect();
+
+    let hist_rows = sqlx::query(
+        r#"
+        SELECT
+            rx.id, rx.quantidade, rx.descricao, rx.data,
+            u.username, u.first_name, u.last_name,
+            COALESCE(p.disciplina, 'Geral') AS disciplina
+        FROM kipo_playground_registroxp rx
+        INNER JOIN kipo_playground_profile p ON p.id = rx.perfil_id
+        INNER JOIN auth_user u ON u.id = p.user_id
+        ORDER BY rx.data DESC
+        LIMIT 50
+        "#,
+    )
+    .fetch_all(&state.db)
+    .await
+    .unwrap_or_default();
+
+    let auditoria_xp: Vec<Value> = hist_rows
+        .into_iter()
+        .map(|r| {
+            let first: String = r.try_get("first_name").unwrap_or_default();
+            let last: String = r.try_get("last_name").unwrap_or_default();
+            let username: String = r.try_get("username").unwrap_or_default();
+            let disc: String = r.try_get("disciplina").unwrap_or_else(|_| "Geral".to_string());
+            json!({
+                "id": r.try_get::<i64, _>("id").unwrap_or(0),
+                "usuario": full_name_or(&first, &last, &username),
+                "username": username,
+                "disciplina": if disc.is_empty() { "Geral" } else { &disc },
+                "quantidade": r.try_get::<i64, _>("quantidade").unwrap_or(0),
+                "descricao": r.try_get::<String, _>("descricao").unwrap_or_default(),
+                "data": fmt_br_full_dt(&r.try_get::<String, _>("data").unwrap_or_default()),
+            })
+        })
+        .collect();
+
+    let total_medalhas_concedidas: i64 =
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM kipo_playground_conquistausuario")
+            .fetch_one(&state.db)
+            .await
+            .unwrap_or(0);
+
+    (
+        StatusCode::OK,
+        Json(json!({
+            "conquistas_disponiveis": conquistas_disponiveis,
+            "auditoria_xp": auditoria_xp,
+            "total_medalhas_concedidas": total_medalhas_concedidas,
+        })),
+    )
+        .into_response()
+}

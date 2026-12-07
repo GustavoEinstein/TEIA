@@ -1001,3 +1001,164 @@ FORMATO JSON OBRIGATÓRIO (responda APENAS o JSON, sem markdown):
     )
         .into_response()
 }
+
+#[derive(Deserialize)]
+pub struct AutoCatalogPayload {
+    pub texto: Option<String>,
+    pub raw_text: Option<String>,
+}
+
+/// POST /api/production/auto-catalog-ai/ (GPU-first + BNCC oficial em memória, zero bloqueio no Django)
+pub async fn auto_catalog_ai(
+    _user: AuthUser,
+    State(state): State<Arc<AppState>>,
+    Json(payload): Json<AutoCatalogPayload>,
+) -> Response {
+    let raw_text = payload
+        .texto
+        .or(payload.raw_text)
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    if raw_text.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "erro": "Por favor, informe um rascunho ou descrição da aula." })),
+        )
+            .into_response();
+    }
+
+    let heuristic = heuristic_extract(&raw_text, &state.bncc);
+    let hint_disc = heuristic["disciplina"].as_str().unwrap_or("");
+    let hint_nivel = heuristic["nivel"].as_str().unwrap_or("");
+    let candidates = state.bncc.search(&raw_text, hint_disc, hint_nivel, 10);
+    let contexto_bncc = candidates
+        .iter()
+        .map(|c| format!("- {}: {}", c.codigo, c.descricao))
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    let system_prompt = "Você é um assistente pedagógico especialista na BNCC. Escreva de forma detalhada, fluida e objetiva em texto corrido. Nunca use listas cronometradas ('1. (5 min)') no relato. Nos resultados (campo 'avaliacao'), descreva os resultados alcançados/esperados com base no relato. Responda estritamente em JSON válido.";
+
+    let user_prompt = format!(
+        r#"Desenvolva uma proposta pedagógica completa a partir do relato/rascunho do professor:
+"{raw_text}"
+
+HABILIDADES OFICIAIS DA BNCC (escolha códigos exatamente desta lista):
+{contexto_bncc}
+
+REGRAS:
+- "bncc": 2 a 3 habilidades reais da lista acima no formato [{{"codigo":"...","descricao":"..."}}].
+- "passo_a_passo": 3 parágrafos de texto corrido detalhando introdução, desenvolvimento e atividade prática.
+- "avaliacao": 1 parágrafo de texto corrido sobre resultados alcançados/esperados.
+- "recursos": 2 a 4 itens de [{recursos}].
+- "nivel": um de [{niveis}].
+- "categoria": um de [{categorias}].
+
+Responda APENAS JSON válido com as chaves: titulo, nivel, categoria, bncc, bncc_computacao, metodologia, duracao, recursos, passo_a_passo, avaliacao, prompts_ia."#,
+        recursos = RECURSOS_PADRAO.join(", "),
+        niveis = NIVEIS_VALIDOS.join(", "),
+        categorias = CATEGORIAS_VALIDAS.join(", "),
+    );
+
+    let messages = json!([
+        { "role": "system", "content": system_prompt },
+        { "role": "user", "content": user_prompt }
+    ]);
+
+    match chat_completion_gpu_first(&state, messages, 0.3, 1400, 4096).await {
+        Ok(llm_res) => match extract_json_object(&llm_res.content) {
+            Ok(parsed) => {
+                let raw_nivel = parsed.get("nivel").and_then(|v| v.as_str()).unwrap_or("");
+                let nivel = if NIVEIS_VALIDOS.contains(&raw_nivel) {
+                    raw_nivel
+                } else if !hint_nivel.is_empty() {
+                    hint_nivel
+                } else {
+                    "Fundamental 2"
+                };
+
+                let raw_cat = parsed.get("categoria").and_then(|v| v.as_str()).unwrap_or("");
+                let categoria = if CATEGORIAS_VALIDAS.contains(&raw_cat) {
+                    raw_cat
+                } else {
+                    "Plano de Aula"
+                };
+
+                let bncc_verified = state.bncc.verify_as_array(parsed.get("bncc"), &candidates, 3);
+                let bncc_comp = state.bncc.verify_as_array(parsed.get("bncc_computacao"), &[], 2);
+
+                let passo_a_passo: Vec<String> = match parsed
+                    .get("passo_a_passo")
+                    .or_else(|| parsed.get("relato_experiencia"))
+                    .or_else(|| parsed.get("experiencia"))
+                {
+                    Some(Value::Array(arr)) => arr
+                        .iter()
+                        .filter_map(|v| v.as_str().map(|s| s.trim().to_string()))
+                        .filter(|s| !s.is_empty())
+                        .collect(),
+                    Some(Value::String(s)) => s
+                        .split('\n')
+                        .map(|p| p.trim().to_string())
+                        .filter(|p| !p.is_empty())
+                        .collect(),
+                    _ => Vec::new(),
+                };
+
+                let recursos: Vec<String> = parsed
+                    .get("recursos")
+                    .and_then(|v| v.as_array())
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|v| v.as_str().map(|s| s.trim().to_string()))
+                            .filter(|s| !s.is_empty() && !CATEGORIAS_VALIDAS.contains(&s.as_str()))
+                            .collect()
+                    })
+                    .filter(|v: &Vec<String>| !v.is_empty())
+                    .unwrap_or_else(|| vec!["Quadro Branco".to_string(), "Projetor".to_string()]);
+
+                let avaliacao_raw = parsed
+                    .get("avaliacao")
+                    .or_else(|| parsed.get("resultados"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .trim();
+                let avaliacao = if avaliacao_raw.len() < 25 || CATEGORIAS_VALIDAS.contains(&avaliacao_raw) {
+                    "A partir das atividades desenvolvidas no relato de experiência, espera-se que os estudantes compreendam os conceitos centrais trabalhados em aula, participem ativamente das discussões propostas e demonstrem a consolidação da aprendizagem por meio das produções e reflexões realizadas."
+                } else {
+                    avaliacao_raw
+                };
+
+                (
+                    StatusCode::OK,
+                    Json(json!({
+                        "titulo": parsed.get("titulo").and_then(|v| v.as_str()).unwrap_or("Plano de Aula").trim(),
+                        "nivel": nivel,
+                        "categoria": categoria,
+                        "bncc": bncc_verified,
+                        "bncc_computacao": bncc_comp,
+                        "metodologia": parsed.get("metodologia").and_then(|v| v.as_str()).unwrap_or("").trim(),
+                        "duracao": parsed.get("duracao").and_then(|v| v.as_str()).unwrap_or("2 aulas de 50 min").trim(),
+                        "recursos": recursos,
+                        "passo_a_passo": passo_a_passo,
+                        "avaliacao": avaliacao,
+                        "prompts_ia": raw_text,
+                        "modelo_ia": "IA DA UNB"
+                    })),
+                )
+                    .into_response()
+            }
+            Err(e) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "erro": format!("Falha no processamento da IA: {}", e) })),
+            )
+                .into_response(),
+        },
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "erro": format!("Falha no processamento da IA: {}", e) })),
+        )
+            .into_response(),
+    }
+}

@@ -62,6 +62,7 @@ services:
       - TZ=America/Sao_Paulo
       - SQLITE_PATH=/app/database/db.sqlite3
       - BNCC_DIR=/app/bncc_fatiada
+      - MEDIA_DIR=/app/media
       - DJANGO_UPSTREAM_URL=http://teia-backend:8000
     ports:
       - "8000:8000"
@@ -70,6 +71,7 @@ services:
     volumes:
       - dados_db:/app/database
       - ./backend/bncc_fatiada:/app/bncc_fatiada:ro
+      - ./media_files:/app/media
     depends_on:
       teia-backend:
         condition: service_healthy

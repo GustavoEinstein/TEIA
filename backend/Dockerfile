@@ -26,14 +26,9 @@ COPY . .
 # -----------------------------------------------------------------------------
 FROM python:3.11-slim AS runtime
 
-# Apenas bibliotecas runtime necessárias (WeasyPrint, Pillow, python-magic, curl, tzdata)
+# Apenas bibliotecas runtime mínimas necessárias (Pillow, python-magic, curl, tzdata)
+# Sem Pango/HarfBuzz/GLib/Cairo: PDFs agora compilam nativamente via Typst (motor em Rust)!
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libglib2.0-0 \
-    libpango-1.0-0 \
-    libpangoft2-1.0-0 \
-    libharfbuzz0b \
-    libharfbuzz-subset0 \
-    libffi8 \
     libjpeg62-turbo \
     libopenjp2-7 \
     libmagic1 \

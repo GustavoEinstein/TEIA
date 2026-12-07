@@ -1,17 +1,16 @@
 """Views do domínio: Dashboard de Impacto Pedagógico (Exclusivo Master / Coordenação UnB)."""
 
 from django.http import HttpResponse
-from django.template.loader import render_to_string
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from weasyprint import HTML
 
 from ..services.impact_analytics import (
     build_pedagogical_impact_data,
     generate_impact_csv_bytes,
 )
+from ..services.pdf_typst import render_impacto_pdf
 
 
 def _require_master(request):
@@ -68,17 +67,11 @@ def api_admin_impact_export_pdf(request):
     data = build_pedagogical_impact_data(period=period)
     gerado_fmt = timezone.localtime(timezone.now()).strftime('%d/%m/%Y às %H:%M')
 
-    html_string = render_to_string(
-        'relatorio_impacto_pedagogico.html',
-        {
-            'data': data,
-            'kpis': data['kpis'],
-            'gerado_fmt': gerado_fmt,
-            'solicitante': request.user.get_full_name() or request.user.username,
-        },
+    pdf_bytes = render_impacto_pdf(
+        data=data,
+        gerado_fmt=gerado_fmt,
+        solicitante=request.user.get_full_name() or request.user.username,
     )
-
-    pdf_bytes = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
     stamp = timezone.localtime(timezone.now()).strftime('%Y%m%d_%H%M')
     filename = f"Relatorio_Impacto_Pedagogico_TEIA_{period}_{stamp}.pdf"
 

@@ -42,7 +42,7 @@ from rest_framework_simplejwt.serializers import (
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from weasyprint import HTML
+from ..services.pdf_typst import render_producao_pdf
 
 from ..models import (
     Avaliacao,
@@ -892,20 +892,13 @@ class ExportProducaoPDFView(APIView):
                 else str(recursos_raw or '-')
             )
 
-            context = {
-                'producao': producao,
-                'docente': autor_nome or 'Não informado',
-                'nivel_ensino': getattr(producao, 'nivel_ensino', None) or getattr(producao, 'nivel', '-'),
-                'relato': getattr(producao, 'experiencia', None) or getattr(producao, 'relato', 'Não informado.'),
-                'recursos_str': recursos_str,
-            }
-
-            html_string = render_to_string('relatorio_gdf.html', context)
-
-            pdf_bytes = HTML(
-                string=html_string,
-                base_url=None  # SSRF protection: não resolver URLs relativas
-            ).write_pdf()
+            pdf_bytes = render_producao_pdf(
+                producao=producao,
+                docente=autor_nome or 'Não informado',
+                nivel_ensino=getattr(producao, 'nivel_ensino', None) or getattr(producao, 'nivel', '-'),
+                relato=getattr(producao, 'experiencia', None) or getattr(producao, 'relato', 'Não informado.'),
+                recursos_str=recursos_str,
+            )
 
             response = HttpResponse(pdf_bytes, content_type='application/pdf')
             response['Content-Disposition'] = f'attachment; filename="plano_de_aula_{pk}_IFB.pdf"'

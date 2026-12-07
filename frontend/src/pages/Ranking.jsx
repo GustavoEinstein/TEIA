@@ -87,6 +87,7 @@ export default function Ranking() {
   const [activeTab, setActiveTab] = useState("xp")
 
   const [rankingData, setRankingData] = useState({
+    exibir_xp: false,
     top_xp: [],
     top_autores: [],
     top_revisores: [],
@@ -105,6 +106,7 @@ export default function Ranking() {
       try {
         const response = await api.get("api/ranking/")
         setRankingData({
+          exibir_xp: Boolean(response.data.exibir_xp),
           top_xp: response.data.top_xp || [],
           top_autores: response.data.top_autores || [],
           top_revisores: response.data.top_revisores || [],
@@ -136,6 +138,8 @@ export default function Ranking() {
 
   const myStatus = rankingData.minha_posicao?.[activeTab] || null
   const meuPerfil = rankingData.meu_perfil
+  const canSeeXp = Boolean(rankingData.exibir_xp)
+  const hideScoreOnThisTab = activeTab === "xp" && !canSeeXp
   const podium = currentList.slice(0, 3)
   const restOfList = currentList.slice(3)
   const leaderScore =
@@ -149,6 +153,11 @@ export default function Ranking() {
     setShareModalOpen(true)
     try {
       const scoreVal = myStatus?.pontuacao ?? meuPerfil.pontos ?? 0
+      const pontuacaoLabel = hideScoreOnThisTab
+        ? myStatus?.posicao
+          ? `${myStatus.posicao}º Lugar • ${meuPerfil.nivel}`
+          : meuPerfil.nivel
+        : currentTabConfig.formatScore(scoreVal)
       const dataUrl = await generateRankingShareCardDataUrl({
         userId: meuPerfil.id,
         nome: meuPerfil.nome,
@@ -156,7 +165,7 @@ export default function Ranking() {
         escola: meuPerfil.escola,
         nivel: meuPerfil.nivel,
         posicao: myStatus?.posicao || null,
-        pontuacaoLabel: currentTabConfig.formatScore(scoreVal),
+        pontuacaoLabel,
         categoriaLabel: currentTabConfig.label,
       })
       setShareImageUrl(dataUrl)
@@ -301,9 +310,11 @@ export default function Ranking() {
                 <PodiumSlot
                   place={2}
                   user={podium[1]}
-                  scoreText={currentTabConfig.formatScore(
-                    podium[1][currentTabConfig.scoreKey],
-                  )}
+                  scoreText={
+                    hideScoreOnThisTab
+                      ? null
+                      : currentTabConfig.formatScore(podium[1][currentTabConfig.scoreKey])
+                  }
                 />
               ) : (
                 <div className="hidden md:block md:order-1" />
@@ -314,9 +325,11 @@ export default function Ranking() {
                 <PodiumSlot
                   place={1}
                   user={podium[0]}
-                  scoreText={currentTabConfig.formatScore(
-                    podium[0][currentTabConfig.scoreKey],
-                  )}
+                  scoreText={
+                    hideScoreOnThisTab
+                      ? null
+                      : currentTabConfig.formatScore(podium[0][currentTabConfig.scoreKey])
+                  }
                 />
               )}
 
@@ -325,9 +338,11 @@ export default function Ranking() {
                 <PodiumSlot
                   place={3}
                   user={podium[2]}
-                  scoreText={currentTabConfig.formatScore(
-                    podium[2][currentTabConfig.scoreKey],
-                  )}
+                  scoreText={
+                    hideScoreOnThisTab
+                      ? null
+                      : currentTabConfig.formatScore(podium[2][currentTabConfig.scoreKey])
+                  }
                 />
               ) : (
                 <div className="hidden md:block md:order-3" />
@@ -355,7 +370,7 @@ export default function Ranking() {
                       Seu perfil está oculto no Ranking (Privacidade LGPD)
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0">
-                      Você escolheu não aparecer no ranking público. Sua pontuação ({meuPerfil.pontos} XP) continua sendo contabilizada normalmente no seu perfil.
+                      Você escolheu não aparecer no ranking público. Sua pontuação{canSeeXp && meuPerfil.pontos != null ? ` (${meuPerfil.pontos} XP)` : ""} continua sendo contabilizada normalmente no seu perfil.
                     </p>
                   </div>
                 </div>
@@ -393,14 +408,24 @@ export default function Ranking() {
                     </div>
                     <h2 className="text-lg font-black text-slate-900 dark:text-white m-0 truncate">
                       {myStatus.posicao ? (
-                        <>
-                          Você está em{" "}
-                          <span className="text-[#1565C0] dark:text-blue-400">
-                            {myStatus.posicao}º lugar
-                          </span>{" "}
-                          com{" "}
-                          {currentTabConfig.formatScore(myStatus.pontuacao)}!
-                        </>
+                        hideScoreOnThisTab ? (
+                          <>
+                            Você está em{" "}
+                            <span className="text-[#1565C0] dark:text-blue-400">
+                              {myStatus.posicao}º lugar
+                            </span>{" "}
+                            no Hall da Fama!
+                          </>
+                        ) : (
+                          <>
+                            Você está em{" "}
+                            <span className="text-[#1565C0] dark:text-blue-400">
+                              {myStatus.posicao}º lugar
+                            </span>{" "}
+                            com{" "}
+                            {currentTabConfig.formatScore(myStatus.pontuacao)}!
+                          </>
+                        )
                       ) : (
                         "Você ainda não pontuou nesta categoria"
                       )}
@@ -409,19 +434,21 @@ export default function Ranking() {
                       <TrendingUp size={13} className="text-emerald-500 shrink-0" />
                       {myStatus.posicao === 1
                         ? "Parabéns! Você está liderando esta categoria na rede T.E.I.A!"
-                        : myStatus.falta_proximo
-                          ? `Faltam ${myStatus.falta_proximo} ${
-                              myStatus.falta_proximo === 1
-                                ? currentTabConfig.unitSingular
-                                : currentTabConfig.unitPlural
-                            } para alcançar o ${myStatus.posicao - 1}º lugar.`
-                          : myStatus.falta_top10
-                            ? `Faltam ${myStatus.falta_top10} ${
-                                myStatus.falta_top10 === 1
+                        : hideScoreOnThisTab
+                          ? "Continue compartilhando práticas, revisando e participando do fórum para subir no pódio!"
+                          : myStatus.falta_proximo
+                            ? `Faltam ${myStatus.falta_proximo} ${
+                                myStatus.falta_proximo === 1
                                   ? currentTabConfig.unitSingular
                                   : currentTabConfig.unitPlural
-                              } para entrar no Top 10.`
-                            : currentTabConfig.emptyHint}
+                              } para alcançar o ${myStatus.posicao - 1}º lugar.`
+                            : myStatus.falta_top10
+                              ? `Faltam ${myStatus.falta_top10} ${
+                                  myStatus.falta_top10 === 1
+                                    ? currentTabConfig.unitSingular
+                                    : currentTabConfig.unitPlural
+                                } para entrar no Top 10.`
+                              : currentTabConfig.emptyHint}
                     </p>
                   </div>
                 </div>
@@ -509,22 +536,26 @@ export default function Ranking() {
                         {user.nivel && <span>• {user.nivel}</span>}
                       </div>
 
-                      {/* Barra proporcional comparativa */}
-                      <div className="w-full max-w-xs bg-slate-200/80 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                        <div
-                          className={`h-1.5 rounded-full ${
-                            user.is_me
-                              ? "bg-[#1565C0] dark:bg-blue-400"
-                              : "bg-indigo-400 dark:bg-indigo-500"
-                          }`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                      {/* Barra proporcional comparativa (oculta na aba XP para não-superusers) */}
+                      {!hideScoreOnThisTab && (
+                        <div className="w-full max-w-xs bg-slate-200/80 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                          <div
+                            className={`h-1.5 rounded-full ${
+                              user.is_me
+                                ? "bg-[#1565C0] dark:bg-blue-400"
+                                : "bg-indigo-400 dark:bg-indigo-500"
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
 
-                    <div className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-black border border-slate-200 dark:border-slate-700 whitespace-nowrap shadow-xs">
-                      {currentTabConfig.formatScore(rawScore)}
-                    </div>
+                    {!hideScoreOnThisTab && (
+                      <div className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-black border border-slate-200 dark:border-slate-700 whitespace-nowrap shadow-xs">
+                        {currentTabConfig.formatScore(rawScore)}
+                      </div>
+                    )}
                   </div>
                 )
               })}
@@ -721,11 +752,13 @@ function PodiumSlot({ place, user, scoreText }) {
         </div>
 
         <div className="mt-2 flex flex-col items-center gap-1.5">
-          <span
-            className={`px-4 py-1.5 rounded-full text-sm font-black tracking-wide ${styles.scorePill}`}
-          >
-            {scoreText}
-          </span>
+          {scoreText && (
+            <span
+              className={`px-4 py-1.5 rounded-full text-sm font-black tracking-wide ${styles.scorePill}`}
+            >
+              {scoreText}
+            </span>
+          )}
           {user.total_conquistas > 0 && (
             <span className="text-[11px] font-extrabold opacity-80 inline-flex items-center gap-1">
               <Award size={12} /> {user.total_conquistas}{" "}

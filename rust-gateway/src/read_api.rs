@@ -1092,7 +1092,8 @@ pub async fn ranking_gamificacao(
         })
     };
 
-    // 1. Top XP
+    // 1. Top XP (valor de XP visível somente para superusuário; docentes veem apenas posições)
+    let show_xp = user.is_superuser;
     let (all_xp, top_xp_users) =
         crate::ranking_admin::resolve_category_ranking(&items, "xp", cur_map.get("xp"));
     let xp_pairs: Vec<(i64, i64)> = all_xp.iter().map(|i| (i.id, i.pontos)).collect();
@@ -1101,7 +1102,8 @@ pub async fn ranking_gamificacao(
         .map(|i| {
             json!({
                 "id": i.id, "nome": i.nome, "disciplina": i.disciplina, "escola": i.escola,
-                "pontos": i.pontos, "nivel": nivel_por_pontos(i.pontos),
+                "pontos": if show_xp { json!(i.pontos) } else { Value::Null },
+                "nivel": nivel_por_pontos(i.pontos),
                 "total_conquistas": i.conquistas, "is_me": i.id == user.id
             })
         })
@@ -1152,9 +1154,19 @@ pub async fn ranking_gamificacao(
         })
         .collect();
 
+    let mut xp_my_rank = compute_my_rank(&xp_pairs);
+    if !show_xp {
+        if let Some(obj) = xp_my_rank.as_object_mut() {
+            obj.insert("pontuacao".to_string(), Value::Null);
+            obj.insert("falta_proximo".to_string(), Value::Null);
+            obj.insert("falta_top10".to_string(), Value::Null);
+        }
+    }
+
     (
         StatusCode::OK,
         Json(json!({
+            "exibir_xp": show_xp,
             "top_xp": top_xp,
             "top_autores": top_autores,
             "top_revisores": top_revisores,
@@ -1164,12 +1176,12 @@ pub async fn ranking_gamificacao(
                 "nome": user.display_name(),
                 "disciplina": if user.disciplina.is_empty() { "Geral" } else { &user.disciplina },
                 "escola": user.escola,
-                "pontos": user.pontos,
+                "pontos": if show_xp { json!(user.pontos) } else { Value::Null },
                 "nivel": nivel_por_pontos(user.pontos),
                 "aparecer_no_ranking": user.aparecer_no_ranking
             },
             "minha_posicao": {
-                "xp": compute_my_rank(&xp_pairs),
+                "xp": xp_my_rank,
                 "autores": compute_my_rank(&aut_pairs),
                 "revisores": compute_my_rank(&rev_pairs),
                 "forum": compute_my_rank(&for_pairs),

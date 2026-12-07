@@ -16,8 +16,8 @@ python-magic==0.4.27
 certifi==2026.7.22
 requests==2.34.2
 
-# PDFs institucionais (WeasyPrint) e imagens (Pillow)
-weasyprint==67.0
+# PDFs institucionais (Typst — motor em Rust) e imagens (Pillow)
+typst==0.15.2
 pillow==12.3.0
 
 # Fallback LLM (quando chamado diretamente pelo Django)

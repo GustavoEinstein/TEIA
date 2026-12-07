@@ -410,11 +410,20 @@ class TeiaProductAndSQLiteTests(TestCase):
         self.assertEqual(resp.data['top_autores'][0]['id'], self.autor.id)
         self.assertEqual(resp.data['top_autores'][0]['total'], 2)
 
-        # rev1 é 2º em XP e precisa de 181 XP para passar o 1º (300 - 120 + 1)
+        # rev1 (docente comum) vê apenas sua posição (2º), sem exposição numérica de XP
+        self.assertFalse(resp.data['exibir_xp'])
+        self.assertTrue(all(item['pontos'] is None for item in resp.data['top_xp']))
         xp_pos = resp.data['minha_posicao']['xp']
         self.assertFalse(xp_pos['oculto_lgpd'])
         self.assertEqual(xp_pos['posicao'], 2)
-        self.assertEqual(xp_pos['falta_proximo'], 181)
+        self.assertIsNone(xp_pos['falta_proximo'])
+
+        # Superusuário vê os valores exatos de XP na aba Mestres em XP
+        self._auth_as(self.master)
+        resp_master = self.client.get('/api/ranking/')
+        self.assertTrue(resp_master.data['exibir_xp'])
+        self.assertEqual(resp_master.data['top_xp'][0]['pontos'], 300)
+        self._auth_as(self.rev1)
 
         # Se rev1 ativar opt-out LGPD do ranking, minha_posicao sinaliza oculto_lgpd=True
         self.rev1.profile.aparecer_no_ranking = False

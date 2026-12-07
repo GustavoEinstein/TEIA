@@ -12,9 +12,9 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db.models import Q
-from django.template.loader import render_to_string
 from django.utils import timezone
-from weasyprint import HTML
+
+from .pdf_typst import render_lgpd_audit_pdf
 
 from ..models import (
     LogAuditoriaLGPD,
@@ -156,10 +156,9 @@ def build_lgpd_audit_payload(days: int = 30) -> dict:
 
 
 def generate_lgpd_audit_pdf_and_json(days: int = 30) -> tuple[bytes, bytes, dict]:
-    """Gera PDF institucional (WeasyPrint, base_url=None) e JSON estruturado do Relatório LGPD."""
+    """Gera PDF institucional (Typst em Rust) e JSON estruturado do Relatório LGPD."""
     payload = build_lgpd_audit_payload(days=days)
-    html_string = render_to_string('relatorio_auditoria_lgpd.html', {'relatorio': payload})
-    pdf_bytes = HTML(string=html_string, base_url=None).write_pdf()
+    pdf_bytes = render_lgpd_audit_pdf(payload)
     json_bytes = json.dumps(payload, ensure_ascii=False, indent=2).encode('utf-8')
     return pdf_bytes, json_bytes, payload
 

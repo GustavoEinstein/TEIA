@@ -175,7 +175,19 @@ def api_ranking_gamificacao(request):
     all_revisores, top_revisores = _apply_curadoria_list(revisores_by_id, auto_revisores, curadoria_map.get('revisores'))
     all_forum, top_forum = _apply_curadoria_list(forum_by_id, auto_forum, curadoria_map.get('forum'))
 
+    show_xp = bool(current_user.is_superuser)
+    xp_my_rank = _compute_my_rank(all_xp, 'pontos')
+    if not show_xp:
+        top_xp = [{**item, 'pontos': None} for item in top_xp]
+        xp_my_rank = {
+            **xp_my_rank,
+            'pontuacao': None,
+            'falta_proximo': None,
+            'falta_top10': None,
+        }
+
     return Response({
+        'exibir_xp': show_xp,
         'top_xp': top_xp,
         'top_autores': top_autores,
         'top_revisores': top_revisores,
@@ -185,12 +197,12 @@ def api_ranking_gamificacao(request):
             'nome': current_user.first_name or current_user.username,
             'disciplina': current_profile.disciplina or 'Geral',
             'escola': current_profile.escola or '',
-            'pontos': current_profile.pontos,
+            'pontos': current_profile.pontos if show_xp else None,
             'nivel': current_profile.get_nivel(),
             'aparecer_no_ranking': current_profile.aparecer_no_ranking,
         },
         'minha_posicao': {
-            'xp': _compute_my_rank(all_xp, 'pontos'),
+            'xp': xp_my_rank,
             'autores': _compute_my_rank(all_autores, 'total'),
             'revisores': _compute_my_rank(all_revisores, 'total'),
             'forum': _compute_my_rank(all_forum, 'total'),

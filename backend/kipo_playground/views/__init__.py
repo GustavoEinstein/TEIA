@@ -105,3 +105,13 @@ from .voice import (
     TranscribeAudioView,
     VoiceExtractFieldsView,
 )
+from .mas import (
+    api_mas_models,
+    api_mas_model_detail,
+    api_mas_agents,
+    api_mas_traces,
+    api_mas_simulate_protocol,
+    api_mas_validate_istar,
+    api_mas_validate_acl,
+    api_mas_verify_bncc,
+)

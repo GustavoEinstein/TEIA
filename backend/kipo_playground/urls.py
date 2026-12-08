@@ -136,6 +136,16 @@ urlpatterns = [
     path('api/admin/impact/export-csv/', views.api_admin_impact_export_csv, name='admin_impact_export_csv'),
     path('api/admin/impact/export-pdf/', views.api_admin_impact_export_pdf, name='admin_impact_export_pdf'),
 
+    # --- ARQUITETURA MULTIAGENTE (TROPOS / iSTAR 2.0 / piStar / AUML — SUPERUSUÁRIO) ---
+    path('api/mas/models/', views.api_mas_models, name='mas_models'),
+    path('api/mas/models/<int:pk>/', views.api_mas_model_detail, name='mas_model_detail'),
+    path('api/mas/agents/', views.api_mas_agents, name='mas_agents'),
+    path('api/mas/traces/', views.api_mas_traces, name='mas_traces'),
+    path('api/mas/protocols/simulate/', views.api_mas_simulate_protocol, name='mas_simulate_protocol'),
+    path('api/mas/istar/validate/', views.api_mas_validate_istar, name='mas_validate_istar'),
+    path('api/mas/acl/validate/', views.api_mas_validate_acl, name='mas_validate_acl'),
+    path('api/mas/bncc/verify/', views.api_mas_verify_bncc, name='mas_verify_bncc'),
+
     path('api/register-options/', views.api_get_register_options, name='register_options'),
 ]
 

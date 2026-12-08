@@ -4,6 +4,7 @@ mod bncc;
 mod config;
 mod forum_write;
 mod llm;
+mod mas_validator;
 mod proxy;
 mod ranking_admin;
 mod rate_limit;
@@ -250,6 +251,10 @@ async fn main() {
         // Curadoria do Ranking (Hall da Fama) 100% em Rust
         .route("/api/admin/ranking/", get(ranking_admin::admin_get_ranking))
         .route("/api/admin/ranking/action/", post(ranking_admin::admin_ranking_action))
+        // Motor Determinístico MAS (iStar 2.0 / piStar, FIPA ACL e Verificador BNCC — Superusuário)
+        .route("/api/mas/istar/validate/", post(mas_validator::validate_istar_endpoint))
+        .route("/api/mas/acl/validate/", post(mas_validator::validate_acl_endpoint))
+        .route("/api/mas/bncc/verify/", post(mas_validator::verify_bncc_endpoint))
         // Todas as demais rotas (Auth, Escritas Admin, LGPD, PDF, Backup...) -> Proxy Django transparente
         .fallback(proxy::proxy_to_django)
         .layer(DefaultBodyLimit::max(30 * 1024 * 1024))

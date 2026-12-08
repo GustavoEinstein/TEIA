@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   ShieldAlert, UserCheck, Settings, ChevronRight, Database,
-  Trophy, ExternalLink, Book, FileText, Award, Scale, BarChart3
+  Trophy, ExternalLink, Book, FileText, Award, Scale, BarChart3, Network
 } from "lucide-react"
 import CertificateGenerator from "../components/CertificateGenerator"
 import { useAuth } from "../context/AuthContext"
@@ -176,6 +176,23 @@ export default function CentralAdmin() {
                 <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Indicadores UnB, cobertura BNCC, uso de IA, escolas atendidas e relatórios PDF/CSV.</p>
               </div>
               <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1565C0] transition-colors" />
+            </div>
+          )}
+
+          {/* Modelador iStar 2.0 (piStar) & Monitor MAS/AUML (Exclusivo Master) */}
+          {user?.is_superuser && (
+            <div onClick={() => navigate("/dashboard/admin/arquitetura-mas")} className="bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800/60 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-teal-400 dark:hover:border-teal-600 transition-all group">
+              <div className="w-16 h-16 rounded-xl bg-teal-50 dark:bg-teal-900/30 border border-teal-100 dark:border-teal-800/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Network size={32} className="text-teal-600 dark:text-teal-400" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">Arquitetura MAS & iStar 2.0</h3>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">Master</span>
+                </div>
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Modelador visual estilo piStar (SD/SR, Rust validator, SVG/PNG) e monitor AUML/BDI.</p>
+              </div>
+              <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-teal-600 transition-colors" />
             </div>
           )}
 

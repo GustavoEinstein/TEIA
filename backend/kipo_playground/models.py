@@ -533,6 +533,59 @@ class LogAuditoriaLGPD(models.Model):
     def __str__(self):
         return f"[{self.acao}] {self.protocolo or '-'} ({self.criado_em:%Y-%m-%d})"
 
+
+# ============================================================================
+# SISTEMA MULTIAGENTE (TROPOS / iSTAR 2.0 / piStar / AUML)
+# ============================================================================
+class IStarModel(models.Model):
+    """Persistência de modelos iStar 2.0 em formato JSON 100% compatível com piStar."""
+    nome = models.CharField(max_length=200)
+    descricao = models.TextField(blank=True, default='')
+    versao = models.CharField(max_length=20, default='2.0')
+    pistar_json = models.JSONField(default=dict)
+    padrao_sistema = models.BooleanField(default=False)
+    criado_por = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='istar_models',
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-padrao_sistema', '-atualizado_em']
+
+    def __str__(self):
+        return f"{self.nome} (v{self.versao})"
+
+
+class AgentInteractionTrace(models.Model):
+    """Trilha imutável de interações AUML / FIPA ACL + pré/pós-condições BDI e Softgoals."""
+    conversation_id = models.CharField(max_length=64, db_index=True)
+    protocol = models.CharField(max_length=100, db_index=True)
+    performative = models.CharField(max_length=32)
+    sender_agent = models.CharField(max_length=120)
+    receiver_agent = models.CharField(max_length=120)
+    ontology = models.CharField(max_length=120, default='TEIA-BNCC-Ontology')
+    content_language = models.CharField(max_length=80, default='TEIA-JSON-SL v1.0')
+    blocking = models.BooleanField(default=False)
+    timeout_ms = models.IntegerField(null=True, blank=True)
+    bdi_precondition = models.TextField(blank=True, default='')
+    bdi_postcondition = models.TextField(blank=True, default='')
+    payload = models.JSONField(default=dict, blank=True)
+    softgoal_evaluation = models.JSONField(default=dict, blank=True)
+    status = models.CharField(max_length=30, default='ok')
+    latency_ms = models.FloatField(default=0.0)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em', '-id']
+
+    def __str__(self):
+        return f"[{self.protocol}] {self.sender_agent} -> {self.receiver_agent} ({self.performative})"
+
 # ============================================================================
 # SIGNALS
 # ============================================================================

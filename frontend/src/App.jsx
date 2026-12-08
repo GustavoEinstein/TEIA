@@ -56,6 +56,7 @@ const DiarioDetalhes = lazy(() => import("./pages/DiarioDetalhes"))
 const ConfiguracoesGerais = lazy(() => import("./pages/ConfiguracoesGerais"))
 const GestaoLGPDAdmin = lazy(() => import("./pages/GestaoLGPDAdmin"))
 const DashboardImpactoAdmin = lazy(() => import("./pages/DashboardImpactoAdmin"))
+const ModeladorIStar = lazy(() => import("./pages/ModeladorIStar"))
 
 function PageLoader() {
   return (
@@ -127,6 +128,7 @@ function App() {
                 <Route path="catalogar/voz" element={<CatalogacaoVoz />} />
                 <Route path="admin/lgpd" element={<GestaoLGPDAdmin />} />
                 <Route path="admin/impacto" element={<DashboardImpactoAdmin />} />
+                <Route path="admin/arquitetura-mas" element={<ModeladorIStar />} />
               </Route>
             </Route>
 

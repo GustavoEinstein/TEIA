@@ -31,6 +31,7 @@ function resolvePageTitle(pathname) {
     "/dashboard/admin/configuracoes": { section: "Administração", title: "Configurações do Sistema" },
     "/dashboard/admin/lgpd": { section: "Administração", title: "LGPD, Exclusões & Retenção" },
     "/dashboard/admin/impacto": { section: "Administração", title: "Impacto Pedagógico" },
+    "/dashboard/admin/arquitetura-mas": { section: "Administração", title: "Arquitetura MAS & iStar 2.0" },
     "/perfil": { section: "Conta", title: "Meu Perfil" },
     "/privacidade/preferencias": { section: "LGPD", title: "Preferências de Privacidade" },
   }

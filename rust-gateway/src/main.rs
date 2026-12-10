@@ -251,7 +251,8 @@ async fn main() {
         // Curadoria do Ranking (Hall da Fama) 100% em Rust
         .route("/api/admin/ranking/", get(ranking_admin::admin_get_ranking))
         .route("/api/admin/ranking/action/", post(ranking_admin::admin_ranking_action))
-        // Motor Determinístico MAS (iStar 2.0 / piStar, FIPA ACL e Verificador BNCC — Superusuário)
+        // Motor Determinístico MAS & Telemetria Real (Superusuário)
+        .route("/api/mas/telemetry/", get(mas_validator::mas_telemetry_endpoint))
         .route("/api/mas/istar/validate/", post(mas_validator::validate_istar_endpoint))
         .route("/api/mas/acl/validate/", post(mas_validator::validate_acl_endpoint))
         .route("/api/mas/bncc/verify/", post(mas_validator::verify_bncc_endpoint))

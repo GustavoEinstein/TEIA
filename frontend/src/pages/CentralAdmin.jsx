@@ -179,7 +179,7 @@ export default function CentralAdmin() {
             </div>
           )}
 
-          {/* Modelador iStar 2.0 (piStar) & Monitor MAS/AUML (Exclusivo Master) */}
+          {/* Centro de Observabilidade MAS & AUML (Exclusivo Master) */}
           {user?.is_superuser && (
             <div onClick={() => navigate("/dashboard/admin/arquitetura-mas")} className="bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800/60 rounded-2xl p-5 flex items-center gap-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-teal-400 dark:hover:border-teal-600 transition-all group">
               <div className="w-16 h-16 rounded-xl bg-teal-50 dark:bg-teal-900/30 border border-teal-100 dark:border-teal-800/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -187,10 +187,10 @@ export default function CentralAdmin() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">Arquitetura MAS & iStar 2.0</h3>
+                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">Observabilidade MAS &amp; AUML</h3>
                   <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">Master</span>
                 </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Modelador visual estilo piStar (SD/SR, Rust validator, SVG/PNG) e monitor AUML/BDI.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-snug">Telemetria ao vivo dos 5 agentes, Scorecard de Softgoals, bancada Rust e auditoria BDI.</p>
               </div>
               <ChevronRight size={20} className="text-slate-300 dark:text-slate-600 group-hover:text-teal-600 transition-colors" />
             </div>

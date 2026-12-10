@@ -215,3 +215,88 @@ class MultiAgentSystemTests(APITestCase):
         msg.created_monotonic -= 1.0  # simula expiração {t..t+1ms}
         with self.assertRaises(ProtocolTimeoutError):
             msg.check_timeout()
+
+    def test_telemetry_endpoint_returns_real_agents_and_is_superuser_only(self):
+        self.assertEqual(self.client.get("/api/mas/telemetry/").status_code, 401)
+        self.client.force_authenticate(user=self.professor)
+        self.assertEqual(self.client.get("/api/mas/telemetry/").status_code, 403)
+        self.client.force_authenticate(user=self.staff_admin)
+        self.assertEqual(self.client.get("/api/mas/telemetry/").status_code, 403)
+
+        self.client.force_authenticate(user=self.superuser)
+        r = self.client.get("/api/mas/telemetry/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(r.data["agents"]), 5)
+        self.assertGreaterEqual(len(r.data["softgoals"]), 4)
+        self.assertIn("summary", r.data)
+
+    def test_bncc_verify_separates_aprovadas_rejeitadas_and_inconclusivas(self):
+        self.client.force_authenticate(user=self.superuser)
+        r = self.client.post(
+            "/api/mas/bncc/verify/",
+            {"codes": ["EF06HI07", "EF99FAKE01", "CODIGO-INVALIDO"]},
+            format="json",
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["classification"]["aprovadas"], 1)
+        self.assertEqual(r.data["classification"]["rejeitadas"], 1)
+        self.assertEqual(r.data["classification"]["inconclusivas"], 1)
+        self.assertEqual(r.data["invalid_codes"], ["EF99FAKE01"])
+        self.assertEqual(len(r.data["inconclusive_items"]), 1)
+
+    def test_traces_scrub_pii_and_safe_cleanup_respects_policy(self):
+        self.client.force_authenticate(user=self.superuser)
+
+        # Cria um trace real (com campos PII que devem ser sanitizados na leitura) e um simulado
+        AgentInteractionTrace.objects.create(
+            conversation_id="conv-real-pii",
+            protocol="sd_geracao_plano_bncc",
+            performative="inform-result",
+            sender_agent="GatewayBNCCAgent",
+            receiver_agent="PedagogicalOrchestratorAgent",
+            payload={
+                "mode": "operacao_real",
+                "email": "docente@unb.br",
+                "token": "secret-jwt-123",
+                "disciplina": "História",
+            },
+            status="ok",
+        )
+        AgentInteractionTrace.objects.create(
+            conversation_id="conv-sim-01",
+            protocol="sd_revisao_contract_net",
+            performative="cfp",
+            sender_agent="PeerReviewCoordinatorAgent",
+            receiver_agent="ReviewerPool",
+            payload={"mode": "simulacao", "quorum": 2},
+            status="ok",
+        )
+
+        # Verifica sanitização LGPD na leitura
+        r_real = self.client.get("/api/mas/traces/?mode=operacao_real")
+        self.assertEqual(r_real.status_code, 200)
+        self.assertEqual(r_real.data["count"], 1)
+        item = r_real.data["results"][0]
+        self.assertFalse(item["is_simulation"])
+        self.assertEqual(item["payload"]["email"], "[REDACTED-LGPD]")
+        self.assertEqual(item["payload"]["token"], "[REDACTED-LGPD]")
+        self.assertEqual(item["payload"]["disciplina"], "História")
+
+        # Cleanup com menos de 7 dias deve ser recusado (400)
+        r_bad = self.client.post(
+            "/api/mas/traces/cleanup/",
+            {"mode": "older_than", "retention_days": 3},
+            format="json",
+        )
+        self.assertEqual(r_bad.status_code, 400)
+
+        # Cleanup apenas simulações remove conv-sim-01 e preserva conv-real-pii
+        r_clean = self.client.post(
+            "/api/mas/traces/cleanup/",
+            {"mode": "simulations_only"},
+            format="json",
+        )
+        self.assertEqual(r_clean.status_code, 200)
+        self.assertEqual(r_clean.data["deleted"], 1)
+        self.assertTrue(AgentInteractionTrace.objects.filter(conversation_id="conv-real-pii").exists())
+        self.assertFalse(AgentInteractionTrace.objects.filter(conversation_id="conv-sim-01").exists())

@@ -18,6 +18,7 @@ from .base import AgentServiceSpec, BaseAgent
 from .softgoals import evaluate_operational_softgoals
 
 BNCC_CODE_RE = re.compile(r"\b((?:EF|EM|EI)\d{2}[A-Z]{2,4}\d{2,3})\b", re.IGNORECASE)
+BNCC_EXACT_RE = re.compile(r"^(?:EF|EM|EI)\d{2}[A-Z]{2,4}\d{2,3}$", re.IGNORECASE)
 DEFAULT_MODEL_PATH = pathlib.Path(__file__).resolve().parent / "default_teia_istar_model.json"
 
 
@@ -197,35 +198,48 @@ def build_teia_agents() -> dict[str, BaseAgent]:
 
 
 def verify_bncc_codes_python(codes: list[str] | None = None, text: str = "") -> dict[str, Any]:
-    """Verifica códigos BNCC no índice oficial em memória (paridade com Rust)."""
+    """Verifica códigos BNCC no índice oficial (separa aprovadas, rejeitadas e inconclusivas)."""
     by_code, _ = _load_bncc_index()
-    candidates: list[str] = []
-    seen: set[str] = set()
-
-    for raw in codes or []:
-        c = str(raw).strip().upper()
-        if c and c not in seen:
-            seen.add(c)
-            candidates.append(c)
-    for m in BNCC_CODE_RE.findall(text or ""):
-        c = m.upper()
-        if c not in seen:
-            seen.add(c)
-            candidates.append(c)
-
     valid_skills = []
     invalid_codes = []
-    for code in candidates:
-        skill = lookup_official_bncc(code)
+    inconclusive_items = []
+    seen: set[str] = set()
+
+    def _check_tok(raw_tok: str) -> None:
+        c = str(raw_tok).strip().upper()
+        if not c or c in seen:
+            return
+        seen.add(c)
+        if not BNCC_EXACT_RE.match(c):
+            inconclusive_items.append({
+                "input": c,
+                "reason": "Formato fora do padrão oficial BNCC (ex.: EF06HI07, EM13CNT101, EI02CG01).",
+            })
+            return
+        skill = lookup_official_bncc(c)
         if skill:
             valid_skills.append({"codigo": skill["codigo"], "descricao": skill["descricao"]})
         else:
-            invalid_codes.append(code)
+            invalid_codes.append(c)
 
-    total = len(candidates)
-    adherence = round((len(valid_skills) / total) * 100.0) if total else 0.0
+    for raw in codes or []:
+        _check_tok(raw)
+    if text and text.strip():
+        found = BNCC_CODE_RE.findall(text)
+        if not found:
+            inconclusive_items.append({
+                "input": text.strip()[:60],
+                "reason": "Nenhum código BNCC explícito identificado no texto fornecido.",
+            })
+        else:
+            for m in found:
+                _check_tok(m)
+
+    evaluated = len(valid_skills) + len(invalid_codes)
+    total = evaluated + len(inconclusive_items)
+    adherence = round((len(valid_skills) / evaluated) * 100.0) if evaluated else 0.0
     contrib = (
-        "hurt" if total == 0 else ("make" if not invalid_codes else ("help" if valid_skills else "break"))
+        "hurt" if evaluated == 0 else ("make" if not invalid_codes else ("help" if valid_skills else "break"))
     )
     weight = {"make": 2, "help": 1, "hurt": -1, "break": -2}[contrib]
     return {
@@ -234,6 +248,12 @@ def verify_bncc_codes_python(codes: list[str] | None = None, text: str = "") -> 
         "total_checked": total,
         "valid_skills": valid_skills,
         "invalid_codes": invalid_codes,
+        "inconclusive_items": inconclusive_items,
+        "classification": {
+            "aprovadas": len(valid_skills),
+            "rejeitadas": len(invalid_codes),
+            "inconclusivas": len(inconclusive_items),
+        },
         "adherence_rate": adherence,
         "softgoal_impact": {
             "quality": "Aderência Rigorosa à BNCC",
@@ -273,7 +293,7 @@ def run_geracao_plano_protocol(
         ontology="TEIA-BNCC-Ontology",
         blocking=True,
         timeout_ms=500,
-        content={"action": "search_bncc_candidates", "disciplina": disciplina, "nivel": nivel},
+        content={"mode": "simulacao", "action": "search_bncc_candidates", "disciplina": disciplina, "nivel": nivel},
         preconditions=[BDICondition("believe", "strict_bncc == True", lambda c: bool(c.get("strict_bncc")))],
         postconditions=[BDICondition("intend", "validate_bncc_before_publish")],
         persist=persist,
@@ -287,7 +307,7 @@ def run_geracao_plano_protocol(
         protocol="sd_geracao_plano_bncc",
         conversation_id=conv_id,
         ontology="TEIA-BNCC-Ontology",
-        content={"candidates_found": len(top_skills), "codes": suggested_codes},
+        content={"mode": "simulacao", "candidates_found": len(top_skills), "codes": suggested_codes},
         preconditions=[BDICondition("believe", "bncc_index_loaded == True", lambda c: bool(c.get("bncc_index_loaded")))],
         persist=persist,
     )
@@ -301,7 +321,7 @@ def run_geracao_plano_protocol(
         conversation_id=conv_id,
         ontology="TEIA-LessonPlan-Ontology",
         timeout_ms=45_000 if llm_backend == "gpu_remota" else 160_000,
-        content={"prompt": prompt[:300], "bncc_candidates": suggested_codes, "backend": llm_backend},
+        content={"mode": "simulacao", "prompt": prompt[:300], "bncc_candidates": suggested_codes, "backend": llm_backend},
         preconditions=[BDICondition("desire", "plano_alinhado_bncc")],
         persist=persist,
     )
@@ -314,7 +334,7 @@ def run_geracao_plano_protocol(
         protocol="sd_geracao_plano_bncc",
         conversation_id=conv_id,
         ontology="TEIA-LessonPlan-Ontology",
-        content={"raw_codes": codes_to_verify, "backend": llm_backend},
+        content={"mode": "simulacao", "raw_codes": codes_to_verify, "backend": llm_backend},
         preconditions=[BDICondition("believe", "external_cloud_calls == False", lambda c: not c.get("external_cloud_calls"))],
         persist=persist,
     )
@@ -338,6 +358,7 @@ def run_geracao_plano_protocol(
         conversation_id=conv_id,
         ontology="TEIA-BNCC-Ontology",
         content={
+            "mode": "simulacao",
             "valid_skills": bncc_check["valid_skills"],
             "stripped_hallucinations": bncc_check["invalid_codes"],
             "adherence_rate": bncc_check["adherence_rate"],
@@ -398,6 +419,7 @@ def run_revisao_contract_net_protocol(
         ontology="TEIA-PeerReview-Ontology",
         timeout_ms=14 * 24 * 3600 * 1000,
         content={
+            "mode": "simulacao",
             "production_title": production_title,
             "blind_manuscript": True,
             "rubrica_dimensoes": 6,
@@ -428,7 +450,7 @@ def run_revisao_contract_net_protocol(
                 protocol="sd_revisao_contract_net",
                 conversation_id=conv_id,
                 ontology="TEIA-PeerReview-Ontology",
-                content={"from": reviewer_label, "reason": v.get("reason") or "indisponivel"},
+                content={"mode": "simulacao", "from": reviewer_label, "reason": v.get("reason") or "indisponivel"},
                 persist=persist,
             )
             messages.append(m_ref.to_dict())
@@ -442,7 +464,7 @@ def run_revisao_contract_net_protocol(
                 protocol="sd_revisao_contract_net",
                 conversation_id=conv_id,
                 ontology="TEIA-PeerReview-Ontology",
-                content={"reason": "conflito_interesse_ou_voto_duplicado", "norm": "N3"},
+                content={"mode": "simulacao", "reason": "conflito_interesse_ou_voto_duplicado", "norm": "N3"},
                 preconditions=[
                     BDICondition("believe", "reviewer_is_author_or_duplicate", lambda _c: True)
                 ],
@@ -462,7 +484,7 @@ def run_revisao_contract_net_protocol(
             conversation_id=conv_id,
             ontology="TEIA-PeerReview-Ontology",
             blocking=True,
-            content={"reviewer_id": rid, "aprovado": aprovado, "feedback": v.get("feedback", "")},
+            content={"mode": "simulacao", "reviewer_id": rid, "aprovado": aprovado, "feedback": v.get("feedback", "")},
             preconditions=[
                 BDICondition("believe", "reviewer != author AND not already_reviewed", lambda _c: rid != author_id)
             ],
@@ -496,6 +518,7 @@ def run_revisao_contract_net_protocol(
         conversation_id=conv_id,
         ontology="TEIA-PeerReview-Ontology",
         content={
+            "mode": "simulacao",
             "final_status": final_status,
             "approval_tokens": approval_tokens,
             "quorum_required": quorum,

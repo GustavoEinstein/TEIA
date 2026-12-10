@@ -19,7 +19,6 @@ import {
   Info,
 } from "lucide-react"
 import AuthEditorialShell, {
-  EditorialSpiderWebIcon,
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
 } from "./components/AuthEditorialShell"
@@ -160,30 +159,13 @@ const Register = () => {
       backTo="/login"
       backLabel="Voltar ao login"
       maxWidthClass="max-w-2xl"
-      asideEyebrow="Ingresso na Comunidade"
-      asideTitle={
-        <>
-          Junte-se a docentes que tecem a educação pública com{" "}
-          <em className="italic font-normal text-[#E2C290]">rigor e autoria</em>.
-        </>
-      }
-      asideSubtitle="Crie seu perfil docente gratuitamente para catalogar planos alinhados à BNCC, participar da revisão por pares duplo-cega e dialogar com a rede."
-      asideHighlight="Os cadastros passam por validação rápida da coordenação para zelar pela qualidade e integridade do espaço."
     >
-      <div className="mb-7 space-y-2">
-        <div className="inline-flex items-center gap-2.5 mb-1">
-          <span className="w-8 h-8 rounded-full bg-[#F3EFE5] border border-[#C49A65]/55 flex items-center justify-center">
-            <EditorialSpiderWebIcon size={19} />
-          </span>
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#762F3D]">
-            Novo Cadastro Docente
-          </span>
-        </div>
-        <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#263C36] tracking-tight">
-          Criar conta no T.E.I.A.
-        </h2>
+      <div className="mb-6 text-center space-y-1.5">
+        <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#263C36] tracking-tight">
+          Criar conta docente
+        </h1>
         <p className="text-sm text-[#4C625B]">
-          Preencha seus dados institucionais e crie uma senha segura.
+          Preencha seus dados institucionais para participar da comunidade T.E.I.A.
         </p>
       </div>
 

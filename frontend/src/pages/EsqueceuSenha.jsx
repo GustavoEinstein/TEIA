@@ -2,7 +2,6 @@ import React, { useState } from "react"
 import api from "../services/api"
 import { Mail, CheckCircle2, AlertCircle, Loader2, ArrowRight } from "lucide-react"
 import AuthEditorialShell, {
-  EditorialSpiderWebIcon,
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
 } from "../components/AuthEditorialShell"
@@ -36,31 +35,11 @@ const EsqueceuSenha = () => {
   }
 
   return (
-    <AuthEditorialShell
-      backTo="/login"
-      backLabel="Voltar ao login"
-      asideEyebrow="Recuperação de Acesso"
-      asideTitle={
-        <>
-          Reencontre o fio da sua conta com{" "}
-          <em className="italic font-normal text-[#E2C290]">segurança</em>.
-        </>
-      }
-      asideSubtitle="Enviaremos um link temporário e criptografado para o e-mail vinculado ao seu perfil docente."
-      asideHighlight="Por privacidade, confirmamos o envio sem expor se um endereço está ou não cadastrado."
-    >
-      <div className="mb-7 space-y-2">
-        <div className="inline-flex items-center gap-2.5 mb-1">
-          <span className="w-8 h-8 rounded-full bg-[#F3EFE5] border border-[#C49A65]/55 flex items-center justify-center">
-            <EditorialSpiderWebIcon size={19} />
-          </span>
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#762F3D]">
-            Redefinição de Senha
-          </span>
-        </div>
-        <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#263C36] tracking-tight">
-          Recuperar acesso
-        </h2>
+    <AuthEditorialShell backTo="/login" backLabel="Voltar ao login">
+      <div className="mb-6 text-center space-y-1.5">
+        <h1 className="font-editorial text-2xl font-medium text-[#263C36] tracking-tight">
+          Recuperar senha
+        </h1>
         <p className="text-sm text-[#4C625B] leading-relaxed">
           Informe seu e-mail cadastrado para receber as instruções de redefinição.
         </p>

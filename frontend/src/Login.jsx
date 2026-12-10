@@ -16,7 +16,6 @@ import {
 import { useAuth } from "./context/AuthContext"
 import { Alert } from "./utils/alerts"
 import AuthEditorialShell, {
-  EditorialSpiderWebIcon,
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
 } from "./components/AuthEditorialShell"
@@ -104,31 +103,11 @@ const Login = () => {
 
   return (
     <>
-      <AuthEditorialShell
-        backTo="/"
-        backLabel="Voltar ao início"
-        asideEyebrow="Acesso Docente"
-        asideTitle={
-          <>
-            Retome sua escrita pedagógica e{" "}
-            <em className="italic font-normal text-[#E2C290]">colabore com a rede</em>.
-          </>
-        }
-        asideSubtitle="Acesse suas produções, rascunhos, pareceres de revisão por pares e o acervo público alinhado à BNCC."
-        asideHighlight="“Cada prática compartilhada fortalece o repertório vivo da educação pública.”"
-      >
-        <div className="mb-7 space-y-2">
-          <div className="inline-flex items-center gap-2.5 mb-1">
-            <span className="w-8 h-8 rounded-full bg-[#F3EFE5] border border-[#C49A65]/55 flex items-center justify-center">
-              <EditorialSpiderWebIcon size={19} />
-            </span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#762F3D]">
-              Entrar no T.E.I.A.
-            </span>
-          </div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#263C36] tracking-tight">
+      <AuthEditorialShell backTo="/" backLabel="Voltar ao início">
+        <div className="mb-6 text-center space-y-1.5">
+          <h1 className="font-editorial text-2xl font-medium text-[#263C36] tracking-tight">
             Bem-vindo(a) de volta
-          </h2>
+          </h1>
           <p className="text-sm text-[#4C625B]">
             Informe seu usuário e senha cadastrados para continuar.
           </p>

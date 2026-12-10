@@ -12,7 +12,6 @@ import {
   ArrowRight,
 } from "lucide-react"
 import AuthEditorialShell, {
-  EditorialSpiderWebIcon,
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
 } from "../components/AuthEditorialShell"
@@ -69,30 +68,11 @@ const NovaSenha = () => {
   }
 
   return (
-    <AuthEditorialShell
-      backTo="/login"
-      backLabel="Voltar ao login"
-      asideEyebrow="Segurança da Conta"
-      asideTitle={
-        <>
-          Defina uma nova senha para{" "}
-          <em className="italic font-normal text-[#E2C290]">proteger seu espaço</em>.
-        </>
-      }
-      asideSubtitle="Escolha uma combinação única e fácil de lembrar para retomar suas atividades no T.E.I.A."
-    >
-      <div className="mb-7 space-y-2">
-        <div className="inline-flex items-center gap-2.5 mb-1">
-          <span className="w-8 h-8 rounded-full bg-[#F3EFE5] border border-[#C49A65]/55 flex items-center justify-center">
-            <EditorialSpiderWebIcon size={19} />
-          </span>
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#762F3D]">
-            Nova Credencial
-          </span>
-        </div>
-        <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#263C36] tracking-tight">
+    <AuthEditorialShell backTo="/login" backLabel="Voltar ao login">
+      <div className="mb-6 text-center space-y-1.5">
+        <h1 className="font-editorial text-2xl font-medium text-[#263C36] tracking-tight">
           Definir nova senha
-        </h2>
+        </h1>
         <p className="text-sm text-[#4C625B]">
           Crie uma nova senha segura para acessar sua conta T.E.I.A.
         </p>

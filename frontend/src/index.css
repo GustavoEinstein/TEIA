@@ -118,15 +118,15 @@
 
 /* Acessibilidade: foco visível para navegação por teclado (WCAG AA) */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #1565c0;
+  outline: 2px solid #762f3d;
   outline-offset: 2px;
 }
 
 .dark :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline-color: #60a5fa;
+  outline-color: #d4ad7a;
 }
 
-/* Scrollbar styling for dark mode */
+/* Scrollbar harmonizada com a paleta editorial T.E.I.A. */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -137,23 +137,44 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: rgba(196, 154, 101, 0.55);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: rgba(118, 47, 61, 0.7);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: rgba(196, 154, 101, 0.35);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: rgba(212, 173, 122, 0.6);
 }
 
-/* Tipografia Editorial (Rebranding T.E.I.A.) */
+/* Tokens e tipografia editorial T.E.I.A. */
+:root {
+  --teia-sand: #f3efe5;
+  --teia-ivory: #faf7f0;
+  --teia-paper: #fffdf8;
+  --teia-forest: #263c36;
+  --teia-wine: #762f3d;
+  --teia-wine-hover: #5e232f;
+  --teia-gold: #c49a65;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: #f3efe5;
+  color: #263c36;
+}
+
+.dark body {
+  background-color: #141f1c;
+  color: #f3efe5;
+}
+
 .font-editorial {
   font-family: "Lora", Georgia, "Times New Roman", serif;
 }
@@ -162,4 +183,14 @@
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Pode manter o resto do seu CSS abaixo daqui se houver */
+/* SweetAlert2 alinhado ao rebranding T.E.I.A. */
+.swal2-popup {
+  border-radius: 1rem !important;
+  font-family: "Inter", system-ui, sans-serif !important;
+  border: 1px solid rgba(196, 154, 101, 0.45) !important;
+}
+
+.swal2-title {
+  font-family: "Lora", Georgia, serif !important;
+  font-weight: 600 !important;
+}

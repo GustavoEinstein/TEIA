@@ -91,7 +91,7 @@ const PrivacidadeDetalhada = () => {
 
   const badges = [
     { icon: ShieldCheck, label: "LGPD Compliant", color: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-green-200 dark:border-green-800", iconColor: "text-green-600 dark:text-green-400" },
-    { icon: LockKeyhole, label: "JWT Secure", color: "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800", iconColor: "text-blue-600 dark:text-blue-400" },
+    { icon: LockKeyhole, label: "JWT Secure", color: "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-[#C49A65]/45 dark:border-[#C49A65]/30", iconColor: "text-[#762F3D] dark:text-[#D4AD7A]" },
     { icon: Scale, label: "CDC / MCI", color: "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-800", iconColor: "text-purple-600 dark:text-purple-400" },
     { icon: Globe, label: "Projeto UnB", color: "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800", iconColor: "text-amber-600 dark:text-amber-400" },
     { icon: MonitorCheck, label: "Testes E2E", color: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", iconColor: "text-emerald-600 dark:text-emerald-400" },
@@ -103,14 +103,14 @@ const PrivacidadeDetalhada = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* Header */}
-      <header className="bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+      <header className="bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 sticky top-0 z-40">
         <div className="max-w-[1200px] mx-auto px-6 py-4">
           <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-[#1565C0] transition-colors no-underline">
+            <Link to="/" className="flex items-center gap-2 text-[#4C625B] dark:text-[#B6C2BC] hover:text-[#762F3D] transition-colors no-underline">
               <ArrowRight size={20} className="rotate-180" />
               <span className="font-medium">Voltar</span>
             </Link>
-            <h1 className="font-black text-xl tracking-tight text-slate-900 dark:text-white">Privacidade & Conformidade — Detalhado</h1>
+            <h1 className="font-editorial font-black text-xl tracking-tight text-[#263C36] dark:text-[#F3EFE5]">Privacidade & Conformidade — Detalhado</h1>
           </div>
         </div>
       </header>
@@ -118,11 +118,11 @@ const PrivacidadeDetalhada = () => {
       <main className="max-w-[1200px] mx-auto px-6 py-12">
         {/* Hero */}
         <section className="mb-16 text-center max-w-3xl mx-auto">
-          <p className="text-[#1565C0] dark:text-blue-400 font-bold text-xs uppercase tracking-widest mb-4">Transparência Total</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
-            Seus dados, <span className="font-serif italic text-[#1565C0] dark:text-blue-400 font-normal">seu controle.</span>
+          <p className="text-[#762F3D] dark:text-[#D4AD7A] font-bold text-xs uppercase tracking-widest mb-4">Transparência Total</p>
+          <h2 className="font-editorial text-3xl md:text-4xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-tight mb-4">
+            Seus dados, <span className="font-serif italic text-[#762F3D] dark:text-[#D4AD7A] font-normal">seu controle.</span>
           </h2>
-          <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-lg text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed">
             A T.E.I.A respeita a Lei Geral de Proteção de Dados (Lei 13.709/2018).
             Esta página detalha todos os seus direitos, nossas práticas de segurança e as certificações técnicas que mantemos.
           </p>
@@ -131,52 +131,52 @@ const PrivacidadeDetalhada = () => {
         {/* Seus Direitos (LGPD Art. 18) */}
         <section id="direitos" className="mb-16">
           <div className="mb-10 max-w-2xl mx-auto text-center">
-            <p className="text-[#1565C0] dark:text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Seus Direitos (LGPD Art. 18)</p>
-            <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
+            <p className="text-[#762F3D] dark:text-[#D4AD7A] font-bold text-xs uppercase tracking-widest mb-3">Seus Direitos (LGPD Art. 18)</p>
+            <h3 className="text-2xl md:text-3xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-tight">
               Controle total sobre suas informações
             </h3>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {direitos.map((right, i) => (
-              <article key={i} className="relative p-6 rounded-2xl border bg-white dark:bg-slate-900 hover:border-blue-200 dark:hover:border-blue-800 transition-colors">
+              <article key={i} className="relative p-6 rounded-2xl border bg-[#FAF7F0] dark:bg-[#1B2A26] hover:border-blue-200 dark:hover:border-blue-800 transition-colors">
                 <div className={`absolute -top-3 -right-3 text-[10px] font-bold uppercase text-slate-300 dark:text-slate-700 opacity-50`}>
                   {right.lgpd}
                 </div>
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-transform hover:scale-110 ${
-                  right.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' :
+                  right.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A]' :
                   right.color === 'emerald' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' :
                   right.color === 'amber' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400' :
                   'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400'
                 }`}>
                   <right.icon size={24} />
                 </div>
-                <h4 className="font-extrabold text-slate-900 dark:text-white text-lg mb-2">{right.title}</h4>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{right.desc}</p>
+                <h4 className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] text-lg mb-2">{right.title}</h4>
+                <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed">{right.desc}</p>
               </article>
             ))}
           </div>
 
           {/* Como exercer */}
-          <div className="mt-12 p-6 md:p-8 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div className="mt-12 p-6 md:p-8 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="flex items-start gap-4">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 p-3 rounded-full shrink-0">
+                <div className="bg-blue-100 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A] p-3 rounded-full shrink-0">
                   <Globe size={24} />
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-slate-900 dark:text-white text-lg mb-1">Como exercer seus direitos</h4>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
-                    Todas as solicitações são processadas diretamente na plataforma: acesse <strong className="text-slate-900 dark:text-white">Perfil → Conta</strong>
+                  <h4 className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] text-lg mb-1">Como exercer seus direitos</h4>
+                  <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">
+                    Todas as solicitações são processadas diretamente na plataforma: acesse <strong className="text-[#263C36] dark:text-[#F3EFE5]">Perfil → Conta</strong>
                     para baixar seus dados (JSON) ou excluir a conta. Para dúvidas, fale com nosso DPO.
                   </p>
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                <Link to="/login" className="flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors no-underline">
+                <Link to="/login" className="flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors no-underline">
                   Acessar minha conta
                 </Link>
-                <a href="mailto:suporte.ianaeducacaobasica.unb@gmail.com" className="flex items-center justify-center gap-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-6 py-3 rounded-xl font-bold text-sm transition-colors">
+                <a href="mailto:suporte.ianaeducacaobasica.unb@gmail.com" className="flex items-center justify-center gap-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#3B514A] dark:text-[#D7D2C6] px-6 py-3 rounded-xl font-bold text-sm transition-colors">
                   Contatar DPO
                 </a>
               </div>
@@ -187,25 +187,25 @@ const PrivacidadeDetalhada = () => {
         {/* Conformidade e Segurança */}
         <section id="conformidade" className="mb-16">
           <div className="text-center mb-12">
-            <p className="text-[#1565C0] dark:text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Conformidade e Segurança</p>
-            <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
-              Construída com <span className="font-serif italic text-[#1565C0] dark:text-blue-400 font-normal">responsabilidade técnica.</span>
+            <p className="text-[#762F3D] dark:text-[#D4AD7A] font-bold text-xs uppercase tracking-widest mb-3">Conformidade e Segurança</p>
+            <h3 className="text-2xl md:text-3xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-tight">
+              Construída com <span className="font-serif italic text-[#762F3D] dark:text-[#D4AD7A] font-normal">responsabilidade técnica.</span>
             </h3>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {conformidade.map((cat, i) => (
-              <article key={i} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl">
+              <article key={i} className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 rounded-2xl">
                 <div className={`w-14 h-14 mx-auto mb-4 rounded-xl flex items-center justify-center ${
                   cat.color === 'green' ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' :
-                  cat.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' :
+                  cat.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A]' :
                   cat.color === 'purple' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400' :
                   'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
                 }`}>
                   <cat.icon size={28} />
                 </div>
-                <h4 className="font-extrabold text-slate-900 dark:text-white text-lg mb-4 text-center">{cat.title}</h4>
-                <ul className="text-sm text-slate-600 dark:text-slate-400 space-y-2.5 text-left">
+                <h4 className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] text-lg mb-4 text-center">{cat.title}</h4>
+                <ul className="text-sm text-[#4C625B] dark:text-[#B6C2BC] space-y-2.5 text-left">
                   {cat.items.map((item, j) => (
                     <li key={j} className="flex items-center gap-2">
                       <ShieldCheck size={14} className={`text-${cat.color}-600 dark:text-${cat.color}-400`} />
@@ -221,8 +221,8 @@ const PrivacidadeDetalhada = () => {
         {/* Badges de conformidade */}
         <section className="mb-16">
           <div className="text-center mb-8">
-            <p className="text-[#1565C0] dark:text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Certificações e Selos</p>
-            <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
+            <p className="text-[#762F3D] dark:text-[#D4AD7A] font-bold text-xs uppercase tracking-widest mb-3">Certificações e Selos</p>
+            <h3 className="text-2xl md:text-3xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-tight">
               Validação técnica independente
             </h3>
           </div>
@@ -240,9 +240,9 @@ const PrivacidadeDetalhada = () => {
         {/* Cookies Detalhados */}
         <section id="cookies" className="mb-16">
           <div className="text-center mb-12">
-            <p className="text-[#1565C0] dark:text-blue-400 font-bold text-xs uppercase tracking-widest mb-3">Cookies e Rastreamento</p>
-            <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
-              Transparência sobre <span className="font-serif italic text-[#1565C0] dark:text-blue-400 font-normal">tecnologias de rastreamento.</span>
+            <p className="text-[#762F3D] dark:text-[#D4AD7A] font-bold text-xs uppercase tracking-widest mb-3">Cookies e Rastreamento</p>
+            <h3 className="text-2xl md:text-3xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-tight">
+              Transparência sobre <span className="font-serif italic text-[#762F3D] dark:text-[#D4AD7A] font-normal">tecnologias de rastreamento.</span>
             </h3>
           </div>
 
@@ -287,10 +287,10 @@ const PrivacidadeDetalhada = () => {
                 icon: Globe,
               },
             ].map((cat, i) => (
-              <article key={i} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl">
+              <article key={i} className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 rounded-2xl">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
                   cat.color === 'green' ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' :
-                  cat.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' :
+                  cat.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A]' :
                   'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400'
                 }`}>
                   <cat.icon size={24} />
@@ -301,12 +301,12 @@ const PrivacidadeDetalhada = () => {
                   </h4>
                   {cat.required && <span className="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded">Obrigatório</span>}
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">{cat.description}</p>
+                <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed mb-4">{cat.description}</p>
                 <div className="space-y-2">
                   {cat.cookies.map((cookie, j) => (
-                    <div key={j} className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <div key={j} className="p-3 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/70 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                       <code className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-[10px] font-mono block mb-1">{cookie.name}</code>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">{cookie.purpose}</p>
+                      <p className="text-[11px] text-[#4C625B] dark:text-[#B6C2BC]">{cookie.purpose}</p>
                     </div>
                   ))}
                 </div>
@@ -314,14 +314,14 @@ const PrivacidadeDetalhada = () => {
             ))}
           </div>
 
-          <div className="mt-8 p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center max-w-2xl mx-auto">
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+          <div className="mt-8 p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-center max-w-2xl mx-auto">
+            <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC] mb-4">
               Você pode alterar suas preferências a qualquer momento no banner de cookies (canto inferior)
-              ou acessando <Link to="/perfil" className="text-[#1565C0] underline hover:text-blue-700 font-medium">Perfil → Conta → Preferências de Privacidade</Link>.
+              ou acessando <Link to="/perfil" className="text-[#762F3D] underline hover:text-blue-700 font-medium">Perfil → Conta → Preferências de Privacidade</Link>.
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-500">
-              Consulte nossa <a href="/privacidade" className="text-[#1565C0] underline hover:text-blue-700">Política de Privacidade</a> completa e
-              <a href="/termos" className="text-[#1565C0] underline hover:text-blue-700">Termos de Uso</a>.
+              Consulte nossa <a href="/privacidade" className="text-[#762F3D] underline hover:text-blue-700">Política de Privacidade</a> completa e
+              <a href="/termos" className="text-[#762F3D] underline hover:text-blue-700">Termos de Uso</a>.
             </p>
           </div>
         </section>
@@ -331,7 +331,7 @@ const PrivacidadeDetalhada = () => {
           <h3 className="text-2xl md:text-3xl font-extrabold mb-4">
             Ainda tem dúvidas?
           </h3>
-          <p className="text-blue-100 mb-8 max-w-xl mx-auto">
+          <p className="text-[#D7D2C6] mb-8 max-w-xl mx-auto">
             Nossa equipe está à disposição para esclarecer qualquer ponto sobre privacidade, segurança ou seus direitos.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -346,7 +346,7 @@ const PrivacidadeDetalhada = () => {
       </main>
 
       {/* Footer simples */}
-      <footer className="bg-slate-900 text-slate-300 py-8 border-t-4 border-[#1565C0]">
+      <footer className="bg-[#263C36] text-[#F3EFE5] py-8 border-t-4 border-[#C49A65]">
         <div className="max-w-[1200px] mx-auto px-6 text-center text-sm">
           <p className="text-slate-500">© {new Date().getFullYear()} Universidade de Brasília (UnB) — Projeto T.E.I.A</p>
         </div>

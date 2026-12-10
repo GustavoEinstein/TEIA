@@ -356,9 +356,9 @@ export default function GestaoLGPDAdmin() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center gap-4">
-        <Loader2 size={36} className="text-[#1565C0] dark:text-blue-400 animate-spin" />
-        <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center gap-4">
+        <Loader2 size={36} className="text-[#762F3D] dark:text-[#D4AD7A] animate-spin" />
+        <p className="text-sm font-bold text-[#546862] dark:text-[#B6C2BC]">
           Carregando Central LGPD e Retenção...
         </p>
       </div>
@@ -366,13 +366,13 @@ export default function GestaoLGPDAdmin() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8 pb-20 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-20 transition-colors duration-200">
       <div className="max-w-6xl mx-auto">
         {/* Navegação topo */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <button
             onClick={() => navigate("/dashboard/central-admin")}
-            className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
+            className="flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-blue-400 font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
           >
             <ArrowLeft size={18} /> Voltar à Central de Administração
           </button>
@@ -380,7 +380,7 @@ export default function GestaoLGPDAdmin() {
           <button
             onClick={() => fetchOverview(true)}
             disabled={refreshing}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#D7D2C6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530] transition-colors cursor-pointer"
           >
             <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
             Atualizar dados
@@ -388,20 +388,20 @@ export default function GestaoLGPDAdmin() {
         </div>
 
         {/* Cabeçalho */}
-        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-8 pb-6 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
           <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-200 dark:border-indigo-800/50">
             <Scale size={28} />
           </div>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
                 Governança LGPD, Exclusões & Retenção
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50">
                 Acesso Master
               </span>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
               Gerencie solicitações de exclusão (Art. 18), contas em período de arrependimento de{" "}
               <strong>{data.politica?.dias_limbo_exclusao || 30} dias (Limbo)</strong>, anonimização permanente do acervo (Art. 12) e a Política de Retenção de dados.
             </p>
@@ -441,7 +441,7 @@ export default function GestaoLGPDAdmin() {
         </div>
 
         {/* Abas Principais */}
-        <div className="flex flex-wrap gap-2 p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl mb-6 shadow-sm">
+        <div className="flex flex-wrap gap-2 p-1.5 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl mb-6 shadow-sm">
           <TabButton
             active={activeTab === "limbo"}
             onClick={() => setActiveTab("limbo")}
@@ -497,12 +497,12 @@ export default function GestaoLGPDAdmin() {
             </div>
 
             {data.limbo.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-12 text-center">
                 <ShieldCheck size={44} className="mx-auto text-emerald-500 mb-3 opacity-80" />
-                <h3 className="font-black text-slate-800 dark:text-white text-lg mb-1">
+                <h3 className="font-black text-[#263C36] dark:text-[#F3EFE5] text-lg mb-1">
                   Nenhuma conta no limbo no momento
                 </h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                <p className="text-sm text-[#546862] dark:text-[#B6C2BC] max-w-md mx-auto">
                   Quando um docente solicitar a exclusão de sua conta, ela aparecerá aqui com a contagem regressiva de {data.politica?.dias_limbo_exclusao || 30} dias.
                 </p>
               </div>
@@ -511,16 +511,16 @@ export default function GestaoLGPDAdmin() {
                 {data.limbo.map((item) => (
                   <div
                     key={item.id}
-                    className={`bg-white dark:bg-slate-900 border rounded-2xl p-5 shadow-sm transition-all ${
+                    className={`bg-[#FAF7F0] dark:bg-[#1B2A26] border rounded-2xl p-5 shadow-sm transition-all ${
                       item.expirado
                         ? "border-red-300 dark:border-red-800/70"
-                        : "border-slate-200 dark:border-slate-800"
+                        : "border-[#C49A65]/35 dark:border-[#C49A65]/25"
                     }`}
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="space-y-2 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6]">
                             {item.protocolo}
                           </span>
                           {item.expirado ? (
@@ -536,7 +536,7 @@ export default function GestaoLGPDAdmin() {
                         </div>
 
                         <div>
-                          <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                          <h3 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5]">
                             {item.usuario?.nome || "Conta sem usuário ativo"}
                             {item.usuario?.username && (
                               <span className="text-xs font-normal text-slate-400 ml-2">
@@ -544,7 +544,7 @@ export default function GestaoLGPDAdmin() {
                               </span>
                             )}
                           </h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                             {item.usuario?.email} • {item.usuario?.disciplina} •{" "}
                             {item.usuario?.escola || "Escola não informada"}
                           </p>
@@ -559,8 +559,8 @@ export default function GestaoLGPDAdmin() {
                           </span>
                         </div>
 
-                        <p className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                          <strong className="text-slate-700 dark:text-slate-300">Motivo informado:</strong>{" "}
+                        <p className="text-xs text-slate-600 dark:text-slate-400 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 p-3 rounded-xl border border-[#C49A65]/25 dark:border-[#C49A65]/20">
+                          <strong className="text-[#3B514A] dark:text-[#D7D2C6]">Motivo informado:</strong>{" "}
                           {item.motivo} <span className="text-slate-400">• Pedido em {formatDateTime(item.solicitado_em)}</span>
                         </p>
                       </div>
@@ -601,8 +601,8 @@ export default function GestaoLGPDAdmin() {
 
         {/* ==================== ABA 2: PEDIDOS DE EXCLUSÃO ==================== */}
         {activeTab === "pedidos" && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row gap-3 md:items-center justify-between">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 flex flex-col md:flex-row gap-3 md:items-center justify-between">
               <div className="relative flex-1 max-w-md">
                 <Search
                   size={16}
@@ -613,7 +613,7 @@ export default function GestaoLGPDAdmin() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar por protocolo, nome, e-mail ou motivo..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white outline-none focus:border-[#1565C0]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-[#263C36] dark:text-[#F3EFE5] outline-none focus:border-[#762F3D]"
                 />
               </div>
 
@@ -629,8 +629,8 @@ export default function GestaoLGPDAdmin() {
                     onClick={() => setStatusFilter(f.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${
                       statusFilter === f.id
-                        ? "bg-[#1565C0] text-white border-[#1565C0]"
-                        : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        ? "bg-[#762F3D] text-white border-[#762F3D]"
+                        : "bg-[#F3EFE5] dark:bg-[#141F1C] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:bg-slate-100 dark:hover:bg-slate-700"
                     }`}
                   >
                     {f.label}
@@ -640,13 +640,13 @@ export default function GestaoLGPDAdmin() {
             </div>
 
             {pedidosFiltrados.length === 0 ? (
-              <div className="p-12 text-center text-slate-500 dark:text-slate-400 text-sm">
+              <div className="p-12 text-center text-[#546862] dark:text-[#B6C2BC] text-sm">
                 Nenhum pedido de exclusão encontrado para o filtro selecionado.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-black">
+                  <thead className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 text-[11px] uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] font-black">
                     <tr>
                       <th className="px-4 py-3">Protocolo</th>
                       <th className="px-4 py-3">Titular</th>
@@ -656,13 +656,13 @@ export default function GestaoLGPDAdmin() {
                       <th className="px-4 py-3">Motivo</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20">
                     {pedidosFiltrados.map((item) => {
                       const badge = STATUS_BADGES[item.status] || STATUS_BADGES.concluida
                       return (
                         <tr
                           key={item.id}
-                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-[#F3EFE5]/75 dark:hover:bg-[#223530]/70 transition-colors"
                         >
                           <td className="px-4 py-3.5 font-mono text-xs font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                             {item.protocolo}
@@ -670,16 +670,16 @@ export default function GestaoLGPDAdmin() {
                           <td className="px-4 py-3.5">
                             {item.usuario ? (
                               <div>
-                                <p className="font-bold text-slate-900 dark:text-white text-xs">
+                                <p className="font-bold text-[#263C36] dark:text-[#F3EFE5] text-xs">
                                   {item.usuario.nome}
                                 </p>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC]">
                                   {item.usuario.email}
                                 </p>
                               </div>
                             ) : (
                               <div>
-                                <p className="font-bold text-slate-500 dark:text-slate-400 text-xs italic">
+                                <p className="font-bold text-[#546862] dark:text-[#B6C2BC] text-xs italic">
                                   Titular eliminado (sem PII)
                                 </p>
                                 <p className="font-mono text-[10px] text-slate-400">
@@ -748,11 +748,11 @@ export default function GestaoLGPDAdmin() {
         {activeTab === "retencao" && (
           <div className="space-y-6">
             {/* Painel de Automação Google Drive: Backups + Relatórios de Auditoria */}
-            <div className="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-indigo-200 dark:border-indigo-800/60 rounded-2xl p-5 shadow-sm space-y-4">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <h2 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
                       <CloudUpload size={19} className="text-indigo-600 dark:text-indigo-400" />
                       Automação de Backups &amp; Relatórios de Auditoria (Google Drive)
                     </h2>
@@ -767,7 +767,7 @@ export default function GestaoLGPDAdmin() {
                         ? `Drive Conectado (${data.gdrive_status.auth_mode})`
                         : "Drive aguardando OAuth2"}
                     </span>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 border border-blue-200 dark:border-blue-800/50">
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-[#762F3D] dark:text-blue-300 border border-blue-200 dark:border-blue-800/50">
                       Agendado: 17:00 e 00:00 (Brasília)
                     </span>
                     {data.gdrive_status?.encryption_enabled && (
@@ -776,7 +776,7 @@ export default function GestaoLGPDAdmin() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                     Todos os dias às <strong>17:00</strong> e <strong>00:00</strong> o sistema realiza backup completo (BD + Mídia) e gera o Relatório de Auditoria LGPD (PDF + JSON), enviando automaticamente para as pastas configuradas no Google Drive.
                   </p>
                 </div>
@@ -786,7 +786,7 @@ export default function GestaoLGPDAdmin() {
                     type="button"
                     onClick={handleDownloadAuditPdf}
                     disabled={reportPdfLoading}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] text-slate-800 dark:text-slate-200 border border-[#C49A65]/40 dark:border-[#C49A65]/25 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {reportPdfLoading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
                     Baixar Auditoria (PDF)
@@ -814,14 +814,14 @@ export default function GestaoLGPDAdmin() {
             </div>
 
             {/* Tabela Oficial da Política de Retenção */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-              <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <FileText size={20} className="text-[#1565C0] dark:text-blue-400" />
+                  <h2 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
+                    <FileText size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                     Matriz da Política de Retenção de Dados (LGPD & MCI)
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                     Última rotina de limpeza: {formatDateTime(data.politica?.ultima_limpeza_em)}
                     {data.politica?.atualizado_por && ` • Última revisão por: ${data.politica.atualizado_por}`}
                   </p>
@@ -831,14 +831,14 @@ export default function GestaoLGPDAdmin() {
                   <button
                     onClick={() => handleRunCleanup(true)}
                     disabled={cleanupLoading}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] text-[#3B514A] dark:text-[#EAE4D6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 transition-colors cursor-pointer"
                   >
                     <Eye size={14} /> Simular Limpeza
                   </button>
                   <button
                     onClick={() => handleRunCleanup(false)}
                     disabled={cleanupLoading}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1565C0] hover:bg-blue-700 text-white transition-colors cursor-pointer disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#762F3D] hover:bg-[#5E232F] text-white transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {cleanupLoading ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -852,7 +852,7 @@ export default function GestaoLGPDAdmin() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-black">
+                  <thead className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 text-[11px] uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] font-black">
                     <tr>
                       <th className="px-4 py-3">Categoria</th>
                       <th className="px-4 py-3">Dados Abrangidos</th>
@@ -861,19 +861,19 @@ export default function GestaoLGPDAdmin() {
                       <th className="px-4 py-3">Ação Pós-Prazo</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20">
                     {(data.politica?.tabela_regras || []).map((regra, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                        <td className="px-4 py-3 font-bold text-slate-900 dark:text-white text-xs">
+                      <tr key={idx} className="hover:bg-[#F3EFE5]/75 dark:hover:bg-[#223530]/70">
+                        <td className="px-4 py-3 font-bold text-[#263C36] dark:text-[#F3EFE5] text-xs">
                           {regra.categoria}
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                        <td className="px-4 py-3 text-xs text-[#546862] dark:text-[#B6C2BC] font-mono">
                           {regra.dados}
                         </td>
-                        <td className="px-4 py-3 text-xs font-bold text-[#1565C0] dark:text-blue-400 whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] whitespace-nowrap">
                           {regra.prazo}
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3 text-xs text-[#485E57] dark:text-[#C9C4B6]">
                           {regra.base_legal}
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
@@ -889,14 +889,14 @@ export default function GestaoLGPDAdmin() {
             {/* Formulário de Parâmetros Configuráveis */}
             <form
               onSubmit={handleSavePolicy}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm"
+              className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-6 shadow-sm"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
+                  <h3 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5]">
                     Parâmetros Configuráveis da Política de Retenção
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                     Ajuste os prazos respeitando os mínimos legais (ex.: logs de acesso ≥ 180 dias pelo Art. 15 do Marco Civil da Internet).
                   </p>
                 </div>
@@ -993,24 +993,24 @@ export default function GestaoLGPDAdmin() {
             </form>
 
             {/* Trilha de Auditoria LGPD */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-              <div className="p-5 border-b border-slate-200 dark:border-slate-800">
-                <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
+                <h3 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
                   <History size={18} className="text-indigo-500" />
                   Trilha de Auditoria LGPD (Art. 37 — Sem PII de Titulares Excluídos)
                 </h3>
               </div>
 
               {data.auditoria.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div className="p-8 text-center text-sm text-[#546862] dark:text-[#B6C2BC]">
                   Nenhum evento de auditoria LGPD registrado ainda.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[420px] overflow-y-auto">
+                <div className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20 max-h-[420px] overflow-y-auto">
                   {data.auditoria.map((log) => (
                     <div
                       key={log.id}
-                      className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2 hover:bg-[#F3EFE5]/75 dark:hover:bg-[#223530]/70"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1018,7 +1018,7 @@ export default function GestaoLGPDAdmin() {
                             {log.acao_label}
                           </span>
                           {log.protocolo && (
-                            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="font-mono text-[11px] text-[#546862] dark:text-[#B6C2BC]">
                               {log.protocolo}
                             </span>
                           )}
@@ -1026,7 +1026,7 @@ export default function GestaoLGPDAdmin() {
                             ator: <strong>{log.ator}</strong>
                           </span>
                         </div>
-                        <p className="text-xs text-slate-700 dark:text-slate-300">{log.detalhes}</p>
+                        <p className="text-xs text-[#3B514A] dark:text-[#D7D2C6]">{log.detalhes}</p>
                       </div>
                       <span className="text-[11px] text-slate-400 whitespace-nowrap shrink-0">
                         {formatDateTime(log.criado_em)}
@@ -1048,14 +1048,14 @@ function KpiCard({ icon, label, value, sub, tone }) {
     amber:
       "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/40",
     slate:
-      "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
-    blue: "bg-blue-50 dark:bg-blue-900/20 text-[#1565C0] dark:text-blue-400 border-blue-100 dark:border-blue-800/40",
+      "bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/40 dark:border-[#C49A65]/25",
+    blue: "bg-blue-50 dark:bg-blue-900/20 text-[#762F3D] dark:text-[#D4AD7A] border-blue-100 dark:border-blue-800/40",
     purple:
       "bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-800/40",
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+    <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {label}
@@ -1064,10 +1064,10 @@ function KpiCard({ icon, label, value, sub, tone }) {
           {icon}
         </div>
       </div>
-      <p className="text-2xl font-black text-slate-900 dark:text-white leading-none mb-1">
+      <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] leading-none mb-1">
         {value}
       </p>
-      <p className="text-[11px] text-slate-500 dark:text-slate-400">{sub}</p>
+      <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC]">{sub}</p>
     </div>
   )
 }
@@ -1084,8 +1084,8 @@ function TabButton({ active, onClick, icon, label, badge, badgeTone = "slate" })
       onClick={onClick}
       className={`flex-1 min-w-[180px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer border-none ${
         active
-          ? "bg-[#1565C0] text-white shadow-sm"
-          : "bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          ? "bg-[#762F3D] text-white shadow-sm"
+          : "bg-transparent text-slate-600 dark:text-slate-400 hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
       }`}
     >
       {icon}
@@ -1105,7 +1105,7 @@ function TabButton({ active, onClick, icon, label, badge, badgeTone = "slate" })
 
 function PolicyInput({ label, hint, value, min, max, onChange }) {
   return (
-    <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+    <div className="bg-[#F3EFE5] dark:bg-[#141F1C]/60 border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl p-3.5">
       <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
         {label}
       </label>
@@ -1115,9 +1115,9 @@ function PolicyInput({ label, hint, value, min, max, onChange }) {
         max={max}
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value, 10) || min)}
-        className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-[#1565C0]"
+        className="w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-[#263C36] dark:text-[#F3EFE5] outline-none focus:border-[#762F3D]"
       />
-      <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">{hint}</p>
+      <p className="text-[10px] text-[#546862] dark:text-[#B6C2BC] mt-1">{hint}</p>
     </div>
   )
 }

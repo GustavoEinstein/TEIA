@@ -394,15 +394,15 @@ const VoiceDictationBar = ({
             <button
               type="button"
               onClick={startRecording}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1565C0] hover:bg-[#0D47A1] text-white text-sm font-bold shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-sm font-bold shadow-sm transition-all cursor-pointer"
             >
               <Mic size={16} />
               <span>{compact ? "Ditar por voz" : "Começar a falar"}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            <ShieldCheck size={14} className="text-[#1565C0] dark:text-blue-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#546862] dark:text-[#B6C2BC]">
+            <ShieldCheck size={14} className="text-[#762F3D] dark:text-[#D4AD7A] shrink-0" />
             <span>
               {workerOffline
                 ? "Assistente de voz temporariamente indisponível"
@@ -414,7 +414,7 @@ const VoiceDictationBar = ({
 
       {/* Gravando / Pausado — estilo ChatGPT / Gemini */}
       {(phase === "recording" || phase === "paused") && (
-        <div className="rounded-xl border-2 border-[#1565C0]/40 bg-[#F4F7FE] dark:bg-slate-900 px-4 py-3 shadow-sm">
+        <div className="rounded-xl border-2 border-[#762F3D]/40 bg-[#F4F7FE] dark:bg-slate-900 px-4 py-3 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Indicador + Timer */}
             <div className="flex items-center gap-2.5 min-w-[115px]">
@@ -431,7 +431,7 @@ const VoiceDictationBar = ({
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                 {phase === "recording" ? "Ouvindo" : "Pausado"}
               </span>
-              <span className="font-mono text-xs font-bold text-[#1565C0] dark:text-blue-400 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-blue-100 dark:border-slate-700">
+              <span className="font-mono text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-blue-100 dark:border-slate-700">
                 {formatTimer(elapsed)}
               </span>
             </div>
@@ -446,7 +446,7 @@ const VoiceDictationBar = ({
                   key={idx}
                   className={`w-[3px] rounded-full transition-all duration-75 ${
                     phase === "recording"
-                      ? "bg-[#1565C0] dark:bg-blue-400"
+                      ? "bg-[#762F3D] dark:bg-blue-400"
                       : "bg-slate-300 dark:bg-slate-600"
                   }`}
                   style={{ height: `${Math.max(14, heightPct)}%` }}
@@ -459,7 +459,7 @@ const VoiceDictationBar = ({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-500 hover:text-red-600 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-500 hover:text-red-600 border border-[#C49A65]/40 dark:border-[#C49A65]/25 transition-colors cursor-pointer"
                 title="Cancelar gravação"
               >
                 <X size={17} />
@@ -468,7 +468,7 @@ const VoiceDictationBar = ({
               <button
                 type="button"
                 onClick={handlePauseResume}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-[#C49A65]/40 dark:border-[#C49A65]/25 transition-colors cursor-pointer"
                 title={phase === "recording" ? "Pausar" : "Retomar"}
               >
                 {phase === "recording" ? <Pause size={16} /> : <Play size={16} />}
@@ -477,7 +477,7 @@ const VoiceDictationBar = ({
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
                 title="Finalizar e transcrever áudio"
               >
                 <Check size={16} />
@@ -489,8 +489,8 @@ const VoiceDictationBar = ({
           {/* Prévia leve em tempo real (quando navegador suportar SpeechRecognition) */}
           {livePreview && (
             <div className="mt-2.5 pt-2.5 border-t border-blue-200/60 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400 italic leading-relaxed">
-                <span className="not-italic font-bold text-[#1565C0] dark:text-blue-400 mr-1.5">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] italic leading-relaxed">
+                <span className="not-italic font-bold text-[#762F3D] dark:text-[#D4AD7A] mr-1.5">
                   Prévia ao vivo:
                 </span>
                 “{livePreview}”
@@ -502,12 +502,12 @@ const VoiceDictationBar = ({
 
       {/* Transcrevendo áudio */}
       {phase === "transcribing" && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-[#F4F7FE] dark:bg-blue-950/30 px-4 py-3">
-          <div className="flex items-center gap-2.5 text-sm font-bold text-[#1565C0] dark:text-blue-300">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#C49A65]/45 dark:border-[#C49A65]/30/60 bg-[#F4F7FE] dark:bg-blue-950/30 px-4 py-3">
+          <div className="flex items-center gap-2.5 text-sm font-bold text-[#762F3D] dark:text-blue-300">
             <Loader2 size={18} className="animate-spin" />
             <span>Transcrevendo seu áudio com a IA do T.E.I.A...</span>
           </div>
-          <Sparkles size={16} className="text-[#1565C0] dark:text-blue-400 shrink-0" />
+          <Sparkles size={16} className="text-[#762F3D] dark:text-[#D4AD7A] shrink-0" />
         </div>
       )}
 

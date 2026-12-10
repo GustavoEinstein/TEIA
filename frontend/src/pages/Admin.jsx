@@ -515,8 +515,8 @@ export default function Admin() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="animate-spin text-[#1565C0]" size={32} />
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="animate-spin text-[#762F3D]" size={32} />
         <p className="text-slate-600 dark:text-slate-400 font-bold text-sm">
           Carregando Auditoria de Dados...
         </p>
@@ -525,7 +525,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F7FE] dark:bg-slate-950 p-4 md:p-8 pb-20 transition-colors duration-200">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-20 transition-colors duration-200">
       <div className="max-w-[1400px] mx-auto">
         {/* Cabeçalho */}
         <header className="mb-7">
@@ -533,7 +533,7 @@ export default function Admin() {
             <button
               type="button"
               onClick={() => navigate("/dashboard/central-admin")}
-              className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 text-[#485E57] dark:text-[#C9C4B6] hover:text-[#762F3D] dark:hover:text-blue-400 font-bold text-sm bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
             >
               <ArrowLeft size={16} /> Voltar à Central
             </button>
@@ -542,7 +542,7 @@ export default function Admin() {
               type="button"
               disabled={refreshing}
               onClick={() => carregarTudo(true)}
-              className="inline-flex items-center gap-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2 rounded-xl cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 text-xs font-bold bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#EAE4D6] hover:bg-[#F3EFE5] dark:hover:bg-[#223530] px-3.5 py-2 rounded-xl cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
               Atualizar dados
@@ -554,10 +554,10 @@ export default function Admin() {
               <ShieldAlert size={28} className="text-red-600 dark:text-red-400" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight m-0">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight m-0">
                 Auditoria &amp; Moderação de Dados
               </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-0">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0">
                 Gerencie contas, modere produções e fórum e exporte relatórios com conformidade LGPD.
               </p>
             </div>
@@ -569,23 +569,23 @@ export default function Admin() {
           <button
             type="button"
             onClick={() => setActiveTab("usuarios")}
-            className={`text-left bg-white dark:bg-slate-900 p-5 rounded-2xl flex items-center gap-4 shadow-sm border cursor-pointer transition-all ${
+            className={`text-left bg-[#FAF7F0] dark:bg-[#1B2A26] p-5 rounded-2xl flex items-center gap-4 shadow-sm border cursor-pointer transition-all ${
               activeTab === "usuarios"
-                ? "border-[#1565C0] ring-2 ring-[#1565C0]/15"
-                : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
+                ? "border-[#762F3D] ring-2 ring-[#762F3D]/15"
+                : "border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-slate-300"
             }`}
           >
-            <div className="bg-blue-50 dark:bg-blue-900/30 p-3.5 rounded-xl text-[#1565C0] dark:text-blue-400 shrink-0">
+            <div className="bg-blue-50 dark:bg-blue-900/30 p-3.5 rounded-xl text-[#762F3D] dark:text-[#D4AD7A] shrink-0">
               <Users size={24} />
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest m-0">
                 Usuários
               </p>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white my-0.5 leading-none">
+              <h3 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] my-0.5 leading-none">
                 {stats.totalUsers}
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0 truncate">
+              <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] m-0 truncate">
                 {stats.frozenUsers} congelada(s) • {stats.limboUsers} no limbo
               </p>
             </div>
@@ -594,10 +594,10 @@ export default function Admin() {
           <button
             type="button"
             onClick={() => setActiveTab("producoes")}
-            className={`text-left bg-white dark:bg-slate-900 p-5 rounded-2xl flex items-center gap-4 shadow-sm border cursor-pointer transition-all ${
+            className={`text-left bg-[#FAF7F0] dark:bg-[#1B2A26] p-5 rounded-2xl flex items-center gap-4 shadow-sm border cursor-pointer transition-all ${
               activeTab === "producoes"
                 ? "border-emerald-500 ring-2 ring-emerald-500/15"
-                : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
+                : "border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-slate-300"
             }`}
           >
             <div className="bg-emerald-50 dark:bg-emerald-900/30 p-3.5 rounded-xl text-emerald-600 dark:text-emerald-400 shrink-0">
@@ -607,10 +607,10 @@ export default function Admin() {
               <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest m-0">
                 Produções
               </p>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white my-0.5 leading-none">
+              <h3 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] my-0.5 leading-none">
                 {stats.totalProds}
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0 truncate">
+              <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] m-0 truncate">
                 {stats.approvedProds} aprovada(s) • {stats.reviewProds} em revisão
               </p>
             </div>
@@ -619,10 +619,10 @@ export default function Admin() {
           <button
             type="button"
             onClick={() => setActiveTab("topicos")}
-            className={`text-left bg-white dark:bg-slate-900 p-5 rounded-2xl flex items-center gap-4 shadow-sm border cursor-pointer transition-all ${
+            className={`text-left bg-[#FAF7F0] dark:bg-[#1B2A26] p-5 rounded-2xl flex items-center gap-4 shadow-sm border cursor-pointer transition-all ${
               activeTab === "topicos"
                 ? "border-purple-500 ring-2 ring-purple-500/15"
-                : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
+                : "border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-slate-300"
             }`}
           >
             <div className="bg-purple-50 dark:bg-purple-900/30 p-3.5 rounded-xl text-purple-600 dark:text-purple-400 shrink-0">
@@ -632,10 +632,10 @@ export default function Admin() {
               <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest m-0">
                 Fórum
               </p>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white my-0.5 leading-none">
+              <h3 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] my-0.5 leading-none">
                 {stats.totalForum}
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0 truncate">
+              <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] m-0 truncate">
                 {stats.openForum} aberto(s) • {stats.totalForum - stats.openForum} resolvido(s)
               </p>
             </div>
@@ -643,9 +643,9 @@ export default function Admin() {
         </div>
 
         {/* Container Principal */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 overflow-hidden">
           {/* Toolbar de Abas + Filtros + Exportação */}
-          <div className="p-5 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="p-5 bg-slate-50/80 dark:bg-slate-800/40 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 space-y-4">
             <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
               {/* Abas */}
               <div className="flex gap-2 overflow-x-auto pb-1 lg:pb-0">
@@ -660,8 +660,8 @@ export default function Admin() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold border-none cursor-pointer transition-all whitespace-nowrap ${
                       activeTab === tab.id
-                        ? "bg-[#1565C0] text-white shadow-md shadow-blue-500/20"
-                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "bg-[#762F3D] text-white shadow-md shadow-blue-500/20"
+                        : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                     }`}
                   >
                     {tab.label}
@@ -669,7 +669,7 @@ export default function Admin() {
                       className={`px-2 py-0.5 rounded-full text-[10px] ${
                         activeTab === tab.id
                           ? "bg-white/20 text-white"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                          : "bg-[#EAE4D6] dark:bg-[#223530] text-slate-500"
                       }`}
                     >
                       {tab.count}
@@ -680,12 +680,12 @@ export default function Admin() {
 
               {/* Ações de Exportação + Toggle LGPD */}
               <div className="flex flex-wrap items-center gap-2.5">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl cursor-pointer select-none">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 px-3 py-2 rounded-xl cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={maskPiiExport}
                     onChange={(e) => setMaskPiiExport(e.target.checked)}
-                    className="accent-[#1565C0]"
+                    className="accent-[#762F3D]"
                   />
                   <Lock size={13} className="text-emerald-600 dark:text-emerald-400" />
                   Anonimizar exportação (LGPD)
@@ -728,7 +728,7 @@ export default function Admin() {
                         ? "Buscar por título, autor, disciplina ou IA..."
                         : "Buscar por título, autor ou categoria..."
                   }
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm text-slate-800 dark:text-white outline-none focus:border-[#1565C0]"
+                  className="w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm text-[#263C36] dark:text-[#F3EFE5] outline-none focus:border-[#762F3D]"
                 />
               </div>
 
@@ -737,7 +737,7 @@ export default function Admin() {
                   <select
                     value={userRoleFilter}
                     onChange={(e) => setUserRoleFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                   >
                     <option value="todos">Todos os papéis</option>
                     <option value="docente">Apenas Docentes</option>
@@ -746,7 +746,7 @@ export default function Admin() {
                   <select
                     value={userStatusFilter}
                     onChange={(e) => setUserStatusFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                   >
                     <option value="todos">Todos os status</option>
                     <option value="Aprovado">Ativos (Aprovados)</option>
@@ -763,7 +763,7 @@ export default function Admin() {
                   <select
                     value={prodStatusFilter}
                     onChange={(e) => setProdStatusFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                   >
                     <option value="todos">Todos os status</option>
                     <option value="Aprovado">Aprovado</option>
@@ -775,7 +775,7 @@ export default function Admin() {
                   <select
                     value={prodDiscFilter}
                     onChange={(e) => setProdDiscFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                   >
                     <option value="todas">Todas as disciplinas</option>
                     {disciplinasDisponiveis.map((d) => (
@@ -792,7 +792,7 @@ export default function Admin() {
                   <select
                     value={forumCatFilter}
                     onChange={(e) => setForumCatFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                   >
                     <option value="todas">Todas as categorias</option>
                     {categoriasForumDisponiveis.map((c) => (
@@ -804,7 +804,7 @@ export default function Admin() {
                   <select
                     value={forumResFilter}
                     onChange={(e) => setForumResFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                   >
                     <option value="todos">Todas as situações</option>
                     <option value="abertos">Abertos</option>
@@ -824,7 +824,7 @@ export default function Admin() {
             ) : (
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 text-[11px] font-black text-slate-500 uppercase tracking-wider">
+                  <tr className="border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-900 text-[11px] font-black text-slate-500 uppercase tracking-wider">
                     <th className="p-4 w-16">ID</th>
                     {activeTab === "usuarios" && (
                       <>
@@ -853,7 +853,7 @@ export default function Admin() {
                     <th className="p-4 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                <tbody className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20 text-sm">
                   {activeTab === "usuarios" &&
                     paginatedItems.map((u) => (
                       <tr
@@ -864,20 +864,20 @@ export default function Admin() {
                           #{u.id}
                         </td>
                         <td className="p-4">
-                          <div className="font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                          <div className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
                             {u.nome}
                             {u.is_superuser && (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-blue-100 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-300">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-blue-100 dark:bg-blue-900/40 text-[#762F3D] dark:text-blue-300">
                                 Master
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400">
+                          <div className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                             {u.email} • @{u.username}
                           </div>
                         </td>
                         <td className="p-4">
-                          <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                          <div className="text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6]">
                             {u.escola}
                           </div>
                           <div className="text-[11px] text-slate-500">
@@ -901,7 +901,7 @@ export default function Admin() {
                               type="button"
                               title="Ver detalhes do docente"
                               onClick={() => setSelectedUser(u)}
-                              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50 hover:text-[#1565C0] border-none cursor-pointer"
+                              className="p-2 rounded-lg bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] hover:bg-blue-50 hover:text-[#762F3D] border-none cursor-pointer"
                             >
                               <Eye size={15} />
                             </button>
@@ -942,14 +942,14 @@ export default function Admin() {
                           #{p.id}
                         </td>
                         <td className="p-4 max-w-xs">
-                          <div className="font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                          <div className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-snug line-clamp-2">
                             {p.titulo}
                           </div>
                           <div className="flex flex-wrap gap-1.5 mt-1">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6]">
                               {p.disciplina}
                             </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A]">
                               {p.nivel}
                             </span>
                           </div>
@@ -959,7 +959,7 @@ export default function Admin() {
                             className={`font-bold ${
                               p.is_anonymized
                                 ? "text-indigo-600 dark:text-indigo-400"
-                                : "text-slate-700 dark:text-slate-200"
+                                : "text-[#3B514A] dark:text-[#EAE4D6]"
                             }`}
                           >
                             {p.autor}
@@ -975,7 +975,7 @@ export default function Admin() {
                             onChange={(e) =>
                               handleChangeProdStatus(p, e.target.value)
                             }
-                            className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                            className="bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
                           >
                             <option value="Aprovado">Aprovado</option>
                             <option value="Em revisão">Em revisão</option>
@@ -985,8 +985,8 @@ export default function Admin() {
                             <option value="Rascunho">Rascunho</option>
                           </select>
                         </td>
-                        <td className="p-4 text-xs text-slate-500 dark:text-slate-400">
-                          <div className="font-bold text-slate-700 dark:text-slate-300">
+                        <td className="p-4 text-xs text-[#546862] dark:text-[#B6C2BC]">
+                          <div className="font-bold text-[#3B514A] dark:text-[#D7D2C6]">
                             {p.total_aprovacoes}/{p.total_avaliacoes} aprov.
                           </div>
                           <div className="text-[11px]">{p.data}</div>
@@ -997,7 +997,7 @@ export default function Admin() {
                               type="button"
                               title="Visualizar produção"
                               onClick={() => navigate(`/dashboard/producao/${p.id}`)}
-                              className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-[#1565C0] dark:text-blue-400 hover:bg-blue-100 border-none cursor-pointer"
+                              className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-[#762F3D] dark:text-[#D4AD7A] hover:bg-blue-100 border-none cursor-pointer"
                             >
                               <Eye size={15} />
                             </button>
@@ -1034,12 +1034,12 @@ export default function Admin() {
                           #{t.id}
                         </td>
                         <td className="p-4">
-                          <div className="font-extrabold text-slate-900 dark:text-white">
+                          <div className="font-extrabold text-[#263C36] dark:text-[#F3EFE5]">
                             {t.titulo}
                           </div>
                           <div className="text-[11px] text-slate-500">{t.data}</div>
                         </td>
-                        <td className="p-4 text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <td className="p-4 text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6]">
                           {t.autor}
                         </td>
                         <td className="p-4">
@@ -1067,7 +1067,7 @@ export default function Admin() {
                               type="button"
                               title="Abrir tópico"
                               onClick={() => navigate(`/dashboard/forum/${t.id}`)}
-                              className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-[#1565C0] dark:text-blue-400 hover:bg-blue-100 border-none cursor-pointer"
+                              className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-[#762F3D] dark:text-[#D4AD7A] hover:bg-blue-100 border-none cursor-pointer"
                             >
                               <Eye size={15} />
                             </button>
@@ -1098,7 +1098,7 @@ export default function Admin() {
 
           {/* Rodapé com Paginação */}
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-t border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-900">
               <span className="text-xs font-semibold text-slate-500">
                 Página <strong>{page}</strong> de <strong>{totalPages}</strong> (
                 {activeFilteredList.length} registros)
@@ -1108,7 +1108,7 @@ export default function Admin() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-white dark:bg-slate-800 text-[#3B514A] dark:text-[#EAE4D6] disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft size={14} /> Anterior
                 </button>
@@ -1116,7 +1116,7 @@ export default function Admin() {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-white dark:bg-slate-800 text-[#3B514A] dark:text-[#EAE4D6] disabled:opacity-40 cursor-pointer"
                 >
                   Próxima <ChevronRight size={14} />
                 </button>
@@ -1136,25 +1136,25 @@ export default function Admin() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-2xl overflow-hidden"
           >
-            <div className="px-5 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white text-sm">
-                <ShieldCheck size={18} className="text-[#1565C0]" />
+            <div className="px-5 py-4 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-black text-[#263C36] dark:text-[#F3EFE5] text-sm">
+                <ShieldCheck size={18} className="text-[#762F3D]" />
                 Ficha do Docente #{selectedUser.id}
               </div>
               <button
                 type="button"
                 aria-label="Fechar"
                 onClick={() => setSelectedUser(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 bg-transparent border-none cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] bg-transparent border-none cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white m-0">
+                <h3 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0">
                   {selectedUser.nome}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 mb-2">
@@ -1164,7 +1164,7 @@ export default function Admin() {
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <div className="p-3 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
                   <span className="text-slate-400 font-bold flex items-center gap-1 mb-1">
                     <School size={12} /> Escola
                   </span>
@@ -1172,7 +1172,7 @@ export default function Admin() {
                     {selectedUser.escola}
                   </strong>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <div className="p-3 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
                   <span className="text-slate-400 font-bold flex items-center gap-1 mb-1">
                     <BookOpen size={12} /> Disciplina
                   </span>
@@ -1184,7 +1184,7 @@ export default function Admin() {
                   <span className="text-amber-700 dark:text-amber-400 font-bold flex items-center gap-1 mb-1">
                     <Trophy size={12} /> Gamificação
                   </span>
-                  <strong className="text-slate-900 dark:text-white block">
+                  <strong className="text-[#263C36] dark:text-[#F3EFE5] block">
                     {selectedUser.pontos} XP ({selectedUser.total_conquistas} medalhas)
                   </strong>
                   <span className="text-[10px] text-slate-500">
@@ -1192,10 +1192,10 @@ export default function Admin() {
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200/70 dark:border-blue-800/40">
-                  <span className="text-[#1565C0] dark:text-blue-400 font-bold flex items-center gap-1 mb-1">
+                  <span className="text-[#762F3D] dark:text-[#D4AD7A] font-bold flex items-center gap-1 mb-1">
                     <Clock size={12} /> Atividade
                   </span>
-                  <strong className="text-slate-900 dark:text-white block">
+                  <strong className="text-[#263C36] dark:text-[#F3EFE5] block">
                     {selectedUser.total_producoes} práticas • {selectedUser.total_revisoes} revisões
                   </strong>
                   <span className="text-[10px] text-slate-500">
@@ -1215,7 +1215,7 @@ export default function Admin() {
                 <button
                   type="button"
                   onClick={() => setSelectedUser(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1565C0] text-white border-none cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#762F3D] text-white border-none cursor-pointer"
                 >
                   Fechar
                 </button>

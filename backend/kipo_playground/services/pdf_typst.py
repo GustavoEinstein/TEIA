@@ -21,24 +21,24 @@ _TEMPLATE_PRODUCAO = r"""
   margin: (x: 1.5cm, y: 1.5cm),
   footer: align(right, text(size: 9pt, fill: rgb("#475569"))[#context counter(page).display("1 / 1", both: true)]),
 )
-#set text(size: 9.5pt, fill: rgb("#0f172a"), lang: "pt")
+#set text(size: 9.5pt, fill: rgb("#263c36"), lang: "pt")
 #set par(leading: 0.65em)
 
 #align(center)[
-  #text(weight: "bold", size: 10pt)[MINISTÉRIO DA EDUCAÇÃO] \
-  #text(weight: "bold", size: 10pt)[SECRETARIA DE ESTADO DE EDUCAÇÃO DO DISTRITO FEDERAL — SEEDF] \
+  #text(weight: "bold", size: 10pt, fill: rgb("#263c36"))[MINISTÉRIO DA EDUCAÇÃO] \
+  #text(weight: "bold", size: 10pt, fill: rgb("#263c36"))[SECRETARIA DE ESTADO DE EDUCAÇÃO DO DISTRITO FEDERAL — SEEDF] \
   #v(4pt)
-  #text(weight: "bold", size: 14pt, tracking: 0.8pt)[PLANO DE AULA]
+  #text(weight: "bold", size: 14pt, tracking: 0.8pt, fill: rgb("#762f3d"))[PLANO DE AULA]
 ]
 #v(8pt)
 
-#let lbl(t) = text(weight: "bold", size: 9pt, fill: rgb("#1e293b"))[#t]
+#let lbl(t) = text(weight: "bold", size: 9pt, fill: rgb("#263c36"))[#t]
 
 #table(
   columns: (1fr, 1fr),
   inset: 7pt,
-  stroke: 0.7pt + rgb("#0f172a"),
-  table.cell(colspan: 2, fill: rgb("#f1f5f9"))[#text(weight: "bold", size: 9.5pt)[IDENTIFICAÇÃO]],
+  stroke: 0.7pt + rgb("#263c36"),
+  table.cell(colspan: 2, fill: rgb("#f3efe5"))[#text(weight: "bold", size: 9.5pt, fill: rgb("#762f3d"))[IDENTIFICAÇÃO]],
   [#lbl("Curso / Nível:") \ #d.nivel_ensino],
   [#lbl("Componente Curricular:") \ #d.disciplina],
   [#lbl("Módulo, Período, Semestre, Ano:") \ #d.periodo],
@@ -113,22 +113,23 @@ _TEMPLATE_IMPACTO = r"""
     )
   ],
 )
-#set text(size: 9.2pt, fill: rgb("#0f172a"), lang: "pt")
+#set text(size: 9.2pt, fill: rgb("#263c36"), lang: "pt")
 
 // Cabeçalho institucional
 #block(
   width: 100%,
-  fill: rgb("#1e3a8a"),
+  fill: rgb("#263c36"),
+  stroke: (bottom: 2.5pt + rgb("#c49a65")),
   inset: 14pt,
   radius: 8pt,
 )[
-  #text(size: 8pt, weight: "bold", fill: rgb("#93c5fd"), tracking: 1pt)[
-    UNIVERSIDADE DE BRASÍLIA (UnB) • PROJETO DE EXTENSÃO E PESQUISA T.E.I.A
+  #text(size: 8pt, weight: "bold", fill: rgb("#e2c290"), tracking: 1pt)[
+    UNIVERSIDADE DE BRASÍLIA (UnB) • PROJETO DE EXTENSÃO E PESQUISA T.E.I.A.
   ] \
   #v(2pt)
-  #text(size: 16pt, weight: "bold", fill: white)[Relatório de Impacto Pedagógico] \
+  #text(size: 16pt, weight: "bold", fill: rgb("#f3efe5"))[Relatório de Impacto Pedagógico] \
   #v(3pt)
-  #text(size: 8.5pt, fill: rgb("#e2e8f0"))[
+  #text(size: 8.5pt, fill: rgb("#d7d2c6"))[
     Período analisado: *#d.periodo_label* • Emitido em: *#d.gerado_fmt* • Responsável: *#d.solicitante*
   ]
 ]
@@ -138,22 +139,22 @@ _TEMPLATE_IMPACTO = r"""
   block(
     width: 100%,
     below: 6pt,
-    stroke: (bottom: 1.5pt + rgb("#dbeafe")),
+    stroke: (bottom: 1.5pt + rgb("#c49a65")),
     inset: (bottom: 3pt),
-  )[#text(size: 10.5pt, weight: "bold", fill: rgb("#1e3a8a"))[#t]]
+  )[#text(size: 10.5pt, weight: "bold", fill: rgb("#762f3d"))[#t]]
 }
 
 #let kpi(label, val, sub) = block(
   width: 100%,
-  fill: rgb("#f8fafc"),
-  stroke: 0.7pt + rgb("#e2e8f0"),
+  fill: rgb("#faf7f0"),
+  stroke: 0.7pt + rgb("#d7c3a3"),
   radius: 6pt,
   inset: 8pt,
 )[
-  #text(size: 7.2pt, weight: "bold", fill: rgb("#64748b"))[#upper(label)] \
+  #text(size: 7.2pt, weight: "bold", fill: rgb("#546862"))[#upper(label)] \
   #v(2pt)
-  #text(size: 15pt, weight: "bold", fill: rgb("#0f172a"))[#val] \
-  #text(size: 7.5pt, fill: rgb("#475569"))[#sub]
+  #text(size: 15pt, weight: "bold", fill: rgb("#263c36"))[#val] \
+  #text(size: 7.5pt, fill: rgb("#485e57"))[#sub]
 ]
 
 #sec("1. INDICADORES-CHAVE DE IMPACTO (KPIs)")
@@ -175,7 +176,7 @@ _TEMPLATE_IMPACTO = r"""
   columns: (2fr, 1fr, 2fr),
   inset: 5pt,
   stroke: 0.5pt + rgb("#cbd5e1"),
-  fill: (_, row) => if row == 0 { rgb("#eff6ff") } else if calc.even(row) { rgb("#f8fafc") } else { white },
+  fill: (_, row) => if row == 0 { rgb("#f3efe5") } else if calc.even(row) { rgb("#faf7f0") } else { white },
   [*Dimensão Avaliada*], [*Nota Média (0–5)*], [*Desempenho (%)*],
   ..d.qualidade_dimensoes.map(item => (
     [*#item.label*],
@@ -194,7 +195,7 @@ _TEMPLATE_IMPACTO = r"""
         columns: (2fr, auto, auto),
         inset: 4.5pt,
         stroke: 0.5pt + rgb("#cbd5e1"),
-        fill: (_, row) => if row == 0 { rgb("#eff6ff") } else if calc.even(row) { rgb("#f8fafc") } else { white },
+        fill: (_, row) => if row == 0 { rgb("#f3efe5") } else if calc.even(row) { rgb("#faf7f0") } else { white },
         [*Ferramenta / IA*], [*Qtd.*], [* % *],
         ..d.por_modelo_ia.map(m => ([#m.modelo], [#m.total], [#m.percentual%])).flatten()
       )
@@ -209,7 +210,7 @@ _TEMPLATE_IMPACTO = r"""
         columns: (2fr, auto, auto, auto),
         inset: 4.5pt,
         stroke: 0.5pt + rgb("#cbd5e1"),
-        fill: (_, row) => if row == 0 { rgb("#eff6ff") } else if calc.even(row) { rgb("#f8fafc") } else { white },
+        fill: (_, row) => if row == 0 { rgb("#f3efe5") } else if calc.even(row) { rgb("#faf7f0") } else { white },
         [*Disciplina*], [*Total*], [*Aprov.*], [*Fila*],
         ..d.por_disciplina.map(x => ([#x.disciplina], [#x.total], [#x.aprovadas], [#x.em_revisao])).flatten()
       )
@@ -223,11 +224,11 @@ _TEMPLATE_IMPACTO = r"""
 #if d.top_bncc.len() > 0 [
   #for item in d.top_bncc [
     #box(
-      fill: rgb("#eff6ff"),
-      stroke: 0.6pt + rgb("#bfdbfe"),
+      fill: rgb("#f3efe5"),
+      stroke: 0.6pt + rgb("#c49a65"),
       inset: (x: 6pt, y: 2.5pt),
       radius: 10pt,
-    )[#text(size: 8pt, weight: "bold", fill: rgb("#1e40af"))[#item.codigo (#item.ocorrencias)]]
+    )[#text(size: 8pt, weight: "bold", fill: rgb("#762f3d"))[#item.codigo (#item.ocorrencias)]]
     #h(4pt)
   ]
 ] else [
@@ -239,7 +240,7 @@ _TEMPLATE_IMPACTO = r"""
   columns: (1fr, 1fr, 1fr, 1fr),
   inset: 4.5pt,
   stroke: 0.5pt + rgb("#cbd5e1"),
-  fill: (_, row) => if row == 0 { rgb("#eff6ff") } else if calc.even(row) { rgb("#f8fafc") } else { white },
+  fill: (_, row) => if row == 0 { rgb("#f3efe5") } else if calc.even(row) { rgb("#faf7f0") } else { white },
   [*Mês*], [*Novas Produções*], [*Aprovadas*], [*Novos Docentes*],
   ..d.evolucao_mensal.map(m => ([*#m.label*], [#m.producoes], [#m.aprovadas], [#m.docentes])).flatten()
 )
@@ -250,7 +251,7 @@ _TEMPLATE_IMPACTO = r"""
     columns: (3fr, 1fr, 1fr, 1fr),
     inset: 4.5pt,
     stroke: 0.5pt + rgb("#cbd5e1"),
-    fill: (_, row) => if row == 0 { rgb("#eff6ff") } else if calc.even(row) { rgb("#f8fafc") } else { white },
+    fill: (_, row) => if row == 0 { rgb("#f3efe5") } else if calc.even(row) { rgb("#faf7f0") } else { white },
     [*Instituição de Ensino*], [*Docentes*], [*Produções*], [*Aprovadas*],
     ..d.top_escolas.map(e => ([#e.escola], [#e.docentes], [#e.producoes], [#e.aprovadas])).flatten()
   )
@@ -294,17 +295,17 @@ _TEMPLATE_LGPD = r"""
 
 #block(
   width: 100%,
-  stroke: (bottom: 2.5pt + rgb("#1565c0")),
+  stroke: (bottom: 2.5pt + rgb("#c49a65")),
   inset: (bottom: 8pt),
   below: 12pt,
 )[
-  #box(fill: rgb("#e0ecff"), inset: (x: 6pt, y: 2.5pt), radius: 4pt)[
-    #text(size: 7.2pt, weight: "bold", fill: rgb("#1565c0"))[LGPD (LEI 13.709/2018) • PRESTAÇÃO DE CONTAS (ART. 37)]
+  #box(fill: rgb("#f3efe5"), stroke: 0.6pt + rgb("#c49a65"), inset: (x: 6pt, y: 2.5pt), radius: 4pt)[
+    #text(size: 7.2pt, weight: "bold", fill: rgb("#762f3d"))[LGPD (LEI 13.709/2018) • PRESTAÇÃO DE CONTAS (ART. 37)]
   ] \
   #v(4pt)
-  #text(size: 14.5pt, weight: "bold")[Relatório de Auditoria de Dados e Retenção — T.E.I.A] \
+  #text(size: 14.5pt, weight: "bold", fill: rgb("#263c36"))[Relatório de Auditoria de Dados e Retenção — T.E.I.A.] \
   #v(3pt)
-  #text(size: 8.2pt, fill: rgb("#475569"))[
+  #text(size: 8.2pt, fill: rgb("#485e57"))[
     *Controlador:* Universidade de Brasília (UnB) | *DPO:* #r.dpo \
     *Emitido em:* #r.emitido_em | *Janela de auditoria:* últimos #r.periodo_dias dias
   ]
@@ -312,21 +313,21 @@ _TEMPLATE_LGPD = r"""
 
 #let sec(t) = {
   v(10pt)
-  block(width: 100%, below: 6pt, stroke: (bottom: 1pt + rgb("#cbd5e1")), inset: (bottom: 3pt))[
-    #text(size: 10.5pt, weight: "bold", fill: rgb("#1565c0"))[#t]
+  block(width: 100%, below: 6pt, stroke: (bottom: 1pt + rgb("#c49a65")), inset: (bottom: 3pt))[
+    #text(size: 10.5pt, weight: "bold", fill: rgb("#762f3d"))[#t]
   ]
 }
 
 #let kpi(label, val, sub) = block(
   width: 100%,
-  fill: rgb("#f8fafc"),
-  stroke: 0.7pt + rgb("#e2e8f0"),
+  fill: rgb("#faf7f0"),
+  stroke: 0.7pt + rgb("#d7c3a3"),
   radius: 5pt,
   inset: 7pt,
 )[
-  #text(size: 7pt, weight: "bold", fill: rgb("#64748b"))[#upper(label)] \
-  #text(size: 13.5pt, weight: "bold")[#val] \
-  #if sub != "" [#text(size: 7.5pt, fill: rgb("#475569"))[#sub]]
+  #text(size: 7pt, weight: "bold", fill: rgb("#546862"))[#upper(label)] \
+  #text(size: 13.5pt, weight: "bold", fill: rgb("#263c36"))[#val] \
+  #if sub != "" [#text(size: 7.5pt, fill: rgb("#485e57"))[#sub]]
 ]
 
 #sec("1. Resumo Executivo e Indicadores de Privacidade")
@@ -339,7 +340,7 @@ _TEMPLATE_LGPD = r"""
   kpi("Prod. Anonimizadas", str(m.producoes_anonimizadas), "de " + str(m.producoes_aprovadas_total) + " aprovadas"),
 )
 #v(4pt)
-#block(width: 100%, fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1565c0")), inset: 7pt)[
+#block(width: 100%, fill: rgb("#faf7f0"), stroke: (left: 2.5pt + rgb("#762f3d")), inset: 7pt)[
   #text(size: 8.2pt)[
     *Indicadores complementares:* Opt-out de ranking: *#m.usuarios_opt_out_ranking* docente(s) |
     Notificações expiradas pendentes: *#m.notificacoes_expiradas* |
@@ -352,7 +353,7 @@ _TEMPLATE_LGPD = r"""
   columns: (2fr, 1.1fr, 2fr),
   inset: 4.5pt,
   stroke: 0.5pt + rgb("#cbd5e1"),
-  fill: (_, row) => if row == 0 { rgb("#f1f5f9") } else { white },
+  fill: (_, row) => if row == 0 { rgb("#f3efe5") } else { white },
   [*Parâmetro*], [*Prazo Configurado*], [*Fundamento Legal*],
   [Quarentena de Exclusão (Limbo)], [*#p.dias_limbo_exclusao dias*], [Art. 18 LGPD + Proteção ao Titular],
   [Logs de Acesso e Segurança], [*#p.dias_retencao_logs_acesso dias*], [Art. 15 Marco Civil da Internet (mín. 180d)],
@@ -368,7 +369,7 @@ _TEMPLATE_LGPD = r"""
     columns: (1.2fr, 1.5fr, 1.1fr, 0.9fr, 0.7fr, 1fr),
     inset: 4pt,
     stroke: 0.5pt + rgb("#cbd5e1"),
-    fill: (_, row) => if row == 0 { rgb("#f1f5f9") } else { white },
+    fill: (_, row) => if row == 0 { rgb("#f3efe5") } else { white },
     [*Protocolo*], [*Contato (Mascarado)*], [*Solicitado em*], [*Expira em*], [*Restam*], [*Aprov./Rasc.*],
     ..r.limbo_ativo.map(item => (
       raw(item.protocolo),
@@ -389,7 +390,7 @@ _TEMPLATE_LGPD = r"""
     columns: (1.2fr, 0.9fr, 1.1fr, 1.1fr, 1.2fr, 1fr),
     inset: 4pt,
     stroke: 0.5pt + rgb("#cbd5e1"),
-    fill: (_, row) => if row == 0 { rgb("#f1f5f9") } else { white },
+    fill: (_, row) => if row == 0 { rgb("#f3efe5") } else { white },
     [*Protocolo*], [*Hash*], [*Status*], [*Solicitado em*], [*Produções*], [*Responsável*],
     ..r.historico_exclusoes.map(item => (
       raw(item.protocolo),
@@ -406,7 +407,7 @@ _TEMPLATE_LGPD = r"""
 
 #sec("5. Trilha de Auditoria LGPD (Últimos " + str(r.periodo_dias) + " dias)")
 #if m.trilha_auditoria_truncada [
-  #block(width: 100%, fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1565c0")), inset: 6pt)[
+  #block(width: 100%, fill: rgb("#faf7f0"), stroke: (left: 2.5pt + rgb("#762f3d")), inset: 6pt)[
     #text(size: 8pt)[Exibindo os *#m.eventos_auditoria_exibidos* eventos mais recentes de *#m.eventos_auditoria_periodo* no período.]
   ]
 ]
@@ -415,7 +416,7 @@ _TEMPLATE_LGPD = r"""
     columns: (1fr, 1.3fr, 1fr, 0.9fr, 2.5fr),
     inset: 4pt,
     stroke: 0.5pt + rgb("#cbd5e1"),
-    fill: (_, row) => if row == 0 { rgb("#f1f5f9") } else { white },
+    fill: (_, row) => if row == 0 { rgb("#f3efe5") } else { white },
     [*Data/Hora*], [*Ação*], [*Protocolo*], [*Ator*], [*Detalhes*],
     ..r.trilha_auditoria.map(log => (
       [#log.data],
@@ -430,7 +431,7 @@ _TEMPLATE_LGPD = r"""
 ]
 
 #sec("6. Integridade e Autenticidade do Relatório")
-#block(width: 100%, fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1565c0")), inset: 7pt)[
+#block(width: 100%, fill: rgb("#faf7f0"), stroke: (left: 2.5pt + rgb("#762f3d")), inset: 7pt)[
   #text(size: 8pt)[*SHA-256 do conteúdo estruturado:*] \
   #text(size: 7.4pt, fill: rgb("#475569"))[#raw(r.sha256_integridade)]
 ]

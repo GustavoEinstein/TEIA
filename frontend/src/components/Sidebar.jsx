@@ -8,19 +8,7 @@ import {
   ClipboardList, X, PanelLeftClose, PanelLeftOpen,
   User,
 } from "lucide-react"
-
-const SpiderWebIcon = ({ size = 24, className = "" }) => (
-  <svg
-    width={size} height={size} viewBox="0 0 24 24"
-    fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M12 2v20" /> <path d="M2 12h20" />
-    <path d="M4.93 4.93l14.14 14.14" /> <path d="M19.07 4.93L4.93 19.07" />
-    <path d="M12 7 L15.53 8.47 L17 12 L15.53 15.53 L12 17 L8.47 15.53 L7 12 L8.47 8.47 Z" />
-    <path d="M12 3 L18.36 5.64 L21 12 L18.36 18.36 L12 21 L5.64 18.36 L3 12 L5.64 5.64 Z" />
-  </svg>
-)
+import { EditorialSpiderWebIcon } from "./AuthEditorialShell"
 
 const MIN_WIDTH = 210
 const MAX_WIDTH = 400
@@ -121,9 +109,9 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
     else setDesktopHidden(false)
   }
 
-  const baseLinkClass = "flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 border"
-  const inactiveLinkClass = "border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100"
-  const activeLinkClass = "bg-blue-50 dark:bg-blue-900/25 border-blue-200 dark:border-blue-800/60 text-[#1565C0] dark:text-blue-400 shadow-sm"
+  const baseLinkClass = "flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border"
+  const inactiveLinkClass = "border-transparent text-[#485E57] dark:text-[#B6C2BC] hover:bg-[#F3EFE5] dark:hover:bg-[#223530] hover:text-[#263C36] dark:hover:text-[#F3EFE5]"
+  const activeLinkClass = "bg-[#F3EFE5] dark:bg-[#263C36] border-[#C49A65]/55 dark:border-[#C49A65]/40 text-[#762F3D] dark:text-[#D4AD7A] font-semibold shadow-xs"
 
   return (
     <>
@@ -132,7 +120,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
         <button
           onClick={handleOpenSidebar}
           title="Mostrar menu lateral"
-          className="fixed top-4 left-4 z-[999] flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-[#1565C0] dark:hover:text-blue-400 p-2.5 rounded-xl shadow-md hover:shadow-lg transition-all"
+          className="fixed top-4 left-4 z-[999] flex items-center gap-2 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/45 text-[#263C36] dark:text-[#F3EFE5] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] p-2.5 rounded-xl shadow-md hover:shadow-lg transition-all"
         >
           <PanelLeftOpen size={20} />
         </button>
@@ -140,24 +128,24 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
 
       <aside
         style={{ width: isMobile ? "280px" : `${sidebarWidth}px` }}
-        className={`fixed top-0 left-0 h-screen bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col z-[1000] ${
+        className={`fixed top-0 left-0 h-screen bg-[#FAF7F0] dark:bg-[#182622] border-r border-[#C49A65]/35 dark:border-[#C49A65]/25 flex flex-col z-[1000] ${
           isResizing ? "transition-none" : "transition-transform duration-300 ease-in-out"
         } ${
           isSidebarVisible ? "translate-x-0 shadow-2xl md:shadow-none" : "-translate-x-full"
         }`}
       >
         {/* Logo + Recolher */}
-        <div className="h-[75px] shrink-0 flex items-center justify-between px-5 border-b border-slate-200 dark:border-slate-800">
+        <div className="h-[75px] shrink-0 flex items-center justify-between px-5 border-b border-[#C49A65]/30 dark:border-[#C49A65]/20">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-800/50 shadow-sm">
-              <SpiderWebIcon size={22} />
+            <div className="w-10 h-10 shrink-0 rounded-full bg-[#F3EFE5] dark:bg-[#263C36] flex items-center justify-center border border-[#C49A65]/60 shadow-xs">
+              <EditorialSpiderWebIcon size={24} />
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none truncate">
-                T.E.I.A
+              <h1 className="font-editorial text-xl font-semibold tracking-wide text-[#263C36] dark:text-[#F3EFE5] leading-none truncate">
+                T.E.I.A.
               </h1>
-              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                UnB • Docentes
+              <span className="text-[10px] font-medium text-[#6A7B75] dark:text-[#9AA8A2] uppercase tracking-[0.16em]">
+                UnB · Docentes
               </span>
             </div>
           </div>
@@ -165,7 +153,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
           <button
             onClick={handleHideSidebar}
             title={isMobile ? "Fechar menu" : "Esconder barra lateral"}
-            className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
+            className="p-2 rounded-lg text-[#6A7B75] hover:bg-[#F3EFE5] dark:hover:bg-[#223530] hover:text-[#263C36] dark:hover:text-[#F3EFE5] transition-colors shrink-0"
           >
             {isMobile ? <X size={20} /> : <PanelLeftClose size={20} />}
           </button>
@@ -174,7 +162,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
         {/* Navegação */}
         <nav className="flex-1 overflow-y-auto py-5 px-3.5 scrollbar-thin flex flex-col gap-6">
           <div>
-            <p className="px-3.5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2.5 truncate">
+            <p className="px-3.5 text-[10px] font-semibold text-[#7C8D87] dark:text-[#8E9E98] uppercase tracking-[0.16em] mb-2.5 truncate">
               Menu Principal
             </p>
             <ul className="flex flex-col gap-1">
@@ -197,7 +185,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
                 <NavLink to="/dashboard/revisao" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
                   <span className="flex items-center gap-3 min-w-0"><Scale size={19} className="shrink-0" /> <span className="truncate">Revisão (Duplo-Cego)</span></span>
                   {reviewQueueCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 dark:bg-blue-900/50 text-[#1565C0] dark:text-blue-300 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#762F3D]/12 dark:bg-[#762F3D]/40 text-[#762F3D] dark:text-[#F2C9CE] border border-[#762F3D]/25 shrink-0">
                       {reviewQueueCount > 99 ? "99+" : reviewQueueCount}
                     </span>
                   )}
@@ -218,7 +206,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
 
           {isAdmin && (
             <div>
-              <p className="px-3.5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2.5 truncate">
+              <p className="px-3.5 text-[10px] font-semibold text-[#7C8D87] dark:text-[#8E9E98] uppercase tracking-[0.16em] mb-2.5 truncate">
                 Administração
               </p>
               <ul className="flex flex-col gap-1">
@@ -236,7 +224,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
             </div>
           )}
 
-          <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="mt-auto pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
             <ul className="flex flex-col gap-1">
               <li>
                 <NavLink to="/perfil" onClick={isMobile ? onClose : undefined} className={({ isActive }) => `${baseLinkClass} ${isActive ? activeLinkClass : inactiveLinkClass}`}>
@@ -258,11 +246,11 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
         </nav>
 
         {/* Footer */}
-        <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 shrink-0">
-          <div className="w-full bg-gradient-to-br from-[#1565C0] to-blue-600 dark:from-blue-700 dark:to-blue-900 rounded-xl p-3.5 shadow-md shadow-blue-500/20 text-center relative overflow-hidden">
-            <div className="absolute top-[-20%] right-[-10%] w-16 h-16 rounded-full bg-white/10 blur-xl pointer-events-none" />
-            <h4 className="text-white font-black text-sm tracking-wide mb-0.5">T.E.I.A</h4>
-            <p className="text-blue-100/85 text-[11px] font-medium leading-tight">
+        <div className="p-3.5 border-t border-[#C49A65]/30 dark:border-[#C49A65]/20 shrink-0">
+          <div className="w-full bg-[#263C36] dark:bg-[#141F1C] border border-[#C49A65]/40 rounded-xl p-3.5 text-center relative overflow-hidden">
+            <div className="absolute top-[-25%] right-[-10%] w-16 h-16 rounded-full border border-[#C49A65]/25 pointer-events-none" />
+            <h4 className="font-editorial text-[#F3EFE5] font-semibold text-sm tracking-wide mb-0.5">T.E.I.A.</h4>
+            <p className="text-[#D7D2C6] text-[11px] font-normal leading-tight">
               Tecendo a Educação com Inteligência Artificial
             </p>
           </div>
@@ -273,8 +261,8 @@ export default function Sidebar({ isOpen, isMobile, onClose, onToggle }) {
           <div
             onMouseDown={startResizing}
             title="Arraste para ajustar a largura"
-            className={`absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-[#1565C0]/60 transition-colors ${
-              isResizing ? "bg-[#1565C0]" : "bg-transparent"
+            className={`absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-[#C49A65]/60 transition-colors ${
+              isResizing ? "bg-[#762F3D]" : "bg-transparent"
             }`}
           />
         )}

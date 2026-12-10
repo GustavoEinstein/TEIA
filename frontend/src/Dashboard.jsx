@@ -38,7 +38,7 @@ function Dashboard() {
   const toggleSidebar = () => setSidebarOpen((prev) => !prev)
 
   return (
-    <div className="flex min-h-screen relative bg-[#F4F7FE] dark:bg-slate-950 transition-colors duration-200">
+    <div className="flex min-h-screen relative bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200">
       <Sidebar
         isOpen={sidebarOpen}
         isMobile={isMobile}
@@ -58,14 +58,14 @@ function Dashboard() {
           marginLeft: isMobile || !sidebarOpen ? "0px" : "var(--sidebar-width, 280px)",
           width: isMobile || !sidebarOpen ? "100%" : "calc(100% - var(--sidebar-width, 280px))",
         }}
-        className="flex-1 flex flex-col min-h-screen transition-[margin-left,width] duration-150 ease-out bg-[#F4F7FE] dark:bg-slate-950"
+        className="flex-1 flex flex-col min-h-screen transition-[margin-left,width] duration-150 ease-out bg-[#F3EFE5] dark:bg-[#141F1C]"
       >
         <Header
           onToggleMenu={toggleSidebar}
           showMenuButton={isMobile || !sidebarOpen}
           isMobile={isMobile}
         />
-        <main className="p-0 flex-1 bg-[#F4F7FE] dark:bg-slate-950">
+        <main className="p-0 flex-1 bg-[#F3EFE5] dark:bg-[#141F1C]">
           <Outlet context={{ isMobile }} />
         </main>
       </div>

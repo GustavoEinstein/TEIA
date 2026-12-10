@@ -243,7 +243,7 @@ const EditarProducao = () => {
           : isDraftStatus
             ? "Prática Enviada para Revisão!"
             : "Prática Reenviada!",
-        confirmButtonColor: "#1565C0",
+        confirmButtonColor: "#762F3D",
       })
       navigate("/dashboard/minhas-producoes")
     } catch (err) {
@@ -258,13 +258,13 @@ const EditarProducao = () => {
   }
 
   const inputClass =
-    "w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm focus:border-[#1565C0] dark:focus:border-blue-500 outline-none transition-all dark:text-white placeholder-slate-400"
+    "w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl px-4 py-3 text-sm focus:border-[#762F3D] dark:focus:border-[#D4AD7A] outline-none transition-all dark:text-white placeholder-slate-400"
   const labelClass =
-    "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wide flex items-center gap-1.5"
+    "block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-2 uppercase tracking-wide flex items-center gap-1.5"
 
   if (loading)
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex justify-center items-center">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex justify-center items-center">
         <div className="animate-pulse text-slate-400 font-bold flex items-center gap-2">
           <Loader2 className="animate-spin" size={24} /> Carregando
           formulário...
@@ -273,21 +273,21 @@ const EditarProducao = () => {
     )
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-20">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-20">
       <div className="max-w-[1300px] mx-auto">
         {/* Cabeçalho */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors"
+            className="flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm transition-colors"
           >
             <ArrowLeft size={18} /> Voltar
           </button>
           <div className="text-left sm:text-right">
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-editorial text-2xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
               {isDraftStatus ? "Continuar Editando Rascunho" : "Corrigir Prática"}
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
               {isDraftStatus
                 ? "Termine de preencher seu rascunho e envie quando estiver pronto."
                 : "Faça as correções solicitadas pelos revisores e reenvie."}
@@ -296,7 +296,7 @@ const EditarProducao = () => {
         </div>
 
         {/* Formulário */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-10">
           {/* Banner Feedback da Revisão (Correção solicitada) */}
           {isCorrectionStatus && feedbackRevisor && (
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 p-5 rounded-xl mb-8 flex items-start gap-4">
@@ -315,29 +315,29 @@ const EditarProducao = () => {
           )}
           {/* Banner Prática Inspirada / Adaptação */}
           {producaoBase && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 p-5 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 p-5 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="bg-white dark:bg-slate-800 p-3 rounded-full shrink-0 shadow-sm border border-blue-100 dark:border-blue-800/60">
                 <GitMerge
                   size={22}
-                  className="text-[#1565C0] dark:text-blue-400"
+                  className="text-[#762F3D] dark:text-[#D4AD7A]"
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-black text-[#1565C0] dark:text-blue-400 uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-black text-[#762F3D] dark:text-[#D4AD7A] uppercase tracking-wider mb-1">
                   Prática Inspirada (Adaptação / Releitura)
                 </p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 m-0 leading-relaxed">
+                <p className="text-sm text-[#3B514A] dark:text-[#D7D2C6] m-0 leading-relaxed">
                   Esta produção está sendo feita com inspiração na prática{" "}
                   <a
                     href={`/dashboard/producao/${producaoBase.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-extrabold text-[#1565C0] dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                    className="font-extrabold text-[#762F3D] dark:text-[#D4AD7A] hover:underline inline-flex items-center gap-1"
                   >
                     "{producaoBase.titulo}" <ExternalLink size={13} />
                   </a>
                   {producaoBase.autor ? (
-                    <span className="text-slate-500 dark:text-slate-400">
+                    <span className="text-[#546862] dark:text-[#B6C2BC]">
                       {" "}(por {producaoBase.autor})
                     </span>
                   ) : null}
@@ -350,8 +350,8 @@ const EditarProducao = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Esquerda (Ficha Técnica) */}
             <div className="lg:col-span-4 flex flex-col gap-6">
-              <h3 className="text-base font-extrabold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2 mb-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <FileText size={20} className="text-[#1565C0]" /> Ficha Técnica
+              <h3 className="text-base font-extrabold text-[#263C36] dark:text-[#F3EFE5] uppercase tracking-wider flex items-center gap-2 mb-2 pb-3 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
+                <FileText size={20} className="text-[#762F3D]" /> Ficha Técnica
               </h3>
 
               <div>
@@ -376,7 +376,7 @@ const EditarProducao = () => {
                     type="text"
                     value={formData.disciplina}
                     readOnly
-                    className={`${inputClass} pl-10 bg-slate-100 dark:bg-slate-800/50 cursor-not-allowed text-slate-500`}
+                    className={`${inputClass} pl-10 bg-[#EAE4D6] dark:bg-[#223530]/50 cursor-not-allowed text-slate-500`}
                     title="Não editável"
                   />
                 </div>
@@ -478,7 +478,7 @@ const EditarProducao = () => {
                 <label className={labelClass}>
                   <UploadCloud size={16} /> Arquivo Anexado
                 </label>
-                <div className="border-2 border-dashed border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/10 rounded-xl p-6 text-center hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors cursor-pointer">
+                <div className="border-2 border-dashed border-[#C49A65]/45 dark:border-[#C49A65]/30 bg-blue-50/50 dark:bg-blue-900/10 rounded-xl p-6 text-center hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors cursor-pointer">
                   <input
                     type="file"
                     id="file-upload"
@@ -495,7 +495,7 @@ const EditarProducao = () => {
                           size={32}
                           className="text-emerald-500 mb-2"
                         />
-                        <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-sm font-bold text-[#3B514A] dark:text-[#D7D2C6]">
                           Novo: {formData.arquivo.name}
                         </span>
                       </>
@@ -503,9 +503,9 @@ const EditarProducao = () => {
                       <>
                         <FileText
                           size={32}
-                          className="text-[#1565C0] dark:text-blue-400 mb-2"
+                          className="text-[#762F3D] dark:text-[#D4AD7A] mb-2"
                         />
-                        <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-sm font-bold text-[#3B514A] dark:text-[#D7D2C6]">
                           Manter atual (clique para trocar)
                         </span>
                       </>
@@ -514,10 +514,10 @@ const EditarProducao = () => {
                         <div className="bg-white dark:bg-slate-800 p-3 rounded-full shadow-sm mb-3">
                           <UploadCloud
                             size={24}
-                            className="text-[#1565C0] dark:text-blue-400"
+                            className="text-[#762F3D] dark:text-[#D4AD7A]"
                           />
                         </div>
-                        <span className="text-sm font-bold text-[#1565C0] dark:text-blue-400">
+                        <span className="text-sm font-bold text-[#762F3D] dark:text-[#D4AD7A]">
                           {existingFile ? "Anexar Novo Arquivo" : "Carregar Arquivo"}
                         </span>
                       </>
@@ -530,7 +530,7 @@ const EditarProducao = () => {
                       href={existingFile}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline truncate"
+                      className="text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] hover:underline truncate"
                     >
                       Ver arquivo atual
                     </a>
@@ -562,8 +562,8 @@ const EditarProducao = () => {
 
             {/* Direita (Pedagógico) */}
             <div className="lg:col-span-8 flex flex-col gap-6">
-              <h3 className="text-base font-extrabold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2 mb-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <BookOpen size={20} className="text-[#1565C0]" /> Detalhamento
+              <h3 className="text-base font-extrabold text-[#263C36] dark:text-[#F3EFE5] uppercase tracking-wider flex items-center gap-2 mb-2 pb-3 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
+                <BookOpen size={20} className="text-[#762F3D]" /> Detalhamento
                 Pedagógico
               </h3>
 
@@ -586,7 +586,7 @@ const EditarProducao = () => {
               {!isProfessorComputacao && (
                 <div
                   onClick={handleToggleComp}
-                  className="flex items-center gap-3 p-4 rounded-xl cursor-pointer bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-slate-300 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl cursor-pointer bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:border-slate-300 transition-colors"
                 >
                   <input
                     type="checkbox"
@@ -594,7 +594,7 @@ const EditarProducao = () => {
                     readOnly
                     className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="font-bold text-sm text-slate-700 dark:text-slate-300">
+                  <span className="font-bold text-sm text-[#3B514A] dark:text-[#D7D2C6]">
                     Esta prática possui interdisciplinaridade com Computação?
                   </span>
                 </div>
@@ -657,7 +657,7 @@ const EditarProducao = () => {
                         key={res}
                         type="button"
                         onClick={() => toggleRecurso(res)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors flex items-center gap-1.5 ${isSelected ? "bg-[#1565C0] text-white border-[#1565C0] shadow-md" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50"}`}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors flex items-center gap-1.5 ${isSelected ? "bg-[#762F3D] text-white border-[#762F3D] shadow-md" : "bg-white dark:bg-slate-800 text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:bg-slate-50"}`}
                       >
                         {res}
                       </button>
@@ -677,7 +677,7 @@ const EditarProducao = () => {
                   <button
                     type="button"
                     onClick={addCustomResource}
-                    className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 px-4 rounded-xl hover:bg-slate-200 transition-colors"
+                    className="bg-[#EAE4D6] dark:bg-[#223530] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#485E57] dark:text-[#C9C4B6] px-4 rounded-xl hover:bg-slate-200 transition-colors"
                   >
                     <Plus size={18} />
                   </button>
@@ -733,12 +733,12 @@ const EditarProducao = () => {
               </div>
 
               {/* AUTORIA BUTTON */}
-              <div className="mt-4 flex flex-col md:flex-row items-center justify-between bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 rounded-xl gap-4">
+              <div className="mt-4 flex flex-col md:flex-row items-center justify-between bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 p-4 rounded-xl gap-4">
                 <div>
-                  <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-1">
+                  <h4 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] mb-1">
                     Deseja receber os créditos por essa prática?
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                     Por padrão, sua produção será enviada anonimamente para
                     evitar vieses na revisão. Mas você pode assinar a obra se
                     preferir.
@@ -750,7 +750,7 @@ const EditarProducao = () => {
                   className={`shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all ${
                     !formData.anonimo
                       ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
-                      : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-700"
+                      : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#546862] dark:text-[#B6C2BC] border-[#C49A65]/50 dark:border-[#C49A65]/30"
                   }`}
                 >
                   {!formData.anonimo ? (
@@ -763,12 +763,12 @@ const EditarProducao = () => {
               </div>
 
               {/* Botões */}
-              <div className="flex flex-col-reverse sm:flex-row justify-end gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-4 mt-6 pt-6 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => handleUpdate(true)}
-                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-70"
+                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-[#3B514A] dark:text-[#D7D2C6] bg-white dark:bg-slate-800 border border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:bg-slate-50 transition-colors disabled:opacity-70"
                 >
                   {submittingMode === "draft" ? (
                     <Loader2 className="animate-spin" size={18} />
@@ -785,7 +785,7 @@ const EditarProducao = () => {
                   type="button"
                   disabled={submitting}
                   onClick={() => handleUpdate(false)}
-                  className="flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-[#1565C0] hover:bg-blue-700 transition-all shadow-md shadow-blue-500/20 disabled:opacity-70"
+                  className="flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-[#762F3D] hover:bg-[#5E232F] transition-all shadow-md shadow-[#762F3D]/15 disabled:opacity-70"
                 >
                   {submittingMode === "submit" ? (
                     <Loader2 className="animate-spin" size={18} />

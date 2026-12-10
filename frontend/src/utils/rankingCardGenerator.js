@@ -120,29 +120,29 @@ export async function generateRankingShareCardDataUrl({
   canvas.height = height
   const ctx = canvas.getContext("2d")
 
-  // 1. Fundo vibrante gradiente estilo Kahoot + UnB
+  // 1. Fundo editorial profundo T.E.I.A. (Verde Floresta -> Vinho Profundo)
   const bg = ctx.createLinearGradient(0, 0, width, height)
-  bg.addColorStop(0, "#0B1120")
-  bg.addColorStop(0.45, "#1E3A8A")
-  bg.addColorStop(1, "#312E81")
+  bg.addColorStop(0, "#141F1C")
+  bg.addColorStop(0.55, "#263C36")
+  bg.addColorStop(1, "#4A202B")
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, width, height)
 
-  // 2. Holofotes suaves
+  // 2. Holofotes suaves dourados
   const spot1 = ctx.createRadialGradient(540, 290, 20, 540, 290, 540)
-  spot1.addColorStop(0, "rgba(56, 189, 248, 0.30)")
-  spot1.addColorStop(1, "rgba(56, 189, 248, 0)")
+  spot1.addColorStop(0, "rgba(196, 154, 101, 0.28)")
+  spot1.addColorStop(1, "rgba(196, 154, 101, 0)")
   ctx.fillStyle = spot1
   ctx.fillRect(0, 0, width, height)
 
   const spot2 = ctx.createRadialGradient(540, 960, 20, 540, 960, 520)
-  spot2.addColorStop(0, "rgba(251, 191, 36, 0.20)")
-  spot2.addColorStop(1, "rgba(251, 191, 36, 0)")
+  spot2.addColorStop(0, "rgba(118, 47, 61, 0.26)")
+  spot2.addColorStop(1, "rgba(118, 47, 61, 0)")
   ctx.fillStyle = spot2
   ctx.fillRect(0, 0, width, height)
 
-  // 3. Confetes decorativos sutis
-  const confettiColors = ["#FBBF24", "#38BDF8", "#34D399", "#F472B6", "#A78BFA"]
+  // 3. Confetes decorativos sutis na paleta
+  const confettiColors = ["#C49A65", "#E2C290", "#F3EFE5", "#A64B5D", "#6CA38E"]
   for (let i = 0; i < 36; i += 1) {
     const cx = ((i * 197 + 67) % (width - 100)) + 50
     const cy = ((i * 311 + 83) % (height - 160)) + 60
@@ -151,7 +151,7 @@ export async function generateRankingShareCardDataUrl({
     ctx.translate(cx, cy)
     ctx.rotate((i * 37 * Math.PI) / 180)
     ctx.fillStyle = confettiColors[i % confettiColors.length]
-    ctx.globalAlpha = 0.32
+    ctx.globalAlpha = 0.28
     ctx.fillRect(-size / 2, -size / 4, size, size / 2)
     ctx.restore()
   }
@@ -161,17 +161,17 @@ export async function generateRankingShareCardDataUrl({
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
   roundRectPath(ctx, 290, 68, 500, 56, 28)
-  ctx.fillStyle = "rgba(255,255,255,0.12)"
+  ctx.fillStyle = "rgba(243, 239, 229, 0.12)"
   ctx.fill()
-  ctx.strokeStyle = "rgba(255,255,255,0.28)"
+  ctx.strokeStyle = "rgba(196, 154, 101, 0.55)"
   ctx.lineWidth = 2
   ctx.stroke()
 
-  ctx.fillStyle = "#E0F2FE"
+  ctx.fillStyle = "#F3EFE5"
   ctx.font = '800 23px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-  ctx.fillText("HALL DA FAMA  •  T.E.I.A / UnB", width / 2, 97)
+  ctx.fillText("HALL DA FAMA  •  T.E.I.A. / UnB", width / 2, 97)
 
-  // 5. Cartão central Glassmorphism com sombra suave
+  // 5. Cartão central com sombra suave
   const borderColor =
     posicao === 1
       ? "#FBBF24"
@@ -179,14 +179,14 @@ export async function generateRankingShareCardDataUrl({
         ? "#E2E8F0"
         : posicao === 3
           ? "#FB923C"
-          : "#60A5FA"
+          : "#C49A65"
 
   ctx.save()
   ctx.shadowColor = "rgba(0, 0, 0, 0.45)"
   ctx.shadowBlur = 40
   ctx.shadowOffsetY = 18
   roundRectPath(ctx, 84, 168, 912, 1000, 44)
-  ctx.fillStyle = "rgba(15, 23, 42, 0.68)"
+  ctx.fillStyle = "rgba(20, 31, 28, 0.72)"
   ctx.fill()
   ctx.restore()
 

@@ -142,7 +142,7 @@ const DetalharProducao = () => {
 
   if (loading)
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex justify-center items-center">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex justify-center items-center">
         <div className="animate-pulse text-slate-400 font-bold">
           Carregando detalhes...
         </div>
@@ -159,11 +159,11 @@ const DetalharProducao = () => {
   const podeVerParecer = data.is_admin || (data.is_revisor && fromHistory)
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-20">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-20">
       <div className="max-w-[1200px] mx-auto">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm mb-6 transition-colors border-none bg-transparent cursor-pointer"
+          className="flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm mb-6 transition-colors border-none bg-transparent cursor-pointer"
         >
           <ArrowLeft size={18} /> Voltar
         </button>
@@ -185,45 +185,45 @@ const DetalharProducao = () => {
             </div>
           )}
 
-          <div className="flex-1 w-full bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10">
+          <div className="flex-1 w-full bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-10">
             <div className="mb-8">
               <div className="flex gap-2 mb-3">
-                <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider">
+                <span className="bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider">
                   {data.disciplina}
                 </span>
-                <span className="bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border border-blue-100 dark:border-blue-800/50">
+                <span className="bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border border-[#C49A65]/35 dark:border-[#C49A65]/25">
                   {data.nivel_ensino || data.nivel}
                 </span>
               </div>
-              <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
+              <h1 className="font-editorial text-3xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-tight mb-4">
                 {data.titulo}
               </h1>
               <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
-                <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-1.5 text-[#485E57] dark:text-[#C9C4B6] bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 px-3 py-1.5 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                   <Bot size={16} /> {data.modelo_ia || "Nenhum modelo"}
                 </div>
-                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-1.5 text-[#546862] dark:text-[#B6C2BC]">
                   <Calendar size={16} /> {data.data}
                 </div>
               </div>
             </div>
 
             {data.producao_base && (
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 p-4 rounded-xl mb-8 flex items-center gap-4">
+              <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 p-4 rounded-xl mb-8 flex items-center gap-4">
                 <div className="bg-white dark:bg-slate-800 p-2.5 rounded-full shrink-0 shadow-sm border border-slate-100 dark:border-slate-700">
                   <Bookmark
                     size={20}
-                    className="text-[#1565C0] dark:text-blue-400"
+                    className="text-[#762F3D] dark:text-[#D4AD7A]"
                   />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-[#1565C0] dark:text-blue-400 uppercase tracking-widest mb-0.5">
+                  <p className="text-[10px] font-black text-[#762F3D] dark:text-[#D4AD7A] uppercase tracking-widest mb-0.5">
                     Inspirada Em
                   </p>
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200 leading-tight">
+                  <p className="text-sm font-bold text-[#263C36] dark:text-[#F3EFE5] leading-tight">
                     <a
                       href={`/dashboard/producao/${data.producao_base.id}`}
-                      className="hover:underline flex items-center gap-1 text-[#1565C0] dark:text-blue-400"
+                      className="hover:underline flex items-center gap-1 text-[#762F3D] dark:text-[#D4AD7A]"
                     >
                       {data.producao_base.titulo} <Link2 size={14} />
                     </a>
@@ -232,14 +232,14 @@ const DetalharProducao = () => {
               </div>
             )}
 
-            <div className="flex flex-col gap-5 mb-10 border-y border-slate-100 dark:border-slate-800 py-8">
+            <div className="flex flex-col gap-5 mb-10 border-y border-[#C49A65]/25 dark:border-[#C49A65]/20 py-8">
               <div className="flex items-start gap-4">
                 <Wrench size={20} className="text-slate-400 shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-1">
                     Metodologia
                   </h4>
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                  <p className="text-sm font-bold text-[#263C36] dark:text-[#F3EFE5]">
                     {data.metodologia || "Não informado."}
                   </p>
                 </div>
@@ -250,7 +250,7 @@ const DetalharProducao = () => {
                   <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-1">
                     Duração Estimada
                   </h4>
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                  <p className="text-sm font-bold text-[#263C36] dark:text-[#F3EFE5]">
                     {data.duracao || "Não informado."}
                   </p>
                 </div>
@@ -261,7 +261,7 @@ const DetalharProducao = () => {
                   <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-1">
                     Recursos Necessários
                   </h4>
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                  <p className="text-sm font-bold text-[#263C36] dark:text-[#F3EFE5]">
                     {Array.isArray(data.recursos)
                       ? data.recursos.join(", ")
                       : data.recursos || "Nenhum recurso específico."}
@@ -272,11 +272,11 @@ const DetalharProducao = () => {
 
             <div className="space-y-10">
               <div>
-                <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#1565C0] dark:text-blue-400 mb-4">
+                <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#762F3D] dark:text-[#D4AD7A] mb-4">
                   <BookOpen size={20} /> Alinhamento BNCC
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-[#1565C0] dark:border-blue-500 p-5 rounded-r-xl">
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-sm m-0">
+                <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-[#762F3D] dark:border-[#D4AD7A] p-5 rounded-r-xl">
+                  <p className="text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-wrap text-sm m-0">
                     {data.bncc || "Não informado."}
                   </p>
                 </div>
@@ -287,8 +287,8 @@ const DetalharProducao = () => {
                   <h3 className="flex items-center gap-2 text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mb-4">
                     <Cpu size={20} /> BNCC Computação
                   </h3>
-                  <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-indigo-500 p-5 rounded-r-xl">
-                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-sm m-0">
+                  <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-indigo-500 p-5 rounded-r-xl">
+                    <p className="text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-wrap text-sm m-0">
                       {data.bncc_computacao}
                     </p>
                   </div>
@@ -299,7 +299,7 @@ const DetalharProducao = () => {
                 <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-700 dark:text-slate-400 mb-4">
                   <Terminal size={20} /> Prompts na IA
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-slate-400 p-5 rounded-r-xl font-mono text-sm text-slate-600 dark:text-slate-400 whitespace-pre-wrap m-0">
+                <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-slate-400 p-5 rounded-r-xl font-mono text-sm text-[#4C625B] dark:text-[#B6C2BC] whitespace-pre-wrap m-0">
                   {data.prompts_ia || "Nenhum prompt registrado."}
                 </div>
               </div>
@@ -308,8 +308,8 @@ const DetalharProducao = () => {
                 <h3 className="flex items-center gap-2 text-lg font-extrabold text-amber-600 dark:text-amber-500 mb-4">
                   <Lightbulb size={20} /> Relato de Experiência
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-amber-500 p-5 rounded-r-xl">
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-[15px] m-0">
+                <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-amber-500 p-5 rounded-r-xl">
+                  <p className="text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-wrap text-[15px] m-0">
                     {data.experiencia || data.relato || "Não informado."}
                   </p>
                 </div>
@@ -370,16 +370,16 @@ const SidebarContent = ({
       : "U"
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-      <div className="flex items-center gap-3 mb-6 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-3 rounded-lg">
-        <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center font-black text-sm shrink-0">
+    <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm">
+      <div className="flex items-center gap-3 mb-6 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 p-3 rounded-lg">
+        <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 text-[#485E57] dark:text-[#C9C4B6] flex items-center justify-center font-black text-sm shrink-0">
           {initial}
         </div>
         <div>
           <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-0.5">
             Autor(a)
           </p>
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-200 m-0">
+          <p className="text-sm font-bold text-[#263C36] dark:text-[#F3EFE5] m-0">
             {data.autor || "Professor(a) Anônimo(a)"}
           </p>
         </div>
@@ -394,7 +394,7 @@ const SidebarContent = ({
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                 data.liked_by_me
                   ? "bg-rose-50 dark:bg-rose-900/30 border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-400"
-                  : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100"
+                  : "bg-[#F3EFE5] dark:bg-[#141F1C] border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#EAE4D6] hover:bg-slate-100"
               }`}
             >
               <Heart
@@ -410,7 +410,7 @@ const SidebarContent = ({
               className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                 data.favorited_by_me
                   ? "bg-amber-50 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300"
-                  : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100"
+                  : "bg-[#F3EFE5] dark:bg-[#141F1C] border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#EAE4D6] hover:bg-slate-100"
               }`}
             >
               <Bookmark
@@ -435,7 +435,7 @@ const SidebarContent = ({
         </div>
       )}
 
-      <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-3">
         Status do Material
       </h3>
 
@@ -490,7 +490,7 @@ const SidebarContent = ({
         </div>
       )}
 
-      <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-3">
         Arquivos e Links
       </h3>
 
@@ -498,7 +498,7 @@ const SidebarContent = ({
         {data.arquivo && (
           <button
             onClick={handleDownload}
-            className="w-full flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-blue-500/20 border-none cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-[#762F3D]/15 border-none cursor-pointer"
           >
             <Download size={18} /> Baixar Roteiro
           </button>
@@ -516,7 +516,7 @@ const SidebarContent = ({
         )}
 
         {!data.arquivo && !data.link_material && (
-          <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl m-0">
+          <p className="text-sm text-[#546862] dark:text-[#B6C2BC] text-center py-4 border border-dashed border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-xl m-0">
             Nenhum material anexado.
           </p>
         )}

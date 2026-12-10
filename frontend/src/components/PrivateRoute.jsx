@@ -136,9 +136,9 @@ const PrivateRoute = ({ requireAdmin = false, requireSuperuser = false }) => {
   // Mostrar loading durante validação
   if (isValidating) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center transition-colors duration-200">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center transition-colors duration-200">
         <div className="animate-pulse text-slate-400 dark:text-slate-500 font-bold flex flex-col items-center gap-4">
-          <Loader2 size={32} className="text-[#1565C0] dark:text-blue-500 animate-spin" />
+          <Loader2 size={32} className="text-[#762F3D] dark:text-blue-500 animate-spin" />
           <p>Validando sessão...</p>
         </div>
       </div>

@@ -73,7 +73,7 @@ export default function TopicoDetalhe() {
       Alert.toast("Comentário publicado!", "success")
     } catch (error) {
       const msg = error.response?.data?.erro || "Erro ao enviar comentário."
-      Swal.fire({ icon: "error", title: "Ops...", text: msg, confirmButtonColor: "#1565C0" })
+      Swal.fire({ icon: "error", title: "Ops...", text: msg, confirmButtonColor: "#762F3D" })
     } finally {
       setSendingComment(false)
     }
@@ -153,19 +153,19 @@ export default function TopicoDetalhe() {
 
   const getCategoriaClass = (cat) => {
     switch (cat) {
-      case "Dúvida BNCC": return "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 border-blue-200 dark:border-blue-800"
+      case "Dúvida BNCC": return "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 border-[#C49A65]/45 dark:border-[#C49A65]/30"
       case "Metodologia": return "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400 border-amber-200 dark:border-amber-800"
       case "Uso de IA": return "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400 border-purple-200 dark:border-purple-800"
       case "Sugestão": return "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
-      default: return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+      default: return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-[#C49A65]/40 dark:border-[#C49A65]/25"
     }
   }
 
   if (loading && !topico) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center transition-colors duration-200">
-        <Loader2 size={32} className="animate-spin text-[#1565C0] dark:text-blue-500 mb-4" />
-        <p className="text-slate-500 dark:text-slate-400 font-bold">Carregando discussão...</p>
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center transition-colors duration-200">
+        <Loader2 size={32} className="animate-spin text-[#762F3D] dark:text-blue-500 mb-4" />
+        <p className="text-[#546862] dark:text-[#B6C2BC] font-bold">Carregando discussão...</p>
       </div>
     )
   }
@@ -176,21 +176,21 @@ export default function TopicoDetalhe() {
   const canDelete = Boolean(topico.is_dono_topico || user?.is_superuser)
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-24">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-24">
       <div className="max-w-[900px] mx-auto">
         {/* Voltar */}
         <button
           type="button"
           onClick={() => navigate("/dashboard/forum")}
-          className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm mb-6 transition-colors"
+          className="flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm mb-6 transition-colors"
         >
           <ArrowLeft size={18} /> Voltar para o Fórum
         </button>
 
         {/* --- TÓPICO PRINCIPAL --- */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10 mb-10">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-10 mb-10">
           {/* Header do Tópico */}
-          <div className="flex flex-col md:flex-row justify-between items-start gap-6 mb-8 border-b border-slate-100 dark:border-slate-800 pb-8">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-6 mb-8 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-8">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-4 flex-wrap">
                 <span className={`px-3 py-1.5 rounded-md text-[10px] font-black uppercase tracking-wider border ${getCategoriaClass(topico.categoria)}`}>
@@ -203,16 +203,16 @@ export default function TopicoDetalhe() {
                 )}
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-4">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] leading-tight mb-4">
                 {topico.titulo}
               </h1>
 
-              <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400 font-medium">
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-black text-xs shrink-0">
+              <div className="flex items-center gap-3 text-sm text-[#546862] dark:text-[#B6C2BC] font-medium">
+                <div className="w-8 h-8 rounded-full bg-[#EAE4D6] dark:bg-[#223530] border border-[#C49A65]/40 dark:border-[#C49A65]/25 flex items-center justify-center text-[#485E57] dark:text-[#C9C4B6] font-black text-xs shrink-0">
                   {authorInitial}
                 </div>
                 <span>
-                  Por <strong className="text-slate-800 dark:text-slate-200">{formatAuthorLabel(topico.autor)}</strong> • {calcularTempoAtras(topico.data)}
+                  Por <strong className="text-[#263C36] dark:text-[#F3EFE5]">{formatAuthorLabel(topico.autor)}</strong> • {calcularTempoAtras(topico.data)}
                 </span>
               </div>
             </div>
@@ -246,44 +246,44 @@ export default function TopicoDetalhe() {
           {topico.producao_base && (
             <Link
               to={`/dashboard/producao/${topico.producao_base.id}`}
-              className="bg-blue-50 hover:bg-blue-100/80 dark:bg-blue-900/20 dark:hover:bg-blue-900/30 border border-blue-200 dark:border-blue-800/50 p-5 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm transition-colors group"
+              className="bg-blue-50 hover:bg-blue-100/80 dark:bg-blue-900/20 dark:hover:bg-blue-900/30 border border-[#C49A65]/45 dark:border-[#C49A65]/30 p-5 rounded-xl mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm transition-colors group"
             >
               <div className="flex items-start sm:items-center gap-4 min-w-0">
                 <div className="bg-white dark:bg-slate-800 p-2.5 rounded-full shrink-0 shadow-sm border border-slate-100 dark:border-slate-700">
-                  <Link2 size={20} className="text-[#1565C0] dark:text-blue-400" />
+                  <Link2 size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black text-[#1565C0] dark:text-blue-400 uppercase tracking-widest mb-1">
+                  <p className="text-[10px] font-black text-[#762F3D] dark:text-[#D4AD7A] uppercase tracking-widest mb-1">
                     Prática de Referência
                   </p>
-                  <p className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-[#1565C0] dark:group-hover:text-blue-300 leading-tight mb-1 transition-colors">
+                  <p className="text-sm font-extrabold text-[#263C36] dark:text-[#F3EFE5] group-hover:text-[#762F3D] dark:group-hover:text-blue-300 leading-tight mb-1 transition-colors">
                     {topico.producao_base.titulo}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC] m-0">
                     {topico.producao_base.disciplina}
                     {topico.producao_base.autor ? ` • Por ${topico.producao_base.autor}` : " • Prática da Comunidade"}
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1565C0] dark:text-blue-400 shrink-0">
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#762F3D] dark:text-[#D4AD7A] shrink-0">
                 Abrir prática <ExternalLink size={13} />
               </span>
             </Link>
           )}
 
           {/* Corpo do Tópico (Markdown sanitizado) */}
-          <SafeMarkdown mode="user" className="text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed font-normal whitespace-pre-wrap [&>p]:mb-4 [&>ul]:list-disc [&>ul]:pl-5 [&>h1]:text-2xl [&>h1]:font-bold [&>h2]:text-xl [&>h2]:font-bold">
+          <SafeMarkdown mode="user" className="text-[15px] text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed font-normal whitespace-pre-wrap [&>p]:mb-4 [&>ul]:list-disc [&>ul]:pl-5 [&>h1]:text-2xl [&>h1]:font-bold [&>h2]:text-xl [&>h2]:font-bold">
             {topico.conteudo}
           </SafeMarkdown>
 
           {/* Anexo */}
           {topico.arquivo && (
-            <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+            <div className="mt-8 pt-6 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
               <a
                 href={topico.arquivo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm rounded-xl transition-colors border border-slate-200 dark:border-slate-700"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#3B514A] dark:text-[#EAE4D6] font-bold text-sm rounded-xl transition-colors border border-[#C49A65]/40 dark:border-[#C49A65]/25"
               >
                 <Download size={17} /> Baixar Material Anexo
               </a>
@@ -293,14 +293,14 @@ export default function TopicoDetalhe() {
 
         {/* --- SESSÃO DE COMENTÁRIOS --- */}
         <div className="mb-8">
-          <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-800 dark:text-white mb-6">
-            <MessageSquare size={20} className="text-[#1565C0] dark:text-blue-400" />
+          <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-6">
+            <MessageSquare size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
             Discussão ({topico.comentarios.length})
           </h3>
 
           {topico.comentarios.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-8 text-center mb-8">
-              <p className="text-sm font-bold text-slate-600 dark:text-slate-300 mb-1">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-8 text-center mb-8">
+              <p className="text-sm font-bold text-[#485E57] dark:text-[#C9C4B6] mb-1">
                 Ainda não há respostas nesta discussão.
               </p>
               <p className="text-xs text-slate-400">
@@ -316,21 +316,21 @@ export default function TopicoDetalhe() {
                     key={comentario.id}
                     className={`p-5 sm:p-6 rounded-2xl border transition-colors ${
                       isAutor
-                        ? "bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800/50"
-                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm"
+                        ? "bg-blue-50/50 dark:bg-blue-900/10 border-[#C49A65]/45 dark:border-[#C49A65]/30"
+                        : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-sm"
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-3.5">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${
-                        isAutor ? "bg-[#1565C0] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+                        isAutor ? "bg-[#762F3D] text-white" : "bg-[#EAE4D6] dark:bg-[#223530] text-[#546862] dark:text-[#B6C2BC] border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                       }`}>
                         {comentario.autor ? comentario.autor.charAt(0).toUpperCase() : "U"}
                       </div>
-                      <span className="font-bold text-sm text-slate-800 dark:text-slate-200">
+                      <span className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5]">
                         {comentario.autor}
                       </span>
                       {isAutor && (
-                        <span className="bg-[#1565C0]/10 dark:bg-blue-500/20 text-[#1565C0] dark:text-blue-400 border border-[#1565C0]/20 dark:border-blue-500/30 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
+                        <span className="bg-[#762F3D]/10 dark:bg-blue-500/20 text-[#762F3D] dark:text-[#D4AD7A] border border-[#762F3D]/20 dark:border-blue-500/30 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
                           Autor
                         </span>
                       )}
@@ -338,7 +338,7 @@ export default function TopicoDetalhe() {
                         {calcularTempoAtras(comentario.data)}
                       </span>
                     </div>
-                    <SafeMarkdown mode="user" className="text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+                    <SafeMarkdown mode="user" className="text-[15px] text-[#485E57] dark:text-[#C9C4B6] leading-relaxed whitespace-pre-wrap">
                       {comentario.conteudo}
                     </SafeMarkdown>
                   </div>
@@ -355,8 +355,8 @@ export default function TopicoDetalhe() {
               <p className="text-sm">Esta discussão foi encerrada e não recebe mais comentários.</p>
             </div>
           ) : (
-            <form onSubmit={handleComentar} className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <h4 className="font-extrabold text-slate-800 dark:text-white mb-4">Adicionar um comentário</h4>
+            <form onSubmit={handleComentar} className="bg-[#FAF7F0] dark:bg-[#1B2A26] p-6 md:p-8 rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-sm">
+              <h4 className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-4">Adicionar um comentário</h4>
               <textarea
                 value={novoComentario}
                 onChange={(e) => setNovoComentario(e.target.value)}
@@ -364,13 +364,13 @@ export default function TopicoDetalhe() {
                 required
                 disabled={sendingComment}
                 rows="4"
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-[15px] focus:border-[#1565C0] dark:focus:border-blue-500 outline-none transition-all dark:text-white placeholder-slate-400 mb-4 resize-y disabled:opacity-60"
+                className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl p-4 text-[15px] focus:border-[#762F3D] dark:focus:border-[#D4AD7A] outline-none transition-all dark:text-white placeholder-slate-400 mb-4 resize-y disabled:opacity-60"
               />
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={sendingComment || !novoComentario.trim()}
-                  className="flex items-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl transition-colors shadow-md shadow-blue-500/20 disabled:opacity-60"
+                  className="flex items-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white font-bold py-2.5 px-6 rounded-xl transition-colors shadow-md shadow-[#762F3D]/15 disabled:opacity-60"
                 >
                   {sendingComment ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
                   {sendingComment ? "Enviando..." : "Enviar Comentário"}

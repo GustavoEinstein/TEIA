@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react"
 
 /**
  * Onda sonora fluida inspirada na Siri / Google Assistente com a paleta leve do T.E.I.A
- * (#1565C0 azul principal, #2196F3 azul céu e #00897B verde institucional suave).
+ * (#762F3D azul principal, #2196F3 azul céu e #00897B verde institucional suave).
  * Reage em tempo real à energia da voz do professor com suavização orgânica.
  */
 const TeiaVoiceWave = ({ mode = "idle", energyRef }) => {

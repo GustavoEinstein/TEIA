@@ -202,44 +202,44 @@ export default function AprovacaoContas() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center transition-colors duration-200">
-        <Loader2 size={32} className="animate-spin text-[#1565C0] mb-4" />
-        <p className="text-slate-500 dark:text-slate-400 font-bold">Carregando fila de aprovação...</p>
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center transition-colors duration-200">
+        <Loader2 size={32} className="animate-spin text-[#762F3D] mb-4" />
+        <p className="text-[#546862] dark:text-[#B6C2BC] font-bold">Carregando fila de aprovação...</p>
       </div>
     )
   }
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8 pb-20 transition-colors duration-200">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-20 transition-colors duration-200">
       <div className="max-w-[1200px] mx-auto">
         {/* Cabeçalho */}
         <header className="mb-6">
           <div className="flex items-center justify-between gap-3 mb-5">
             <button
               onClick={() => navigate("/dashboard/central-admin")}
-              className="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors"
+              className="inline-flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-blue-400 font-bold text-sm transition-colors"
             >
               <ArrowLeft size={16} /> Voltar à Central
             </button>
             <button
               onClick={() => carregarDados(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
             >
               <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} /> Atualizar
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shrink-0 border border-emerald-200 dark:border-emerald-800/50">
                 <ShieldCheck size={28} className="text-emerald-600 dark:text-emerald-400" />
               </div>
               <div>
-                <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
                   Aprovação de Contas
                 </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                   Valide cadastros de docentes individualmente ou em lote, e reconsidere solicitações rejeitadas.
                 </p>
               </div>
@@ -262,14 +262,14 @@ export default function AprovacaoContas() {
             className={`text-left p-4 rounded-2xl border transition-all ${
               activeTab === "pendentes"
                 ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700 shadow-sm"
-                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-200"
+                : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-amber-200"
             }`}
           >
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Aguardando Análise</span>
               <Clock size={16} className="text-amber-500" />
             </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{counts.pendentes}</p>
+            <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">{counts.pendentes}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Fila prioritária de entrada</p>
           </button>
 
@@ -279,14 +279,14 @@ export default function AprovacaoContas() {
             className={`text-left p-4 rounded-2xl border transition-all ${
               activeTab === "rejeitados"
                 ? "bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700 shadow-sm"
-                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-red-200"
+                : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-red-200"
             }`}
           >
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Contas Rejeitadas</span>
               <XCircle size={16} className="text-red-500" />
             </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{counts.rejeitados}</p>
+            <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">{counts.rejeitados}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Podem ser reconsideradas</p>
           </button>
 
@@ -296,20 +296,20 @@ export default function AprovacaoContas() {
             className={`text-left p-4 rounded-2xl border transition-all ${
               activeTab === "aprovados"
                 ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 shadow-sm"
-                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-emerald-200"
+                : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-emerald-200"
             }`}
           >
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Contas Aprovadas</span>
               <Users size={16} className="text-emerald-500" />
             </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{counts.aprovados}</p>
+            <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">{counts.aprovados}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Exibindo as 30 mais recentes</p>
           </button>
         </div>
 
         {/* Filtros + Barra de Ação em Lote */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-6 space-y-3 shadow-sm">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 mb-6 space-y-3 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-6 relative">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -318,14 +318,14 @@ export default function AprovacaoContas() {
                 placeholder="Buscar por nome, @usuário, e-mail ou escola..."
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-[#1565C0] dark:text-white"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-[#762F3D] dark:text-white"
               />
             </div>
             <div className="md:col-span-3">
               <select
                 value={filtroEscola}
                 onChange={(e) => setFiltroEscola(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold dark:text-white outline-none focus:border-[#1565C0]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm font-semibold dark:text-white outline-none focus:border-[#762F3D]"
               >
                 <option value="">Todas as escolas</option>
                 {opcoesEscolas.map((esc) => (
@@ -337,7 +337,7 @@ export default function AprovacaoContas() {
               <select
                 value={filtroDisciplina}
                 onChange={(e) => setFiltroDisciplina(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-semibold dark:text-white outline-none focus:border-[#1565C0]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm font-semibold dark:text-white outline-none focus:border-[#762F3D]"
               >
                 <option value="">Todas as disciplinas</option>
                 {opcoesDisciplinas.map((disc) => (
@@ -348,19 +348,19 @@ export default function AprovacaoContas() {
           </div>
 
           {canSelect && filtrados.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
               <button
                 type="button"
                 onClick={toggleSelectAllVisible}
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#1565C0]"
+                className="inline-flex items-center gap-2 text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] hover:text-[#762F3D]"
               >
-                {allVisibleSelected ? <CheckSquare size={16} className="text-[#1565C0]" /> : <Square size={16} />}
+                {allVisibleSelected ? <CheckSquare size={16} className="text-[#762F3D]" /> : <Square size={16} />}
                 {allVisibleSelected ? "Desmarcar todos visíveis" : `Selecionar todos visíveis (${filtrados.length})`}
               </button>
 
               {selectedIds.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-black text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-black text-[#546862] dark:text-[#B6C2BC]">
                     {selectedIds.length} selecionado(s):
                   </span>
                   <button
@@ -390,18 +390,18 @@ export default function AprovacaoContas() {
 
         {/* Lista / Tabela */}
         {filtrados.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-14 flex flex-col items-center justify-center text-center shadow-sm">
-            <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-full mb-4">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-14 flex flex-col items-center justify-center text-center shadow-sm">
+            <div className="bg-[#F3EFE5] dark:bg-[#141F1C] p-4 rounded-full mb-4">
               <Clock size={38} className="text-slate-400" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-800 dark:text-white mb-1">
+            <h3 className="text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-1">
               {activeTab === "pendentes"
                 ? "Tudo limpo por aqui!"
                 : activeTab === "rejeitados"
                   ? "Nenhuma conta rejeitada encontrada"
                   : "Nenhuma conta aprovada encontrada"}
             </h3>
-            <p className="text-slate-500 dark:text-slate-400 text-sm">
+            <p className="text-[#546862] dark:text-[#B6C2BC] text-sm">
               {busca || filtroEscola || filtroDisciplina
                 ? "Tente limpar os filtros de busca para ver outros resultados."
                 : "Não há registros nesta aba no momento."}
@@ -414,10 +414,10 @@ export default function AprovacaoContas() {
               return (
                 <div
                   key={u.id}
-                  className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 sm:p-5 shadow-sm transition-all ${
+                  className={`bg-[#FAF7F0] dark:bg-[#1B2A26] border rounded-2xl p-4 sm:p-5 shadow-sm transition-all ${
                     isSelected
-                      ? "border-[#1565C0] dark:border-blue-500 ring-2 ring-blue-500/15"
-                      : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                      ? "border-[#762F3D] dark:border-blue-500 ring-2 ring-blue-500/15"
+                      : "border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-slate-300 dark:hover:border-slate-700"
                   }`}
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -426,11 +426,11 @@ export default function AprovacaoContas() {
                         <button
                           type="button"
                           onClick={() => toggleSelectOne(u.id)}
-                          className="mt-1 text-slate-400 hover:text-[#1565C0] shrink-0"
+                          className="mt-1 text-slate-400 hover:text-[#762F3D] shrink-0"
                           title={isSelected ? "Desmarcar" : "Selecionar"}
                         >
                           {isSelected ? (
-                            <CheckSquare size={20} className="text-[#1565C0] dark:text-blue-400" />
+                            <CheckSquare size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                           ) : (
                             <Square size={20} />
                           )}
@@ -439,7 +439,7 @@ export default function AprovacaoContas() {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="font-black text-slate-900 dark:text-white text-base flex items-center gap-1.5">
+                          <span className="font-black text-[#263C36] dark:text-[#F3EFE5] text-base flex items-center gap-1.5">
                             <User size={15} className="text-slate-400 shrink-0" /> {u.nome}
                           </span>
                           <span className="text-xs font-bold text-slate-400">@{u.username}</span>
@@ -450,15 +450,15 @@ export default function AprovacaoContas() {
                           )}
                         </div>
 
-                        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-2.5">
+                        <div className="text-xs text-[#546862] dark:text-[#B6C2BC] flex items-center gap-1.5 mb-2.5">
                           <Mail size={13} className="text-slate-400 shrink-0" /> {u.email || "E-mail não informado"}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                             <BookOpen size={12} /> {u.disciplina}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                             <School size={12} /> {u.escola}
                           </span>
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">

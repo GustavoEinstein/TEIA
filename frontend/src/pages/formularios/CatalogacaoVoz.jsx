@@ -635,27 +635,27 @@ const CatalogacaoVoz = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 p-4 sm:p-6 md:p-8 pb-24 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 sm:p-6 md:p-8 pb-24 transition-colors duration-200">
       <div className="w-full max-w-4xl mx-auto space-y-6">
         {/* Topo sereno e limpo */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate("/dashboard/catalogar")}
-            className="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm transition-colors cursor-pointer"
           >
             <ArrowLeft size={17} /> Voltar aos Métodos
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-[#1565C0] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-[#762F3D] dark:text-[#D4AD7A] border border-blue-200/80 dark:border-blue-800/60">
               Beta
             </span>
 
             <span
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${
                 checkingStatus
-                  ? "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700"
+                  ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-slate-500 border-[#C49A65]/40 dark:border-[#C49A65]/25"
                   : isVoiceOnline
                     ? "bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/90 dark:border-emerald-800/60"
                     : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60"
@@ -682,7 +682,7 @@ const CatalogacaoVoz = () => {
               type="button"
               onClick={() => fetchWorkerStatus(true)}
               disabled={checkingStatus}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-[#1565C0] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-slate-400 hover:text-[#762F3D] transition-colors cursor-pointer disabled:opacity-50"
               title="Atualizar disponibilidade"
             >
               <RefreshCw size={13} className={checkingStatus ? "animate-spin" : ""} />
@@ -691,7 +691,7 @@ const CatalogacaoVoz = () => {
         </div>
 
         {/* PALCO DE VOZ — Visual Siri / Google Assistente com a identidade leve do T.E.I.A */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm px-5 sm:px-8 py-8 sm:py-10 flex flex-col items-center text-center relative overflow-hidden">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm px-5 sm:px-8 py-8 sm:py-10 flex flex-col items-center text-center relative overflow-hidden">
           {/* Halo ambiente sutil no topo */}
           <div
             className={`pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[420px] h-[220px] rounded-full blur-3xl transition-opacity duration-500 ${
@@ -705,14 +705,14 @@ const CatalogacaoVoz = () => {
 
           <div className="relative z-10 max-w-xl">
             <div className="inline-flex items-center justify-center gap-2 mb-3 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#F4F7FE] dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#F4F7FE] dark:bg-blue-950/50 text-[#762F3D] dark:text-[#D4AD7A] border border-blue-200/70 dark:border-blue-800/60">
                 <HeartHandshake size={13} /> Assistente de Voz T.E.I.A
               </span>
               <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
                 Versão Beta
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
               {stage === "listening"
                 ? "Estou te ouvindo, professor"
                 : isBusy
@@ -721,7 +721,7 @@ const CatalogacaoVoz = () => {
                     ? "Quer complementar algum detalhe?"
                     : "Conte como foi a sua aula"}
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mt-2 leading-relaxed">
               {stage === "listening"
                 ? "Fale com tranquilidade, no seu ritmo. Pode fazer pequenas pausas para pensar."
                 : isBusy
@@ -736,10 +736,10 @@ const CatalogacaoVoz = () => {
             <span
               className={`absolute rounded-full transition-all duration-150 pointer-events-none ${
                 stage === "listening"
-                  ? "bg-gradient-to-tr from-[#1565C0]/20 via-[#2196F3]/20 to-[#00897B]/20"
+                  ? "bg-gradient-to-tr from-[#762F3D]/20 via-[#2196F3]/20 to-[#00897B]/20"
                   : isBusy
-                    ? "bg-gradient-to-tr from-[#1565C0]/15 via-[#2196F3]/15 to-[#00897B]/15 animate-pulse"
-                    : "bg-[#1565C0]/8"
+                    ? "bg-gradient-to-tr from-[#762F3D]/15 via-[#2196F3]/15 to-[#00897B]/15 animate-pulse"
+                    : "bg-[#762F3D]/8"
               }`}
               style={{
                 width: stage === "listening" ? `${112 + Math.round(voiceEnergy * 0.44)}px` : "116px",
@@ -751,7 +751,7 @@ const CatalogacaoVoz = () => {
             <span
               className={`absolute rounded-full transition-all duration-100 pointer-events-none ${
                 stage === "listening"
-                  ? "bg-gradient-to-br from-[#1565C0]/25 to-[#00897B]/20"
+                  ? "bg-gradient-to-br from-[#762F3D]/25 to-[#00897B]/20"
                   : "bg-blue-100/60 dark:bg-blue-900/25"
               }`}
               style={{
@@ -771,10 +771,10 @@ const CatalogacaoVoz = () => {
               disabled={isBusy}
               className={`relative z-10 w-[84px] h-[84px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-200 cursor-pointer disabled:cursor-wait ${
                 stage === "listening"
-                  ? "bg-gradient-to-br from-[#1565C0] via-[#1976D2] to-[#00897B] shadow-blue-900/25 scale-105"
+                  ? "bg-gradient-to-br from-[#762F3D] via-[#1976D2] to-[#00897B] shadow-blue-900/25 scale-105"
                   : isBusy
-                    ? "bg-gradient-to-br from-[#1565C0] to-[#00897B] opacity-90"
-                    : "bg-gradient-to-br from-[#1565C0] to-[#1E88E5] hover:from-[#0D47A1] hover:to-[#1565C0] shadow-blue-900/20 hover:scale-105"
+                    ? "bg-gradient-to-br from-[#762F3D] to-[#00897B] opacity-90"
+                    : "bg-gradient-to-br from-[#762F3D] to-[#1E88E5] hover:from-[#0D47A1] hover:to-[#762F3D] shadow-blue-900/20 hover:scale-105"
               }`}
               title={
                 stage === "listening"
@@ -809,7 +809,7 @@ const CatalogacaoVoz = () => {
 
             {stage === "listening" && (
               <div className="w-full flex flex-col items-center gap-3">
-                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#1565C0] dark:text-blue-400 bg-[#F4F7FE] dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#762F3D] dark:text-[#D4AD7A] bg-[#F4F7FE] dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-100 dark:border-blue-900/50">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span>Escutando sua voz</span>
                   <span className="font-mono text-slate-500 dark:text-slate-300">
@@ -819,7 +819,7 @@ const CatalogacaoVoz = () => {
 
                 {/* Legenda ao vivo enquanto o professor fala */}
                 {liveCaption && (
-                  <p className="text-sm text-slate-700 dark:text-slate-200 italic leading-relaxed px-2">
+                  <p className="text-sm text-[#3B514A] dark:text-[#EAE4D6] italic leading-relaxed px-2">
                     “{liveCaption}”
                   </p>
                 )}
@@ -827,9 +827,9 @@ const CatalogacaoVoz = () => {
                 {/* Indicador gentil de pausa (só aparece após 1,6s em silêncio e vai até 4,2s) */}
                 {autoStopOnSilence && silenceProgress > 0 && (
                   <div className="w-64 space-y-1.5">
-                    <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#EAE4D6] dark:bg-[#223530] overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#1565C0] to-[#00897B] transition-all duration-100 rounded-full"
+                        className="h-full bg-gradient-to-r from-[#762F3D] to-[#00897B] transition-all duration-100 rounded-full"
                         style={{ width: `${silenceProgress}%` }}
                       />
                     </div>
@@ -843,14 +843,14 @@ const CatalogacaoVoz = () => {
                   <button
                     type="button"
                     onClick={() => stopRecordingAndProcess(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
                   >
                     <Check size={14} /> Terminei de falar
                   </button>
                   <button
                     type="button"
                     onClick={() => stopRecordingAndProcess(false)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-red-50 text-slate-500 hover:text-red-600 text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#EAE4D6] dark:bg-[#223530] hover:bg-red-50 text-slate-500 hover:text-red-600 text-xs font-bold transition-colors cursor-pointer"
                   >
                     <X size={13} /> Cancelar
                   </button>
@@ -869,14 +869,14 @@ const CatalogacaoVoz = () => {
                         step.done
                           ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
                           : step.active
-                            ? "bg-blue-50 dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border-blue-200 dark:border-blue-800 shadow-xs"
-                            : "bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200/70 dark:border-slate-700"
+                            ? "bg-blue-50 dark:bg-blue-950/50 text-[#762F3D] dark:text-[#D4AD7A] border-[#C49A65]/45 dark:border-[#C49A65]/30 shadow-xs"
+                            : "bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 text-slate-400 dark:text-slate-500 border-slate-200/70 dark:border-slate-700"
                       }`}
                     >
                       {step.done ? (
                         <CheckCircle2 size={13} />
                       ) : step.active ? (
-                        <span className="w-2 h-2 rounded-full bg-[#1565C0] animate-ping" />
+                        <span className="w-2 h-2 rounded-full bg-[#762F3D] animate-ping" />
                       ) : (
                         <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
                       )}
@@ -889,19 +889,19 @@ const CatalogacaoVoz = () => {
           </div>
 
           {/* Rodapé discreto */}
-          <div className="relative z-10 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 w-full flex flex-wrap items-center justify-between gap-3 text-xs">
-            <label className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 font-semibold cursor-pointer select-none">
+          <div className="relative z-10 mt-6 pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 w-full flex flex-wrap items-center justify-between gap-3 text-xs">
+            <label className="inline-flex items-center gap-2 text-[#4C625B] dark:text-[#B6C2BC] font-semibold cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={autoStopOnSilence}
                 onChange={(e) => setAutoStopOnSilence(e.target.checked)}
-                className="rounded border-slate-300 text-[#1565C0] focus:ring-[#1565C0]"
+                className="rounded border-slate-300 text-[#762F3D] focus:ring-[#762F3D]"
               />
               <span>Finalizar automaticamente após pausa (~4s)</span>
             </label>
 
             <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500">
-              <ShieldCheck size={14} className="text-[#1565C0] dark:text-blue-400 shrink-0" />
+              <ShieldCheck size={14} className="text-[#762F3D] dark:text-[#D4AD7A] shrink-0" />
               <span>Privacidade garantida: nenhum áudio é armazenado (LGPD)</span>
             </span>
           </div>
@@ -916,10 +916,10 @@ const CatalogacaoVoz = () => {
 
         {/* CARTÃO PROGRESSIVO DA PRÁTICA */}
         {hasContent && (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 sm:p-7 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 sm:p-7 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#1565C0] dark:text-blue-400">
+                <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#762F3D] dark:text-[#D4AD7A]">
                   <Sparkles size={14} /> Prática Organizada
                 </span>
 
@@ -939,8 +939,8 @@ const CatalogacaoVoz = () => {
                   onClick={() => setIsEditing((v) => !v)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     isEditing
-                      ? "bg-[#1565C0] text-white border-[#1565C0]"
-                      : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
+                      ? "bg-[#762F3D] text-white border-[#762F3D]"
+                      : "bg-[#F3EFE5] dark:bg-[#141F1C] text-[#3B514A] dark:text-[#EAE4D6] border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:border-blue-300"
                   }`}
                 >
                   {isEditing ? <Check size={13} /> : <Pencil size={13} />}
@@ -963,7 +963,7 @@ const CatalogacaoVoz = () => {
                 <div>
                   <h2
                     onClick={() => setIsEditing(true)}
-                    className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight cursor-pointer hover:text-[#1565C0] transition-colors"
+                    className="text-xl sm:text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight cursor-pointer hover:text-[#762F3D] transition-colors"
                     title="Clique para editar"
                   >
                     {fields.titulo || "Título em definição..."}
@@ -971,17 +971,17 @@ const CatalogacaoVoz = () => {
 
                   <div className="flex flex-wrap items-center gap-2 mt-3">
                     {fields.disciplina && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 dark:bg-blue-950/50 text-[#1565C0] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 dark:bg-blue-950/50 text-[#762F3D] dark:text-[#D4AD7A] border border-blue-200/80 dark:border-blue-800/60">
                         <BookOpen size={12} /> {fields.disciplina}
                       </span>
                     )}
                     {fields.nivel && (
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#EAE4D6]">
                         {fields.nivel}
                       </span>
                     )}
                     {fields.categoria && (
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#EAE4D6]">
                         {fields.categoria}
                       </span>
                     )}
@@ -991,7 +991,7 @@ const CatalogacaoVoz = () => {
                       </span>
                     )}
                     {fields.duracao && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6]">
                         <Clock size={11} /> {fields.duracao}
                       </span>
                     )}
@@ -1000,14 +1000,14 @@ const CatalogacaoVoz = () => {
 
                 {bnccList.length > 0 && (
                   <div className="rounded-2xl bg-[#F4F7FE]/80 dark:bg-slate-800/50 border border-blue-100 dark:border-slate-700 p-4 space-y-2.5">
-                    <p className="text-[11px] font-black uppercase tracking-wider text-[#1565C0] dark:text-blue-400 flex items-center gap-1.5">
+                    <p className="text-[11px] font-black uppercase tracking-wider text-[#762F3D] dark:text-[#D4AD7A] flex items-center gap-1.5">
                       <Target size={13} /> Habilidades Oficiais da BNCC
                     </p>
                     <div className="space-y-2">
                       {bnccList.map((item, idx) => (
-                        <div key={idx} className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <div key={idx} className="text-xs sm:text-sm text-[#3B514A] dark:text-[#EAE4D6] leading-relaxed">
                           {item.codigo && (
-                            <span className="inline-block font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-[#1565C0] dark:text-blue-300 border border-blue-200 dark:border-blue-800 mr-2">
+                            <span className="inline-block font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-md bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#762F3D] dark:text-[#D4AD7A] border border-[#C49A65]/45 dark:border-[#C49A65]/30 mr-2">
                               {item.codigo}
                             </span>
                           )}
@@ -1025,9 +1025,9 @@ const CatalogacaoVoz = () => {
                     </p>
                     <div className="space-y-2">
                       {bnccCompList.map((item, idx) => (
-                        <div key={idx} className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <div key={idx} className="text-xs sm:text-sm text-[#3B514A] dark:text-[#EAE4D6] leading-relaxed">
                           {item.codigo && (
-                            <span className="inline-block font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mr-2">
+                            <span className="inline-block font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-md bg-[#FAF7F0] dark:bg-[#1B2A26] text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mr-2">
                               {item.codigo}
                             </span>
                           )}
@@ -1043,7 +1043,7 @@ const CatalogacaoVoz = () => {
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1.5">
                       <Lightbulb size={12} /> Metodologia
                     </p>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <p className="text-sm text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed">
                       {fields.metodologia}
                     </p>
                   </div>
@@ -1054,7 +1054,7 @@ const CatalogacaoVoz = () => {
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
                       <MessageSquareText size={12} /> Relato da Experiência
                     </p>
-                    <div className="space-y-2.5 text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+                    <div className="space-y-2.5 text-sm text-[#263C36] dark:text-[#F3EFE5] leading-relaxed whitespace-pre-line">
                       {fields.experiencia}
                     </div>
                   </div>
@@ -1065,7 +1065,7 @@ const CatalogacaoVoz = () => {
                     <p className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
                       Resultados / Avaliação
                     </p>
-                    <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <p className="text-sm text-[#263C36] dark:text-[#F3EFE5] leading-relaxed">
                       {fields.resultados}
                     </p>
                   </div>
@@ -1080,7 +1080,7 @@ const CatalogacaoVoz = () => {
                       {fields.recursos.map((r) => (
                         <span
                           key={r}
-                          className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
+                          className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] border border-slate-200/80 dark:border-slate-700"
                         >
                           {r}
                         </span>
@@ -1090,11 +1090,11 @@ const CatalogacaoVoz = () => {
                 )}
 
                 {fields.prompts_ia && (
-                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4">
+                  <div className="rounded-2xl bg-[#F3EFE5] dark:bg-[#141F1C]/60 border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-4">
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">
                       Prompts de IA Utilizados
                     </p>
-                    <p className="text-xs sm:text-sm font-mono text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                    <p className="text-xs sm:text-sm font-mono text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-line">
                       {fields.prompts_ia}
                     </p>
                   </div>
@@ -1103,37 +1103,37 @@ const CatalogacaoVoz = () => {
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                     Título da Prática
                   </label>
                   <input
                     type="text"
                     value={fields.titulo}
                     onChange={(e) => handleManualFieldChange("titulo", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm font-semibold text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Disciplina
                     </label>
                     <input
                       type="text"
                       value={fields.disciplina}
                       onChange={(e) => handleManualFieldChange("disciplina", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Nível de Ensino
                     </label>
                     <select
                       value={fields.nivel}
                       onChange={(e) => handleManualFieldChange("nivel", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     >
                       <option value="">Selecionar...</option>
                       {NIVEIS_OPCOES.map((opt) => (
@@ -1142,13 +1142,13 @@ const CatalogacaoVoz = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Categoria
                     </label>
                     <select
                       value={fields.categoria}
                       onChange={(e) => handleManualFieldChange("categoria", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     >
                       <option value="">Selecionar...</option>
                       {CATEGORIAS_OPCOES.map((opt) => (
@@ -1157,43 +1157,43 @@ const CatalogacaoVoz = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Ferramenta de IA
                     </label>
                     <input
                       type="text"
                       value={fields.modelo_ia}
                       onChange={(e) => handleManualFieldChange("modelo_ia", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Duração
                     </label>
                     <input
                       type="text"
                       value={fields.duracao}
                       onChange={(e) => handleManualFieldChange("duracao", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                     Metodologia
                   </label>
                   <input
                     type="text"
                     value={fields.metodologia}
                     onChange={(e) => handleManualFieldChange("metodologia", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1.5">
                     Recursos Utilizados
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1206,8 +1206,8 @@ const CatalogacaoVoz = () => {
                           onClick={() => toggleRecurso(r)}
                           className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                             active
-                              ? "bg-[#1565C0] text-white border-[#1565C0]"
-                              : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                              ? "bg-[#762F3D] text-white border-[#762F3D]"
+                              : "bg-[#F3EFE5] dark:bg-[#141F1C] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/40 dark:border-[#C49A65]/25"
                           }`}
                         >
                           {r}
@@ -1218,62 +1218,62 @@ const CatalogacaoVoz = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                     Habilidades BNCC
                   </label>
                   <textarea
                     rows={3}
                     value={fields.bncc}
                     onChange={(e) => handleManualFieldChange("bncc", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-xs sm:text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                     Relato da Experiência
                   </label>
                   <textarea
                     rows={5}
                     value={fields.experiencia}
                     onChange={(e) => handleManualFieldChange("experiencia", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Resultados / Avaliação
                     </label>
                     <textarea
                       rows={3}
                       value={fields.resultados}
                       onChange={(e) => handleManualFieldChange("resultados", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                       Prompts de IA Utilizados
                     </label>
                     <textarea
                       rows={3}
                       value={fields.prompts_ia}
                       onChange={(e) => handleManualFieldChange("prompts_ia", e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-[#1565C0] outline-none"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5] focus:border-[#762F3D] outline-none"
                     />
                   </div>
                 </div>
               </div>
             )}
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleStartListening}
                 disabled={stage !== "idle"}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F7FE] dark:bg-slate-800 hover:bg-blue-100/70 text-[#1565C0] dark:text-blue-300 text-sm font-extrabold border border-blue-200/70 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F7FE] dark:bg-slate-800 hover:bg-blue-100/70 text-[#762F3D] dark:text-[#D4AD7A] text-sm font-extrabold border border-blue-200/70 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-40"
               >
                 <Mic size={16} />
                 <span>Complementar falando</span>
@@ -1283,7 +1283,7 @@ const CatalogacaoVoz = () => {
                 type="button"
                 onClick={handleProceedToForm}
                 disabled={stage !== "idle"}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1565C0] hover:bg-[#0D47A1] text-white text-sm font-extrabold shadow-sm transition-colors cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-sm font-extrabold shadow-sm transition-colors cursor-pointer disabled:opacity-40"
               >
                 <span>Revisar e Publicar</span>
                 <ArrowRight size={16} />

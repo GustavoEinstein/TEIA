@@ -43,7 +43,7 @@ const SCORE_LABELS = {
   },
   3: {
     text: "Adequado",
-    badge: "bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 border-blue-200 dark:border-blue-800",
+    badge: "bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] border-[#C49A65]/45 dark:border-[#C49A65]/30",
   },
   4: {
     text: "Muito bom",
@@ -114,16 +114,16 @@ const CriteriaRow = ({ criterion, value, hoveredValue, onHover, onLeave, onSelec
         value === 1
           ? "bg-red-50/50 dark:bg-red-950/20 border-red-200 dark:border-red-900/60"
           : value > 0
-            ? "bg-slate-50/80 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700"
-            : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700"
+            ? "bg-slate-50/80 dark:bg-slate-800/50 border-[#C49A65]/40 dark:border-[#C49A65]/25"
+            : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-blue-300 dark:hover:border-blue-700"
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-1.5">
         <div className="min-w-0">
-          <span className="block text-xs font-extrabold text-slate-800 dark:text-slate-100 leading-snug">
+          <span className="block text-xs font-extrabold text-[#263C36] dark:text-[#F3EFE5] leading-snug">
             {criterion.label}
           </span>
-          <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+          <span className="block text-[11px] text-[#546862] dark:text-[#B6C2BC] leading-snug mt-0.5">
             {criterion.description}
           </span>
         </div>
@@ -165,7 +165,7 @@ const CriteriaRow = ({ criterion, value, hoveredValue, onHover, onLeave, onSelec
               title={`${star}/5 — ${SCORE_LABELS[star].text}`}
               onClick={() => onSelect(criterion.fieldName, star)}
               onMouseEnter={() => onHover(criterion.fieldName, star)}
-              className="p-1 rounded-md hover:scale-110 transition-transform bg-transparent border-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1565C0]"
+              className="p-1 rounded-md hover:scale-110 transition-transform bg-transparent border-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#762F3D]"
             >
               <Star size={20} className={`${starColor} transition-colors`} />
             </button>
@@ -371,7 +371,7 @@ const Revisao = () => {
           text:
             response.data?.mensagem ||
             "A prática foi devolvida ao autor com suas sugestões construtivas.",
-          confirmButtonColor: "#1565C0",
+          confirmButtonColor: "#762F3D",
           confirmButtonText: "Voltar à fila",
         })
       }
@@ -388,7 +388,7 @@ const Revisao = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex justify-center items-center">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex justify-center items-center">
         <div className="animate-pulse text-slate-400 font-bold flex items-center gap-2">
           <Clock className="animate-spin" size={22} /> Carregando sala de revisão...
         </div>
@@ -408,27 +408,27 @@ const Revisao = () => {
   const melhoriaLen = avaliacao.pontosMelhoria.trim().length
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-6 lg:p-8 pb-20">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-6 lg:p-8 pb-20">
       <div className="max-w-[1440px] mx-auto">
         {/* Cabeçalho Superior */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 pb-5 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 pb-5 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
           <div className="flex flex-col gap-2">
             <button
               type="button"
               onClick={() => navigate("/dashboard/revisao")}
-              className="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-xs transition-colors bg-transparent border-none cursor-pointer w-fit p-0"
+              className="inline-flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-xs transition-colors bg-transparent border-none cursor-pointer w-fit p-0"
             >
               <ArrowLeft size={16} /> Voltar à Fila de Validação
             </button>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight m-0">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight m-0">
                 Sala de Revisão
               </h1>
               <span className="inline-flex items-center gap-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest border border-indigo-200 dark:border-indigo-800/50">
                 <Lock size={11} /> Duplo-Cego
               </span>
               {typeof producaoEmRevisao.aprovacoes_necessarias === "number" && (
-                <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-[11px] font-bold border border-slate-200 dark:border-slate-700">
+                <span className="inline-flex items-center gap-1 bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] px-2.5 py-1 rounded-md text-[11px] font-bold border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                   {producaoEmRevisao.total_aprovacoes || 0}/{producaoEmRevisao.aprovacoes_necessarias} aprovações
                 </span>
               )}
@@ -444,14 +444,14 @@ const Revisao = () => {
         </div>
 
         {/* Seletor Mobile (Material vs Avaliação) */}
-        <div className="flex lg:hidden gap-2 mb-5 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+        <div className="flex lg:hidden gap-2 mb-5 bg-[#FAF7F0] dark:bg-[#1B2A26] p-1.5 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25">
           <button
             type="button"
             onClick={() => setMobileTab("material")}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-extrabold transition-all border-none cursor-pointer ${
               mobileTab === "material"
-                ? "bg-[#1565C0] text-white shadow-sm"
-                : "bg-transparent text-slate-600 dark:text-slate-300"
+                ? "bg-[#762F3D] text-white shadow-sm"
+                : "bg-transparent text-[#485E57] dark:text-[#C9C4B6]"
             }`}
           >
             <FileText size={15} /> Material da Prática
@@ -461,8 +461,8 @@ const Revisao = () => {
             onClick={() => setMobileTab("avaliacao")}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-extrabold transition-all border-none cursor-pointer ${
               mobileTab === "avaliacao"
-                ? "bg-[#1565C0] text-white shadow-sm"
-                : "bg-transparent text-slate-600 dark:text-slate-300"
+                ? "bg-[#762F3D] text-white shadow-sm"
+                : "bg-transparent text-[#485E57] dark:text-[#C9C4B6]"
             }`}
           >
             <PenTool size={15} /> Avaliação ({scoreMetrics.filledCount}/6)
@@ -477,36 +477,36 @@ const Revisao = () => {
               mobileTab !== "material" ? "hidden lg:block" : ""
             }`}
           >
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-8">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-8">
               {/* Título e Metadados do Topo */}
-              <div className="border-b border-slate-100 dark:border-slate-800 pb-6 mb-6 flex flex-col sm:flex-row justify-between items-start gap-4">
+              <div className="border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-6 mb-6 flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap gap-2 mb-3">
-                    <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider">
+                    <span className="bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] px-2.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider">
                       {producaoEmRevisao.disciplina}
                     </span>
                     {producaoEmRevisao.nivel && (
-                      <span className="bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border border-blue-100 dark:border-blue-800/50">
+                      <span className="bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border border-[#C49A65]/35 dark:border-[#C49A65]/25">
                         {producaoEmRevisao.nivel}
                       </span>
                     )}
                     {producaoEmRevisao.categoria && (
-                      <span className="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-md text-[11px] font-bold border border-slate-200 dark:border-slate-700">
+                      <span className="bg-[#F3EFE5] dark:bg-[#141F1C]/70 text-[#485E57] dark:text-[#C9C4B6] px-2.5 py-1 rounded-md text-[11px] font-bold border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                         {producaoEmRevisao.categoria}
                       </span>
                     )}
                   </div>
 
-                  <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight mb-3 break-words">
+                  <h2 className="text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] leading-tight mb-3 break-words">
                     {producaoEmRevisao.titulo}
                   </h2>
 
                   <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-                    <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                      <Bot size={14} className="text-[#1565C0] dark:text-blue-400" />
+                    <span className="inline-flex items-center gap-1.5 text-[#485E57] dark:text-[#C9C4B6] bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 px-3 py-1.5 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25">
+                      <Bot size={14} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                       {producaoEmRevisao.modelo_ia || "IA não informada"}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-[#546862] dark:text-[#B6C2BC]">
                       <User size={14} /> Autor(a) Anônimo(a)
                     </span>
                     {producaoEmRevisao.data && (
@@ -524,7 +524,7 @@ const Revisao = () => {
                       <button
                         type="button"
                         onClick={handleDownload}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all shadow-sm border-none cursor-pointer"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all shadow-sm border-none cursor-pointer"
                       >
                         <Download size={15} /> Baixar Anexo
                       </button>
@@ -544,16 +544,16 @@ const Revisao = () => {
               </div>
 
               {/* Metadados Pedagógicos */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8 bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8 bg-[#F3EFE5] dark:bg-[#141F1C]/30 p-4 rounded-xl border border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 <div className="flex gap-2.5 items-start">
                   <div className="bg-white dark:bg-slate-800 p-2 rounded-lg shadow-sm shrink-0">
-                    <Wrench size={16} className="text-[#1565C0] dark:text-blue-400" />
+                    <Wrench size={16} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                   </div>
                   <div className="min-w-0">
                     <span className="block text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                       Metodologia
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 break-words">
+                    <span className="text-xs font-bold text-[#263C36] dark:text-[#F3EFE5] break-words">
                       {producaoEmRevisao.metodologia || "Não informada"}
                     </span>
                   </div>
@@ -561,13 +561,13 @@ const Revisao = () => {
 
                 <div className="flex gap-2.5 items-start">
                   <div className="bg-white dark:bg-slate-800 p-2 rounded-lg shadow-sm shrink-0">
-                    <Clock size={16} className="text-[#1565C0] dark:text-blue-400" />
+                    <Clock size={16} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                   </div>
                   <div className="min-w-0">
                     <span className="block text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                       Duração
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-bold text-[#263C36] dark:text-[#F3EFE5]">
                       {producaoEmRevisao.duracao || "Não informada"}
                     </span>
                   </div>
@@ -575,13 +575,13 @@ const Revisao = () => {
 
                 <div className="flex gap-2.5 items-start">
                   <div className="bg-white dark:bg-slate-800 p-2 rounded-lg shadow-sm shrink-0">
-                    <Package size={16} className="text-[#1565C0] dark:text-blue-400" />
+                    <Package size={16} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                   </div>
                   <div className="min-w-0">
                     <span className="block text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                       Recursos
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 break-words">
+                    <span className="text-xs font-bold text-[#263C36] dark:text-[#F3EFE5] break-words">
                       {Array.isArray(producaoEmRevisao.recursos) &&
                       producaoEmRevisao.recursos.length > 0
                         ? producaoEmRevisao.recursos.join(", ")
@@ -597,11 +597,11 @@ const Revisao = () => {
               {/* Blocos de Conteúdo */}
               <div className="space-y-7">
                 <section>
-                  <h3 className="flex items-center gap-2 text-base font-extrabold text-[#1565C0] dark:text-blue-400 mb-3">
+                  <h3 className="flex items-center gap-2 text-base font-extrabold text-[#762F3D] dark:text-[#D4AD7A] mb-3">
                     <BookOpen size={18} /> Alinhamento BNCC
                   </h3>
-                  <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-[#1565C0] dark:border-blue-500 p-4 rounded-r-xl">
-                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-sm m-0">
+                  <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-[#762F3D] dark:border-[#D4AD7A] p-4 rounded-r-xl">
+                    <p className="text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-wrap text-sm m-0">
                       {producaoEmRevisao.bncc || "Não informado."}
                     </p>
                   </div>
@@ -612,8 +612,8 @@ const Revisao = () => {
                     <h3 className="flex items-center gap-2 text-base font-extrabold text-indigo-600 dark:text-indigo-400 mb-3">
                       <Cpu size={18} /> BNCC Computação
                     </h3>
-                    <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-indigo-500 p-4 rounded-r-xl">
-                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-sm m-0">
+                    <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-indigo-500 p-4 rounded-r-xl">
+                      <p className="text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-wrap text-sm m-0">
                         {producaoEmRevisao.bncc_computacao}
                       </p>
                     </div>
@@ -621,10 +621,10 @@ const Revisao = () => {
                 )}
 
                 <section>
-                  <h3 className="flex items-center gap-2 text-base font-extrabold text-slate-700 dark:text-slate-300 mb-3">
+                  <h3 className="flex items-center gap-2 text-base font-extrabold text-[#3B514A] dark:text-[#D7D2C6] mb-3">
                     <Terminal size={18} /> Prompts na IA
                   </h3>
-                  <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-slate-400 p-4 rounded-r-xl font-mono text-xs md:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                  <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-slate-400 p-4 rounded-r-xl font-mono text-xs md:text-sm text-[#3B514A] dark:text-[#D7D2C6] whitespace-pre-wrap leading-relaxed">
                     {producaoEmRevisao.prompts_ia || "Nenhum prompt registrado."}
                   </div>
                 </section>
@@ -633,8 +633,8 @@ const Revisao = () => {
                   <h3 className="flex items-center gap-2 text-base font-extrabold text-amber-600 dark:text-amber-400 mb-3">
                     <Lightbulb size={18} /> Relato de Experiência
                   </h3>
-                  <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-amber-500 p-4 rounded-r-xl">
-                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-sm md:text-[15px] m-0">
+                  <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-l-4 border-amber-500 p-4 rounded-r-xl">
+                    <p className="text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed whitespace-pre-wrap text-sm md:text-[15px] m-0">
                       {producaoEmRevisao.experiencia ||
                         producaoEmRevisao.relato ||
                         "Não informado."}
@@ -656,7 +656,7 @@ const Revisao = () => {
 
               {/* Visão EXCLUSIVA do Administrador Master (controle mínimo de qualidade antes da avaliação) */}
               {hasAdminPreviousReviews && (
-                <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+                <div className="mt-8 pt-6 border-t border-[#C49A65]/35 dark:border-[#C49A65]/25">
                   <button
                     type="button"
                     onClick={() => setShowAdminHistory((v) => !v)}
@@ -697,7 +697,7 @@ const Revisao = () => {
                   setMobileTab("avaliacao")
                   window.scrollTo({ top: 0, behavior: "smooth" })
                 }}
-                className="w-full py-3.5 rounded-xl bg-[#1565C0] text-white font-extrabold text-sm shadow-md border-none cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl bg-[#762F3D] text-white font-extrabold text-sm shadow-md border-none cursor-pointer flex items-center justify-center gap-2"
               >
                 <PenTool size={16} /> Ir para a Rubrica de Avaliação
               </button>
@@ -710,15 +710,15 @@ const Revisao = () => {
               mobileTab !== "avaliacao" ? "hidden lg:block" : ""
             }`}
           >
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg shadow-[#1565C0]/5 border border-slate-200 dark:border-slate-800 p-5 md:p-6">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-lg shadow-[#762F3D]/5 border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-5 md:p-6">
               {/* Cabeçalho + Progresso + Média ao Vivo */}
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 m-0">
-                    <PenTool size={18} className="text-[#1565C0] dark:text-blue-400" />
+                  <h3 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2 m-0">
+                    <PenTool size={18} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                     Rubrica de Avaliação
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 m-0">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 m-0">
                     Avalie os 6 eixos (média ≥ 3,5 e sem nota 1 para aprovar).
                   </p>
                 </div>
@@ -749,20 +749,20 @@ const Revisao = () => {
 
               {/* Barra de progresso dos critérios */}
               <div className="mb-5">
-                <div className="flex justify-between items-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                <div className="flex justify-between items-center text-[11px] font-bold text-[#546862] dark:text-[#B6C2BC] mb-1.5">
                   <span>
                     {scoreMetrics.filledCount} de {CRITERIA_LIST.length} critérios avaliados
                   </span>
                   <span>{progressPct}%</span>
                 </div>
-                <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-[#EAE4D6] dark:bg-[#223530] rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       scoreMetrics.isComplete
                         ? scoreMetrics.canApprove
                           ? "bg-emerald-500"
                           : "bg-amber-500"
-                        : "bg-[#1565C0]"
+                        : "bg-[#762F3D]"
                     }`}
                     style={{ width: `${progressPct}%` }}
                   />
@@ -839,7 +839,7 @@ const Revisao = () => {
                         key={chip}
                         type="button"
                         onClick={() => appendChip("pontosFortes", chip)}
-                        className="text-[10px] font-semibold px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer"
+                        className="text-[10px] font-semibold px-2 py-1 rounded-md bg-[#FAF7F0] dark:bg-[#1B2A26] border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/30 transition-colors cursor-pointer"
                       >
                         + {chip}
                       </button>
@@ -847,7 +847,7 @@ const Revisao = () => {
                   </div>
                   <textarea
                     id="pontos-fortes"
-                    className="w-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/60 rounded-lg p-3 text-xs md:text-sm focus:border-emerald-500 outline-none transition-all dark:text-emerald-50 placeholder-slate-400 resize-y min-h-[82px]"
+                    className="w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-emerald-200 dark:border-emerald-800/60 rounded-lg p-3 text-xs md:text-sm focus:border-emerald-500 outline-none transition-all dark:text-emerald-50 placeholder-slate-400 resize-y min-h-[82px]"
                     placeholder="O que se destacou positivamente nesta prática? (Obrigatório para aprovar)"
                     value={avaliacao.pontosFortes}
                     onChange={(e) =>
@@ -880,7 +880,7 @@ const Revisao = () => {
                         key={chip}
                         type="button"
                         onClick={() => appendChip("pontosMelhoria", chip)}
-                        className="text-[10px] font-semibold px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-900/30 transition-colors cursor-pointer"
+                        className="text-[10px] font-semibold px-2 py-1 rounded-md bg-[#FAF7F0] dark:bg-[#1B2A26] border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-900/30 transition-colors cursor-pointer"
                       >
                         + {chip}
                       </button>
@@ -888,7 +888,7 @@ const Revisao = () => {
                   </div>
                   <textarea
                     id="pontos-melhoria"
-                    className="w-full bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 rounded-lg p-3 text-xs md:text-sm focus:border-amber-500 outline-none transition-all dark:text-slate-100 placeholder-slate-400 resize-y min-h-[82px]"
+                    className="w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-amber-200 dark:border-amber-800/60 rounded-lg p-3 text-xs md:text-sm focus:border-amber-500 outline-none transition-all dark:text-slate-100 placeholder-slate-400 resize-y min-h-[82px]"
                     placeholder="O que pode ser aprimorado antes ou depois da publicação? (Obrigatório para solicitar ajustes)"
                     value={avaliacao.pontosMelhoria}
                     onChange={(e) =>
@@ -899,12 +899,12 @@ const Revisao = () => {
               </div>
 
               {/* Botões de Decisão */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 {!scoreMetrics.isComplete ? (
                   <button
                     type="button"
                     disabled
-                    className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs md:text-sm text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#EAE4D6] dark:bg-[#223530] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl font-bold text-xs md:text-sm text-slate-400 dark:text-slate-500 cursor-not-allowed"
                   >
                     <Lock size={16} /> Avalie os {scoreMetrics.remaining} critério(s) restante(s) para liberar a decisão
                   </button>
@@ -929,7 +929,7 @@ const Revisao = () => {
                       className={`flex-1 flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-extrabold text-xs md:text-sm transition-all border-none ${
                         scoreMetrics.canApprove
                           ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 cursor-pointer"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                          : "bg-[#EAE4D6] dark:bg-[#223530] text-slate-400 dark:text-slate-500 cursor-not-allowed"
                       }`}
                     >
                       <CheckCircle2 size={17} /> Aprovar Prática

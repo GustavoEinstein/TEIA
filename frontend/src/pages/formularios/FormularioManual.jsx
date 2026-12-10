@@ -146,7 +146,7 @@ const FormularioManual = () => {
           showCancelButton: true,
           confirmButtonText: "Sim",
           cancelButtonText: "Não",
-          confirmButtonColor: "#1565C0",
+          confirmButtonColor: "#762F3D",
         }).then((result) => {
           if (result.isConfirmed) {
             try {
@@ -295,7 +295,7 @@ const FormularioManual = () => {
       await Swal.fire({
         icon: "success",
         title: isDraft ? "Rascunho Salvo!" : "Prática Enviada!",
-        confirmButtonColor: "#1565C0",
+        confirmButtonColor: "#762F3D",
       })
       navigate("/dashboard/minhas-producoes")
     } catch (error) {
@@ -312,48 +312,48 @@ const FormularioManual = () => {
   }
 
   const inputClass =
-    "w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:border-[#1565C0] dark:focus:border-blue-500 outline-none transition-all dark:text-white placeholder-slate-400"
+    "w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-lg px-4 py-3 text-sm focus:border-[#762F3D] dark:focus:border-[#D4AD7A] outline-none transition-all dark:text-white placeholder-slate-400"
   const labelClass =
-    "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 mt-4"
+    "block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-2 mt-4"
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-20">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-20">
       <div className="max-w-[1300px] mx-auto">
         {/* Cabeçalho */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <button
             onClick={() => navigate("/dashboard/catalogar")}
-            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
+            className="flex items-center gap-2 text-[#4C625B] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
           >
             <ArrowLeft size={16} /> Voltar
           </button>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight m-0">
+          <h1 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight m-0">
             Detalhes da Prática
           </h1>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-10">
           {/* BANNER RELEITURA */}
           {baseDataInfo && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 p-5 rounded-lg mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 p-5 rounded-lg mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="bg-white dark:bg-slate-800 p-3 rounded-full shrink-0 shadow-sm">
                 <GitMerge
                   size={24}
-                  className="text-[#1565C0] dark:text-blue-400"
+                  className="text-[#762F3D] dark:text-[#D4AD7A]"
                 />
               </div>
               <div className="flex-1">
-                <p className="text-xs font-bold text-[#1565C0] dark:text-blue-400 uppercase mb-1">
+                <p className="text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] uppercase mb-1">
                   Modo Releitura Ativo
                 </p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 m-0">
+                <p className="text-sm text-[#3B514A] dark:text-[#D7D2C6] m-0">
                   Você está criando uma adaptação baseada na prática:{" "}
                   <br className="sm:hidden" />
                   <a
                     href={`/dashboard/producao/${baseDataInfo.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-bold text-[#1565C0] dark:text-blue-400 hover:underline inline-flex items-center gap-1 mt-1"
+                    className="font-bold text-[#762F3D] dark:text-[#D4AD7A] hover:underline inline-flex items-center gap-1 mt-1"
                   >
                     "{baseDataInfo.titulo}" <LinkIcon size={12} />
                   </a>
@@ -375,7 +375,7 @@ const FormularioManual = () => {
                 <p className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase mb-1">
                   Preenchimento Assistido por IA
                 </p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 m-0">
+                <p className="text-sm text-[#3B514A] dark:text-[#D7D2C6] m-0">
                   Os campos foram pré-preenchidos automaticamente a partir do
                   seu rascunho. Revise as informações antes de finalizar o
                   envio.
@@ -425,7 +425,7 @@ const FormularioManual = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* --- ESQUERDA (Ficha Técnica) --- */}
             <div className="lg:col-span-4 flex flex-col">
-              <h3 className="text-[15px] font-bold text-[#1565C0] dark:text-blue-400 flex items-center gap-2 mb-4 uppercase tracking-wide">
+              <h3 className="text-[15px] font-bold text-[#762F3D] dark:text-[#D4AD7A] flex items-center gap-2 mb-4 uppercase tracking-wide">
                 <FileText size={18} /> Ficha Técnica
               </h3>
 
@@ -446,7 +446,7 @@ const FormularioManual = () => {
                   type="text"
                   value={formData.disciplina}
                   readOnly
-                  className={`${inputClass} pl-10 bg-slate-50 dark:bg-slate-800/50 cursor-not-allowed text-slate-500`}
+                  className={`${inputClass} pl-10 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 cursor-not-allowed text-slate-500`}
                 />
               </div>
 
@@ -455,7 +455,7 @@ const FormularioManual = () => {
                 name="nivel"
                 value={formData.nivel}
                 onChange={handleChange}
-                className={`${inputClass} appearance-none cursor-pointer bg-white dark:bg-slate-900`}
+                className={`${inputClass} appearance-none cursor-pointer bg-[#FAF7F0] dark:bg-[#1B2A26]`}
               >
                 <option value="">Selecione...</option>
                 <option value="Fundamental 1">Fundamental 1</option>
@@ -471,7 +471,7 @@ const FormularioManual = () => {
                 name="categoria"
                 value={formData.categoria}
                 onChange={handleChange}
-                className={`${inputClass} appearance-none cursor-pointer bg-white dark:bg-slate-900`}
+                className={`${inputClass} appearance-none cursor-pointer bg-[#FAF7F0] dark:bg-[#1B2A26]`}
               >
                 <option value="">Selecione a categoria</option>
                 <optgroup label="Planejamento">
@@ -542,15 +542,15 @@ const FormularioManual = () => {
                 >
                   {formData.arquivo ? (
                     <>
-                      <CheckCircle2 size={24} className="text-[#1565C0] mb-2" />
-                      <span className="text-sm font-bold text-[#1565C0]">
+                      <CheckCircle2 size={24} className="text-[#762F3D] mb-2" />
+                      <span className="text-sm font-bold text-[#762F3D]">
                         {formData.arquivo.name}
                       </span>
                     </>
                   ) : (
                     <>
-                      <UploadCloud size={24} className="text-[#1565C0] mb-2" />
-                      <span className="text-sm font-bold text-[#1565C0]">
+                      <UploadCloud size={24} className="text-[#762F3D] mb-2" />
+                      <span className="text-sm font-bold text-[#762F3D]">
                         Carregar Arquivo
                       </span>
                     </>
@@ -578,7 +578,7 @@ const FormularioManual = () => {
 
             {/* --- DIREITA (Pedagógico) --- */}
             <div className="lg:col-span-8 flex flex-col">
-              <h3 className="text-[15px] font-bold text-[#1565C0] dark:text-blue-400 flex items-center gap-2 mb-4 uppercase tracking-wide">
+              <h3 className="text-[15px] font-bold text-[#762F3D] dark:text-[#D4AD7A] flex items-center gap-2 mb-4 uppercase tracking-wide">
                 <BookOpen size={18} /> Detalhamento Pedagógico
               </h3>
 
@@ -601,7 +601,7 @@ const FormularioManual = () => {
               {!isProfessorComputacao && (
                 <div
                   onClick={handleToggleComp}
-                  className="flex items-center gap-3 p-4 rounded-lg cursor-pointer bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 mt-4 mb-2 hover:border-slate-300 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-lg cursor-pointer bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 mt-4 mb-2 hover:border-slate-300 transition-colors"
                 >
                   <input
                     type="checkbox"
@@ -609,7 +609,7 @@ const FormularioManual = () => {
                     readOnly
                     className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="font-bold text-sm text-slate-700 dark:text-slate-300">
+                  <span className="font-bold text-sm text-[#3B514A] dark:text-[#D7D2C6]">
                     Esta prática possui interdisciplinaridade com Computação?
                   </span>
                 </div>
@@ -669,7 +669,7 @@ const FormularioManual = () => {
                       key={res}
                       type="button"
                       onClick={() => toggleRecurso(res)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${isSelected ? "bg-white text-slate-800 border-slate-800 dark:bg-slate-800 dark:text-white dark:border-slate-500" : "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700 hover:bg-slate-50"}`}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${isSelected ? "bg-white text-slate-800 border-slate-800 dark:bg-slate-800 dark:text-white dark:border-slate-500" : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-slate-500 border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:bg-slate-50"}`}
                     >
                       {res}
                     </button>
@@ -702,7 +702,7 @@ const FormularioManual = () => {
                     .map((res, i) => (
                       <span
                         key={i}
-                        className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold flex items-center gap-2 border border-slate-200 dark:border-slate-700"
+                        className="px-3 py-1 bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] rounded-full text-xs font-semibold flex items-center gap-2 border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                       >
                         {res}{" "}
                         <button
@@ -743,12 +743,12 @@ const FormularioManual = () => {
               />
 
               {/* AUTORIA BUTTON */}
-              <div className="mt-6 flex flex-col md:flex-row items-center justify-between bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 rounded-lg gap-4">
+              <div className="mt-6 flex flex-col md:flex-row items-center justify-between bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 p-4 rounded-lg gap-4">
                 <div>
-                  <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200 m-0">
+                  <h4 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] m-0">
                     Créditos de Autoria
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC] m-0">
                     Sua produção é enviada anonimamente para revisão duplo-cego.
                     Você deseja assinar a obra publicamente após aprovação?
                   </p>
@@ -758,8 +758,8 @@ const FormularioManual = () => {
                   onClick={handleToggleAutoria}
                   className={`shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all ${
                     !formData.anonimo
-                      ? "bg-[#1565C0]/10 text-[#1565C0] border-[#1565C0]/30"
-                      : "bg-white dark:bg-slate-900 text-slate-500 border-slate-300 dark:border-slate-700"
+                      ? "bg-[#762F3D]/10 text-[#762F3D] border-[#762F3D]/30"
+                      : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-slate-500 border-[#C49A65]/50 dark:border-[#C49A65]/30"
                   }`}
                 >
                   {!formData.anonimo ? (
@@ -777,7 +777,7 @@ const FormularioManual = () => {
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleSubmit(true)}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-70"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-bold text-[#3B514A] dark:text-[#D7D2C6] bg-white dark:bg-slate-800 border border-[#C49A65]/50 dark:border-[#C49A65]/30 hover:bg-slate-50 transition-colors disabled:opacity-70"
                 >
                   <Save size={16} />{" "}
                   {submittingMode === "draft"
@@ -788,7 +788,7 @@ const FormularioManual = () => {
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleSubmit(false)}
-                  className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-bold text-white bg-[#1565C0] hover:bg-blue-700 transition-colors border-none cursor-pointer disabled:opacity-70"
+                  className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-bold text-white bg-[#762F3D] hover:bg-[#5E232F] transition-colors border-none cursor-pointer disabled:opacity-70"
                 >
                   <Send size={16} />{" "}
                   {submittingMode === "submit"
@@ -810,20 +810,20 @@ const FormularioManual = () => {
                 />
               </div>
               <div className="text-center sm:text-left">
-                <h4 className="text-lg md:text-xl font-black text-slate-900 dark:text-white mb-2 m-0 tracking-tight">
+                <h4 className="text-lg md:text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2 m-0 tracking-tight">
                   Sua prática é um Plano de Aula?
                 </h4>
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed m-0 max-w-3xl">
+                <p className="text-sm text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed m-0 max-w-3xl">
                   Que incrível! ✨ Não se preocupe com formatações complexas
                   agora, apenas concentre-se em relatar a sua experiência com a
                   turma. Assim que você{" "}
-                  <strong className="text-slate-900 dark:text-white font-extrabold">
+                  <strong className="text-[#263C36] dark:text-[#F3EFE5] font-extrabold">
                     Enviar Prática
                   </strong>
                   , o T.E.I.A. vai disponibilizar magicamente um botão especial
                   lá nos detalhes da sua prática (na aba "Minhas Produções")
                   para gerar e baixar na hora o seu documento em{" "}
-                  <strong className="text-slate-900 dark:text-white font-extrabold">
+                  <strong className="text-[#263C36] dark:text-[#F3EFE5] font-extrabold">
                     PDF no padrão oficial (IFB / MEC)
                   </strong>
                   !

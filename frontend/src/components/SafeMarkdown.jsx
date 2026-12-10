@@ -29,12 +29,12 @@ const SafeMarkdown = ({ children, mode = 'user', className = '' }) => {
           a: (props) => {
             if (mode === 'user') {
               // Para usuário: renderiza link como texto simples ou span seguro
-              return <span className="text-slate-500 dark:text-slate-400 underline">{props.children}</span>;
+              return <span className="text-[#546862] dark:text-[#B6C2BC] underline">{props.children}</span>;
             }
             // Para IA: permite links mas valida href
             const href = props.href;
             if (!href || !href.startsWith('http')) {
-              return <span className="text-slate-500 dark:text-slate-400 underline">{props.children}</span>;
+              return <span className="text-[#546862] dark:text-[#B6C2BC] underline">{props.children}</span>;
             }
             return (
               <a
@@ -42,7 +42,7 @@ const SafeMarkdown = ({ children, mode = 'user', className = '' }) => {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#1565C0] dark:text-blue-400 hover:underline"
+                className="text-[#762F3D] dark:text-[#D4AD7A] hover:underline"
               />
             );
           },
@@ -50,8 +50,8 @@ const SafeMarkdown = ({ children, mode = 'user', className = '' }) => {
             // Bloquear imagens completamente para prevenir tracking pixels
             return <span className="text-slate-400 dark:text-slate-500 text-xs">[imagem bloqueada]</span>;
           },
-          code: (props) => <code className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-sm font-mono">{props.children}</code>,
-          pre: (props) => <pre className="bg-slate-100 dark:bg-slate-800 p-3 rounded overflow-x-auto"><code>{props.children}</code></pre>,
+          code: (props) => <code className="bg-[#F3EFE5] dark:bg-[#223530] px-1.5 py-0.5 rounded text-sm font-mono">{props.children}</code>,
+          pre: (props) => <pre className="bg-[#F3EFE5] dark:bg-[#223530] p-3 rounded overflow-x-auto"><code>{props.children}</code></pre>,
         }}
       >
         {sanitizedContent}

@@ -24,14 +24,14 @@ const ParecerTecnico = ({ producao }) => {
   const avaliacoes = producao.avaliacoes_detalhadas
 
   return (
-    <div className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-8">
+    <div className="mt-10 border-t border-[#C49A65]/35 dark:border-[#C49A65]/25 pt-8">
       <div className="flex items-center gap-3 mb-6">
-        <BarChart3 size={24} className="text-[#1565C0] dark:text-blue-400" />
+        <BarChart3 size={24} className="text-[#762F3D] dark:text-[#D4AD7A]" />
         <div>
-          <h3 className="text-xl font-extrabold text-slate-800 dark:text-white m-0">
+          <h3 className="text-xl font-extrabold text-[#263C36] dark:text-[#F3EFE5] m-0">
             Histórico de Revisão
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 m-0">
+          <p className="text-sm text-[#546862] dark:text-[#B6C2BC] m-0">
             Detalhamento dos avaliadores sobre esta prática.
           </p>
         </div>
@@ -52,7 +52,7 @@ const ReviewCard = ({ avaliacao }) => {
 
   return (
     <div
-      className={`rounded-xl border overflow-hidden bg-white dark:bg-slate-900 ${
+      className={`rounded-xl border overflow-hidden bg-[#FAF7F0] dark:bg-[#1B2A26] ${
         isAprovado
           ? "border-emerald-200 dark:border-emerald-800/50"
           : "border-red-200 dark:border-red-800/50"
@@ -131,7 +131,7 @@ const ReviewCard = ({ avaliacao }) => {
           )}
           {!pontos_fortes && !pontos_melhoria && avaliacao.feedback_texto && (
             <div className="bg-slate-50 dark:bg-slate-800/50 border-l-4 border-slate-400 p-4 rounded-r-lg">
-              <p className="text-sm text-slate-600 dark:text-slate-300 m-0 whitespace-pre-line">
+              <p className="text-sm text-[#485E57] dark:text-[#C9C4B6] m-0 whitespace-pre-line">
                 {avaliacao.feedback_texto}
               </p>
             </div>
@@ -143,8 +143,8 @@ const ReviewCard = ({ avaliacao }) => {
 }
 
 const ScoreItem = ({ label, valor }) => (
-  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-    <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25">
+    <span className="text-xs font-bold text-[#485E57] dark:text-[#C9C4B6]">
       {label}
     </span>
     <div className="flex items-center gap-2">

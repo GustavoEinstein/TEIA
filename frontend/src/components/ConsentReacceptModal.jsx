@@ -100,73 +100,73 @@ export default function ConsentReacceptModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[9998] flex items-center justify-center bg-[#141F1C]/75 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reaccept-modal-title"
     >
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
-        <div className="bg-gradient-to-r from-[#1565C0] to-indigo-600 p-5 text-white flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <ShieldCheck size={22} />
+      <div className="w-full max-w-lg bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 rounded-2xl shadow-2xl overflow-hidden animate-fade-in text-[#263C36] dark:text-[#F3EFE5]">
+        <div className="bg-[#263C36] p-5 text-[#F3EFE5] border-b border-[#C49A65]/35 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#FAF7F0]/12 border border-[#C49A65]/50 flex items-center justify-center shrink-0">
+            <ShieldCheck size={20} className="text-[#C49A65]" />
           </div>
           <div>
-            <h3 id="reaccept-modal-title" className="text-lg font-black leading-tight">
+            <h3 id="reaccept-modal-title" className="font-editorial text-lg font-medium leading-tight">
               Atualizamos nossos termos e privacidade
             </h3>
-            <p className="text-xs text-blue-100 mt-0.5">
-              Para continuar usando o T.E.I.A, revise e confirme a nova versão (LGPD Art. 8º).
+            <p className="text-xs text-[#D7D2C6] mt-0.5">
+              Para continuar usando o T.E.I.A., revise e confirme a nova versão (LGPD Art. 8º).
             </p>
           </div>
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+          <div className="space-y-2 text-sm text-[#3F544D] dark:text-[#D7D2C6]">
             {pendingUpdate.needsTerms && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <span className="font-bold flex items-center gap-2">
-                  <FileText size={16} className="text-[#1565C0]" /> Termos de Uso v
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40">
+                <span className="font-semibold flex items-center gap-2 text-[#263C36] dark:text-[#F3EFE5]">
+                  <FileText size={16} className="text-[#762F3D] dark:text-[#D4AD7A]" /> Termos de Uso v
                   {pendingUpdate.current_terms_version}
                 </span>
                 <Link
                   to="/termos"
-                  className="text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline"
+                  className="text-xs font-semibold text-[#762F3D] dark:text-[#D4AD7A] underline underline-offset-4 decoration-[#C49A65]"
                 >
                   Ler documento →
                 </Link>
               </div>
             )}
             {pendingUpdate.needsPrivacy && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <span className="font-bold flex items-center gap-2">
-                  <ShieldCheck size={16} className="text-emerald-600" /> Política de Privacidade v
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40">
+                <span className="font-semibold flex items-center gap-2 text-[#263C36] dark:text-[#F3EFE5]">
+                  <ShieldCheck size={16} className="text-[#263C36] dark:text-[#D4AD7A]" /> Política de Privacidade v
                   {pendingUpdate.current_privacy_version}
                 </span>
                 <Link
                   to="/privacidade"
-                  className="text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline"
+                  className="text-xs font-semibold text-[#762F3D] dark:text-[#D4AD7A] underline underline-offset-4 decoration-[#C49A65]"
                 >
                   Ler documento →
                 </Link>
               </div>
             )}
-            <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
+            <p className="text-xs text-[#546862] dark:text-[#B6C2BC] pt-1">
               Você também pode consultar nossa{" "}
-              <Link to="/retencao" className="text-[#1565C0] dark:text-blue-400 underline font-semibold">
+              <Link to="/retencao" className="text-[#762F3D] dark:text-[#D4AD7A] underline decoration-[#C49A65] font-semibold">
                 Política de Retenção de Dados
               </Link>{" "}
               a qualquer momento.
             </p>
           </div>
 
-          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 cursor-pointer">
+          <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/80 border border-[#C49A65]/40 cursor-pointer">
             <input
               type="checkbox"
               checked={acceptedCheck}
               onChange={(e) => setAcceptedCheck(e.target.checked)}
-              className="mt-1 accent-[#1565C0]"
+              className="mt-1 accent-[#762F3D]"
             />
-            <span className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            <span className="text-xs text-[#3F544D] dark:text-[#D7D2C6] leading-relaxed">
               Declaro que li e concordo com os documentos atualizados acima, de forma livre, informada e inequívoca.
             </span>
           </label>
@@ -175,7 +175,7 @@ export default function ConsentReacceptModal() {
             type="button"
             onClick={handleConfirm}
             disabled={!acceptedCheck || saving}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold bg-[#1565C0] hover:bg-blue-700 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-none cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full text-sm font-medium bg-[#762F3D] hover:bg-[#5E232F] text-[#F3EFE5] transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-none cursor-pointer"
           >
             {saving ? (
               <>

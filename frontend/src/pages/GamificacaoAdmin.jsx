@@ -357,9 +357,9 @@ export default function GamificacaoAdmin() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center gap-3">
         <Loader2 className="animate-spin text-amber-500" size={32} />
-        <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">
+        <p className="text-[#546862] dark:text-[#B6C2BC] font-bold text-sm">
           Carregando Estúdio de Gamificação...
         </p>
       </div>
@@ -367,12 +367,12 @@ export default function GamificacaoAdmin() {
   }
 
   const inputClass =
-    "w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-[#1565C0] outline-none transition-all dark:text-white placeholder-slate-400"
+    "w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3.5 py-2.5 text-sm focus:border-[#762F3D] outline-none transition-all dark:text-white placeholder-slate-400"
   const labelClass =
-    "block text-[11px] font-black text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wider"
+    "block text-[11px] font-black text-[#485E57] dark:text-[#C9C4B6] mb-1.5 uppercase tracking-wider"
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F7FE] dark:bg-slate-950 p-4 md:p-8 pb-20 transition-colors duration-200">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-20 transition-colors duration-200">
       <div className="max-w-[1320px] mx-auto">
         {/* Cabeçalho */}
         <header className="mb-7">
@@ -380,7 +380,7 @@ export default function GamificacaoAdmin() {
             <button
               type="button"
               onClick={() => navigate("/dashboard/central-admin")}
-              className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-[#1565C0] font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2 rounded-xl cursor-pointer"
+              className="inline-flex items-center gap-2 text-[#485E57] dark:text-[#C9C4B6] hover:text-[#762F3D] font-bold text-sm bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 px-3.5 py-2 rounded-xl cursor-pointer"
             >
               <ArrowLeft size={16} /> Voltar à Central
             </button>
@@ -399,10 +399,10 @@ export default function GamificacaoAdmin() {
               <Trophy size={28} className="text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight m-0">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight m-0">
                 Estúdio de Medalhas &amp; Gamificação
               </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-0">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0">
                 Crie medalhas 3D personalizadas, reconheça docentes e acompanhe o extrato de XP da rede.
               </p>
             </div>
@@ -411,7 +411,7 @@ export default function GamificacaoAdmin() {
 
         {/* KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-xs flex items-center gap-4">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-5 rounded-2xl shadow-xs flex items-center gap-4">
             <div className="bg-amber-50 dark:bg-amber-900/30 p-3 rounded-xl text-amber-500">
               <Trophy size={22} />
             </div>
@@ -419,27 +419,27 @@ export default function GamificacaoAdmin() {
               <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest m-0">
                 Medalhas Criadas
               </p>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white m-0">
+              <h3 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] m-0">
                 {dados.conquistas_disponiveis.length}
               </h3>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-xs flex items-center gap-4">
-            <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-xl text-[#1565C0] dark:text-blue-400">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-5 rounded-2xl shadow-xs flex items-center gap-4">
+            <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-xl text-[#762F3D] dark:text-[#D4AD7A]">
               <Award size={22} />
             </div>
             <div>
               <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest m-0">
                 Medalhas Concedidas
               </p>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white m-0">
+              <h3 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] m-0">
                 {dados.total_medalhas_concedidas ?? 0}
               </h3>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-xs flex items-center gap-4">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-5 rounded-2xl shadow-xs flex items-center gap-4">
             <div className="bg-emerald-50 dark:bg-emerald-900/30 p-3 rounded-xl text-emerald-600 dark:text-emerald-400">
               <TrendingUp size={22} />
             </div>
@@ -447,7 +447,7 @@ export default function GamificacaoAdmin() {
               <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest m-0">
                 Movimentações de XP
               </p>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white m-0">
+              <h3 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] m-0">
                 {dados.auditoria_xp.length}
               </h3>
             </div>
@@ -469,13 +469,13 @@ export default function GamificacaoAdmin() {
           const isManual = catData.modo === "manual"
 
           return (
-            <section className="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 mb-7">
-              <div className="flex flex-wrap items-start justify-between gap-4 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <section className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-xs border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 mb-7">
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-5 pb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 <div>
-                  <h2 className="text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+                  <h2 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
                     <Crown size={19} className="text-amber-500" /> Gerenciar Ranking (Hall da Fama)
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-0">
                     Remova pessoas do pódio, troque posições por outros docentes ou restaure o modo automático a qualquer momento.
                   </p>
                 </div>
@@ -496,7 +496,7 @@ export default function GamificacaoAdmin() {
                       type="button"
                       disabled={rankingBusy}
                       onClick={handleResetRanking}
-                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#3B514A] dark:text-[#EAE4D6] bg-[#EAE4D6] dark:bg-[#223530] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] px-3 py-1.5 rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer disabled:opacity-50"
                     >
                       <RotateCcw size={13} /> Voltar ao Automático
                     </button>
@@ -522,8 +522,8 @@ export default function GamificacaoAdmin() {
                       }}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-all border ${
                         active
-                          ? "bg-[#1565C0] text-white border-[#1565C0] shadow-xs"
-                          : "bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#1565C0]/50"
+                          ? "bg-[#762F3D] text-white border-[#762F3D] shadow-xs"
+                          : "bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:border-[#762F3D]/50"
                       }`}
                     >
                       <Icon size={14} />
@@ -542,7 +542,7 @@ export default function GamificacaoAdmin() {
               {/* Lista atual do Top 10 */}
               {itensAtuais.length === 0 ? (
                 <div className="text-center py-8 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl mb-4">
-                  <p className="text-sm font-bold text-slate-500 dark:text-slate-400 m-0">
+                  <p className="text-sm font-bold text-[#546862] dark:text-[#B6C2BC] m-0">
                     Nenhum docente listado nesta aba no momento. Adicione alguém abaixo ou restaure o modo automático.
                   </p>
                 </div>
@@ -562,7 +562,7 @@ export default function GamificacaoAdmin() {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-3.5 transition-all"
+                        className="rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-3.5 transition-all"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -573,7 +573,7 @@ export default function GamificacaoAdmin() {
                             </span>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-black text-sm text-slate-900 dark:text-white truncate">
+                                <span className="font-black text-sm text-[#263C36] dark:text-[#F3EFE5] truncate">
                                   {item.nome}
                                 </span>
                                 {item.is_superuser && (
@@ -581,11 +581,11 @@ export default function GamificacaoAdmin() {
                                     Admin
                                   </span>
                                 )}
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-blue-50 dark:bg-blue-900/30 text-[#762F3D] dark:text-blue-300">
                                   {item.score} {tabMeta.unit}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0 truncate">
+                              <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] m-0 truncate">
                                 {item.disciplina}
                                 {item.escola ? ` • ${item.escola}` : ""} • @{item.username}
                               </p>
@@ -600,7 +600,7 @@ export default function GamificacaoAdmin() {
                               onClick={() =>
                                 runRankingAction({ acao: "mover", user_id: item.id, direcao: "up" })
                               }
-                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-[#1565C0] disabled:opacity-35 disabled:cursor-not-allowed"
+                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-[#485E57] dark:text-[#C9C4B6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:text-[#762F3D] disabled:opacity-35 disabled:cursor-not-allowed"
                             >
                               <ArrowUp size={14} />
                             </button>
@@ -611,7 +611,7 @@ export default function GamificacaoAdmin() {
                               onClick={() =>
                                 runRankingAction({ acao: "mover", user_id: item.id, direcao: "down" })
                               }
-                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-[#1565C0] disabled:opacity-35 disabled:cursor-not-allowed"
+                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-[#485E57] dark:text-[#C9C4B6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:text-[#762F3D] disabled:opacity-35 disabled:cursor-not-allowed"
                             >
                               <ArrowDown size={14} />
                             </button>
@@ -624,8 +624,8 @@ export default function GamificacaoAdmin() {
                               }}
                               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition-all ${
                                 isSwapping
-                                  ? "bg-[#1565C0] text-white border-[#1565C0]"
-                                  : "bg-white dark:bg-slate-800 text-[#1565C0] dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50"
+                                  ? "bg-[#762F3D] text-white border-[#762F3D]"
+                                  : "bg-white dark:bg-slate-800 text-[#762F3D] dark:text-[#D4AD7A] border-blue-200 dark:border-blue-800 hover:bg-blue-50"
                               }`}
                             >
                               <ArrowLeftRight size={13} /> Trocar
@@ -644,7 +644,7 @@ export default function GamificacaoAdmin() {
                               disabled={rankingBusy}
                               title="Ocultar de todas as 4 abas do Ranking"
                               onClick={() => handleRemoveFromRanking(item, true)}
-                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-red-600 hover:border-red-300"
+                              className="p-2 rounded-lg bg-white dark:bg-slate-800 text-[#546862] dark:text-[#B6C2BC] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:text-red-600 hover:border-red-300"
                             >
                               <EyeOff size={14} />
                             </button>
@@ -653,7 +653,7 @@ export default function GamificacaoAdmin() {
 
                         {/* Painel inline de troca de docente */}
                         {isSwapping && (
-                          <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2">
+                          <div className="mt-3 pt-3 border-t border-[#C49A65]/40 dark:border-[#C49A65]/25 flex flex-wrap items-center gap-2">
                             <select
                               value={swapNewUserId}
                               onChange={(e) => setSwapNewUserId(e.target.value)}
@@ -675,7 +675,7 @@ export default function GamificacaoAdmin() {
                               type="button"
                               disabled={rankingBusy || !swapNewUserId}
                               onClick={() => handleConfirmSwap(item.id)}
-                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-xs font-extrabold border-none cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-extrabold border-none cursor-pointer disabled:opacity-50"
                             >
                               <Save size={14} /> Confirmar Troca
                             </button>
@@ -685,7 +685,7 @@ export default function GamificacaoAdmin() {
                                 setSwapTargetId(null)
                                 setSwapNewUserId("")
                               }}
-                              className="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border-none cursor-pointer"
+                              className="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-[#3B514A] dark:text-[#EAE4D6] text-xs font-bold border-none cursor-pointer"
                             >
                               Cancelar
                             </button>
@@ -727,15 +727,15 @@ export default function GamificacaoAdmin() {
 
               {/* Docentes removidos / ocultos (com restauração em 1 clique) */}
               {ocultosAtuais.length > 0 && (
-                <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                  <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5 mt-0">
+                <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-[#C49A65]/40 dark:border-[#C49A65]/25">
+                  <p className="text-[11px] font-black text-[#546862] dark:text-[#B6C2BC] uppercase tracking-wider mb-2.5 flex items-center gap-1.5 mt-0">
                     <EyeOff size={13} /> Ocultos desta aba ({ocultosAtuais.length})
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {ocultosAtuais.map((oc) => (
                       <span
                         key={oc.id}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6]"
                       >
                         <span>{oc.nome}</span>
                         <button
@@ -748,7 +748,7 @@ export default function GamificacaoAdmin() {
                               todas_categorias: false,
                             })
                           }
-                          className="text-[11px] font-black text-[#1565C0] dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer p-0"
+                          className="text-[11px] font-black text-[#762F3D] dark:text-[#D4AD7A] hover:underline bg-transparent border-none cursor-pointer p-0"
                         >
                           Restaurar
                         </button>
@@ -762,20 +762,20 @@ export default function GamificacaoAdmin() {
         })()}
 
         {/* VITRINE DE MEDALHAS ATIVAS */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 mb-7">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <section className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-xs border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 mb-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
             <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+              <h2 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
                 <Sparkles size={19} className="text-amber-500" /> Vitrine de Medalhas 3D
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-0">
                 Exatamente como aparecem no perfil dos docentes conquistadores.
               </p>
             </div>
             <button
               type="button"
               onClick={openCreateStudio}
-              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1565C0] dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-3.5 py-2 rounded-xl border border-blue-200 dark:border-blue-800 cursor-pointer hover:bg-blue-100"
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#762F3D] dark:text-[#D4AD7A] bg-blue-50 dark:bg-blue-900/30 px-3.5 py-2 rounded-xl border border-blue-200 dark:border-blue-800 cursor-pointer hover:bg-blue-100"
             >
               <Plus size={14} /> Nova Medalha
             </button>
@@ -789,7 +789,7 @@ export default function GamificacaoAdmin() {
               <button
                 type="button"
                 onClick={openCreateStudio}
-                className="px-4 py-2 rounded-xl bg-[#1565C0] text-white text-xs font-bold border-none cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#762F3D] text-white text-xs font-bold border-none cursor-pointer"
               >
                 Criar primeira medalha
               </button>
@@ -799,12 +799,12 @@ export default function GamificacaoAdmin() {
               {dados.conquistas_disponiveis.map((c) => (
                 <div
                   key={c.id}
-                  className="group flex items-start gap-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-700 transition-all"
+                  className="group flex items-start gap-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-amber-300 dark:hover:border-amber-700 transition-all"
                 >
                   <BadgeEmblem icone={c.icone} size={58} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-black text-slate-900 dark:text-white text-sm leading-snug m-0 truncate">
+                      <h3 className="font-black text-[#263C36] dark:text-[#F3EFE5] text-sm leading-snug m-0 truncate">
                         {c.nome}
                       </h3>
                       <div className="flex items-center gap-1 shrink-0">
@@ -812,7 +812,7 @@ export default function GamificacaoAdmin() {
                           type="button"
                           title="Editar medalha"
                           onClick={() => openEditStudio(c)}
-                          className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer hover:text-[#1565C0]"
+                          className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-[#485E57] dark:text-[#C9C4B6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:text-[#762F3D]"
                         >
                           <Pencil size={13} />
                         </button>
@@ -820,14 +820,14 @@ export default function GamificacaoAdmin() {
                           type="button"
                           title="Excluir medalha"
                           onClick={() => handleDeleteBadge(c)}
-                          className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-red-500 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-red-50"
+                          className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-red-500 border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:bg-red-50"
                         >
                           <Trash2 size={13} />
                         </button>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-2.5 line-clamp-2">
+                    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-1 mb-2.5 line-clamp-2">
                       {c.descricao}
                     </p>
 
@@ -835,7 +835,7 @@ export default function GamificacaoAdmin() {
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
                         <Zap size={11} /> +{c.xp_bonus} XP
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/70 dark:bg-slate-700 text-[#485E57] dark:text-[#C9C4B6]">
                         <Users size={11} /> {c.total_concedidas || 0} docente(s)
                       </span>
                     </div>
@@ -849,14 +849,14 @@ export default function GamificacaoAdmin() {
         {/* PAINEL DE CONCESSÃO + AUDITORIA DE XP */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Conceder Medalha ou XP Bônus */}
-          <section className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 p-6">
-            <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5">
+          <section className="lg:col-span-5 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-xs border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6">
+            <div className="flex gap-2 p-1 bg-[#EAE4D6] dark:bg-[#223530] rounded-xl mb-5">
               <button
                 type="button"
                 onClick={() => setGrantTab("medalha")}
                 className={`flex-1 py-2 rounded-lg text-xs font-extrabold border-none cursor-pointer transition-all inline-flex items-center justify-center gap-1.5 ${
                   grantTab === "medalha"
-                    ? "bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs"
+                    ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-amber-600 dark:text-amber-400 shadow-xs"
                     : "bg-transparent text-slate-500"
                 }`}
               >
@@ -867,7 +867,7 @@ export default function GamificacaoAdmin() {
                 onClick={() => setGrantTab("xp")}
                 className={`flex-1 py-2 rounded-lg text-xs font-extrabold border-none cursor-pointer transition-all inline-flex items-center justify-center gap-1.5 ${
                   grantTab === "xp"
-                    ? "bg-white dark:bg-slate-900 text-[#1565C0] dark:text-blue-400 shadow-xs"
+                    ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#762F3D] dark:text-[#D4AD7A] shadow-xs"
                     : "bg-transparent text-slate-500"
                 }`}
               >
@@ -919,7 +919,7 @@ export default function GamificacaoAdmin() {
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50">
                     <BadgeEmblem icone={selectedAssignBadge.icone} size={46} />
                     <div className="min-w-0">
-                      <p className="text-xs font-black text-slate-900 dark:text-white m-0 truncate">
+                      <p className="text-xs font-black text-[#263C36] dark:text-[#F3EFE5] m-0 truncate">
                         {selectedAssignBadge.nome}
                       </p>
                       <p className="text-[11px] text-amber-800 dark:text-amber-300 m-0">
@@ -995,7 +995,7 @@ export default function GamificacaoAdmin() {
                 <button
                   type="submit"
                   disabled={isGrantingXp}
-                  className="w-full py-3 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white font-extrabold text-sm border-none cursor-pointer shadow-md shadow-blue-500/20 inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white font-extrabold text-sm border-none cursor-pointer shadow-md shadow-blue-500/20 inline-flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isGrantingXp ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -1009,11 +1009,11 @@ export default function GamificacaoAdmin() {
           </section>
 
           {/* Auditoria de XP */}
-          <section className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800">
+          <section className="lg:col-span-7 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-xs border border-[#C49A65]/35 dark:border-[#C49A65]/25 overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
               <div className="flex items-center gap-2">
-                <History size={19} className="text-[#1565C0] dark:text-blue-400" />
-                <h2 className="text-base font-black text-slate-900 dark:text-white m-0">
+                <History size={19} className="text-[#762F3D] dark:text-[#D4AD7A]" />
+                <h2 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5] m-0">
                   Auditoria de XP (Últimas 50)
                 </h2>
               </div>
@@ -1027,22 +1027,22 @@ export default function GamificacaoAdmin() {
                   value={buscaLog}
                   onChange={(e) => setBuscaLog(e.target.value)}
                   placeholder="Filtrar docente ou ação..."
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs outline-none dark:text-white"
+                  className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl pl-8 pr-3 py-1.5 text-xs outline-none dark:text-white"
                 />
               </div>
             </div>
 
             <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800/90">
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] font-black text-slate-500 uppercase tracking-wider">
+                <thead className="sticky top-0 bg-[#F3EFE5] dark:bg-[#141F1C]/90">
+                  <tr className="border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 text-[10px] font-black text-slate-500 uppercase tracking-wider">
                     <th className="p-3.5">Docente</th>
                     <th className="p-3.5">Ação</th>
                     <th className="p-3.5 text-right">XP</th>
                     <th className="p-3.5 text-right">Data</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                <tbody className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20 text-xs">
                   {auditoriaFiltrada.map((log, i) => (
                     <tr
                       key={log.id || i}
@@ -1090,7 +1090,7 @@ export default function GamificacaoAdmin() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[92vh] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-3xl max-h-[92vh] bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="px-6 py-4 bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] text-white flex items-center justify-between">
               <div className="flex items-center gap-2 font-black text-base">
@@ -1125,7 +1125,7 @@ export default function GamificacaoAdmin() {
                         key={preset.nome}
                         type="button"
                         onClick={() => setStudio(preset)}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F3EFE5] dark:bg-[#141F1C] text-[#3B514A] dark:text-[#EAE4D6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:border-amber-400 cursor-pointer"
                       >
                         <BadgeEmblem
                           icone={encodeBadgeIcon(preset.symbol, preset.theme, preset.shape)}
@@ -1215,8 +1215,8 @@ export default function GamificacaoAdmin() {
                             onClick={() => setStudio({ ...studio, shape: shp.id })}
                             className={`flex-1 py-2 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
                               studio.shape === shp.id
-                                ? "bg-blue-50 dark:bg-blue-900/40 border-[#1565C0] text-[#1565C0] dark:text-blue-300"
-                                : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                                ? "bg-blue-50 dark:bg-blue-900/40 border-[#762F3D] text-[#762F3D] dark:text-blue-300"
+                                : "bg-[#F3EFE5] dark:bg-[#141F1C] border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#485E57] dark:text-[#C9C4B6]"
                             }`}
                           >
                             {shp.label}
@@ -1236,7 +1236,7 @@ export default function GamificacaoAdmin() {
                             onClick={() => setStudio({ ...studio, theme: thm.id })}
                             className={`w-8 h-8 rounded-full border-2 cursor-pointer transition-transform ${
                               studio.theme === thm.id
-                                ? "scale-115 border-slate-900 dark:border-white ring-2 ring-[#1565C0]"
+                                ? "scale-115 border-slate-900 dark:border-white ring-2 ring-[#762F3D]"
                                 : "border-white dark:border-slate-700"
                             }`}
                             style={{
@@ -1251,7 +1251,7 @@ export default function GamificacaoAdmin() {
                   {/* Grade dos 18 Símbolos 3D próprios */}
                   <div>
                     <label className={labelClass}>Símbolo da Medalha (18 opções)</label>
-                    <div className="grid grid-cols-6 gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 max-h-44 overflow-y-auto">
+                    <div className="grid grid-cols-6 gap-2 p-2.5 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 max-h-44 overflow-y-auto">
                       {BADGE_SYMBOLS.map((sym) => {
                         const selected = studio.symbol === sym.id
                         return (
@@ -1263,14 +1263,14 @@ export default function GamificacaoAdmin() {
                             className={`p-1.5 rounded-xl flex flex-col items-center justify-center border cursor-pointer transition-all ${
                               selected
                                 ? "bg-amber-50 dark:bg-amber-900/30 border-amber-400 ring-2 ring-amber-400/40 scale-105"
-                                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-slate-400"
+                                : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:border-slate-400"
                             }`}
                           >
                             <BadgeEmblem
                               icone={encodeBadgeIcon(sym.id, studio.theme, studio.shape)}
                               size={36}
                             />
-                            <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 mt-0.5 truncate w-full text-center">
+                            <span className="text-[9px] font-bold text-[#546862] dark:text-[#B6C2BC] mt-0.5 truncate w-full text-center">
                               {sym.label}
                             </span>
                           </button>
@@ -1281,18 +1281,18 @@ export default function GamificacaoAdmin() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 <button
                   type="button"
                   onClick={() => setStudioOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-none cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] border-none cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold bg-[#1565C0] hover:bg-blue-700 text-white border-none cursor-pointer shadow-md disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold bg-[#762F3D] hover:bg-[#5E232F] text-white border-none cursor-pointer shadow-md disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 size={15} className="animate-spin" />

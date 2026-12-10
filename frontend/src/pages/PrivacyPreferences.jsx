@@ -80,7 +80,7 @@ const PrivacyPreferences = () => {
     if (consentLoading) {
       return (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin h-8 w-8 border-3 border-[#1565C0] border-t-transparent rounded-full" />
+          <div className="animate-spin h-8 w-8 border-3 border-[#762F3D] border-t-transparent rounded-full" />
         </div>
       );
     }
@@ -104,8 +104,8 @@ const PrivacyPreferences = () => {
   const renderCookiesSection = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">Cookies e Tecnologias de Rastreamento</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2">Cookies e Tecnologias de Rastreamento</h2>
+        <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">
           Gerencie como usamos cookies e tecnologias similares. Conforme a LGPD, seu consentimento para cookies não essenciais deve ser
           <strong>livre, informado, específico e inequívoco</strong>. Você pode alterar a qualquer momento.
         </p>
@@ -137,11 +137,11 @@ const PrivacyPreferences = () => {
       </div>
 
       {/* Analytics */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-5">
+      <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="bg-blue-100 dark:bg-blue-900/40 p-2 rounded-lg">
-              <Database size={20} className="text-blue-600 dark:text-blue-400" />
+            <div className="bg-[#F3EFE5] dark:bg-[#263C36] p-2 rounded-lg">
+              <Database size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
             </div>
             <div>
               <h3 className="font-bold text-blue-800 dark:text-blue-300 text-lg">Análise e Desempenho</h3>
@@ -163,7 +163,7 @@ const PrivacyPreferences = () => {
           Permitem entender como os visitantes interagem com a plataforma, coletando informações de forma anônima.
           Usamos esses dados para melhorar a experiência do usuário e corrigir problemas.
         </p>
-        <div className="bg-white dark:bg-slate-800/50 p-3 rounded-lg text-xs text-slate-600 dark:text-slate-400">
+        <div className="bg-white dark:bg-slate-800/50 p-3 rounded-lg text-xs text-[#4C625B] dark:text-[#B6C2BC]">
           <p className="font-medium mb-1">Cookies/Tecnologias previstos:</p>
           <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">_ga, _gid (Google Analytics - futuro)</code>
           <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded ml-1">teia_analytics (próprio - futuro)</code>
@@ -197,7 +197,7 @@ const PrivacyPreferences = () => {
           Permitem que enviemos comunicações sobre novas funcionalidades, eventos da comunidade, atualizações da plataforma
           e conteúdos educacionais relevantes. Não compartilhamos seus dados com terceiros para publicidade.
         </p>
-        <div className="bg-white dark:bg-slate-800/50 p-3 rounded-lg text-xs text-slate-600 dark:text-slate-400">
+        <div className="bg-white dark:bg-slate-800/50 p-3 rounded-lg text-xs text-[#4C625B] dark:text-[#B6C2BC]">
           <p className="font-medium mb-1">Cookies/Tecnologias previstos:</p>
           <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">teia_prefs (preferências de UI)</code>
           <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded ml-1">teia_notifs (notificações push - futuro)</code>
@@ -223,8 +223,8 @@ const PrivacyPreferences = () => {
   const renderConsentHistorySection = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">Histórico de Consentimento</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2">Histórico de Consentimento</h2>
+        <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">
           Registro completo dos seus consentimentos conforme Art. 8º da LGPD. Estes dados são mantidos para auditoria e comprovação de conformidade.
         </p>
       </div>
@@ -276,21 +276,21 @@ const PrivacyPreferences = () => {
       </div>
 
       {/* Metadados de auditoria */}
-      <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
-        <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
+      <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-2xl p-5">
+        <h3 className="font-bold text-[#263C36] dark:text-[#F3EFE5] mb-3 flex items-center gap-2">
           <History size={18} /> Metadados de Auditoria (LGPD Art. 8º §1º)
         </h3>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mb-3">
+        <p className="text-xs text-[#4C625B] dark:text-[#B6C2BC] mb-3">
           Informações técnicas registradas no momento do consentimento para fins de auditoria e comprovação.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <div className="bg-white dark:bg-slate-800 p-3 rounded-lg">
-            <p className="font-medium text-slate-800 dark:text-slate-200">Endereço IP</p>
-            <p className="text-slate-500 dark:text-slate-400 font-mono">{consentData.consent_ip || 'Não registrado'}</p>
+            <p className="font-medium text-[#263C36] dark:text-[#F3EFE5]">Endereço IP</p>
+            <p className="text-[#546862] dark:text-[#B6C2BC] font-mono">{consentData.consent_ip || 'Não registrado'}</p>
           </div>
           <div className="bg-white dark:bg-slate-800 p-3 rounded-lg">
-            <p className="font-medium text-slate-800 dark:text-slate-200">User-Agent</p>
-            <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px] truncate">{consentData.consent_user_agent || 'Não registrado'}</p>
+            <p className="font-medium text-[#263C36] dark:text-[#F3EFE5]">User-Agent</p>
+            <p className="text-[#546862] dark:text-[#B6C2BC] font-mono text-[11px] truncate">{consentData.consent_user_agent || 'Não registrado'}</p>
           </div>
         </div>
       </div>
@@ -300,8 +300,8 @@ const PrivacyPreferences = () => {
   const renderDataRightsSection = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">Seus Direitos como Titular (LGPD - Art. 18)</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2">Seus Direitos como Titular (LGPD - Art. 18)</h2>
+        <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">
           A LGPD garante a você os seguintes direitos. Você pode exercê-los a qualquer momento, gratuitamente.
         </p>
       </div>
@@ -317,19 +317,19 @@ const PrivacyPreferences = () => {
           { icon: Lock, title: 'Revogação do Consentimento', desc: 'Retirar consentimento a qualquer momento (não afeta tratamento anterior)' },
           { icon: AlertTriangle, title: 'Oposição', desc: 'Opor-se ao tratamento baseado em legítimo interesse' },
         ].map((right, i) => (
-          <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-            <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg shrink-0">
-              <right.icon size={18} className="text-blue-600 dark:text-blue-400" />
+          <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25">
+            <div className="bg-[#F3EFE5] dark:bg-[#263C36] p-2 rounded-lg shrink-0">
+              <right.icon size={18} className="text-[#762F3D] dark:text-[#D4AD7A]" />
             </div>
             <div>
-              <h4 className="font-bold text-slate-800 dark:text-slate-200">{right.title}</h4>
-              <p className="text-sm text-slate-600 dark:text-slate-400">{right.desc}</p>
+              <h4 className="font-bold text-[#263C36] dark:text-[#F3EFE5]">{right.title}</h4>
+              <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">{right.desc}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-5">
+      <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 rounded-2xl p-5">
         <h3 className="font-bold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
           <Mail size={18} /> Como exercer seus direitos
         </h3>
@@ -353,21 +353,21 @@ const PrivacyPreferences = () => {
   const renderDataRetentionSection = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">Retenção e Eliminação de Dados</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2">Retenção e Eliminação de Dados</h2>
+        <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">
           Seus dados são mantidos apenas pelo tempo necessário ao cumprimento das finalidades, observando a LGPD,
           Marco Civil da Internet e legislação aplicável.
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-800/50">
+          <thead className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75">
             <tr>
-              <th className="text-left px-4 py-3 font-black text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">Categoria de Dados</th>
-              <th className="text-left px-4 py-3 font-black text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">Período de Retenção</th>
-              <th className="text-left px-4 py-3 font-black text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">Fundamento Legal</th>
-              <th className="text-left px-4 py-3 font-black text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">Ação Após Período</th>
+              <th className="text-left px-4 py-3 font-black text-[#263C36] dark:text-[#F3EFE5] text-xs uppercase tracking-wider">Categoria de Dados</th>
+              <th className="text-left px-4 py-3 font-black text-[#263C36] dark:text-[#F3EFE5] text-xs uppercase tracking-wider">Período de Retenção</th>
+              <th className="text-left px-4 py-3 font-black text-[#263C36] dark:text-[#F3EFE5] text-xs uppercase tracking-wider">Fundamento Legal</th>
+              <th className="text-left px-4 py-3 font-black text-[#263C36] dark:text-[#F3EFE5] text-xs uppercase tracking-wider">Ação Após Período</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -385,9 +385,9 @@ const PrivacyPreferences = () => {
         </table>
       </div>
 
-      <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
-        <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2">Período de Arrependimento (30 dias) e Anonimização (Art. 12 LGPD)</h3>
-        <p className="text-sm text-slate-700 dark:text-slate-300 mb-3">
+      <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-2xl p-5">
+        <h3 className="font-bold text-[#263C36] dark:text-[#F3EFE5] mb-2">Período de Arrependimento (30 dias) e Anonimização (Art. 12 LGPD)</h3>
+        <p className="text-sm text-[#3B514A] dark:text-[#D7D2C6] mb-3">
           Ao solicitar a exclusão da conta, ela entra em quarentena (limbo) por <strong>30 dias</strong> — se você mudar de ideia, basta tentar entrar novamente no T.E.I.A para cancelar o pedido e reaver o acesso imediatamente.
           Após o prazo de 30 dias, seus dados pessoais diretos (nome, e-mail, escola e avatar) são <strong>eliminados definitivamente</strong>.
           As <strong>produções aprovadas na comunidade</strong> permanecem no acervo passando por <strong>anonimização irreversível</strong> (Art. 12 LGPD), dissociando definitivamente sua identidade e instituição do conteúdo, enquanto rascunhos não aprovados são excluídos.
@@ -399,8 +399,8 @@ const PrivacyPreferences = () => {
   const renderSecuritySection = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">Medidas de Segurança Implementadas</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2">Medidas de Segurança Implementadas</h2>
+        <p className="text-sm text-[#4C625B] dark:text-[#B6C2BC]">
           Adotamos medidas técnicas e administrativas para proteger seus dados (Art. 46 LGPD).
         </p>
       </div>
@@ -418,9 +418,9 @@ const PrivacyPreferences = () => {
           'Logging estruturado em JSON com rastreabilidade via X-Request-ID',
           'Headers de segurança: CSP, HSTS, X-Frame-Options, X-Content-Type-Options e Referrer-Policy',
         ].map((item, i) => (
-          <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-            <Lock size={16} className="shrink-0 text-blue-600 dark:text-blue-400 mt-1" />
-            <span className="text-sm text-slate-700 dark:text-slate-300">{item}</span>
+          <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25">
+            <Lock size={16} className="shrink-0 text-[#762F3D] dark:text-[#D4AD7A] mt-1" />
+            <span className="text-sm text-[#3B514A] dark:text-[#D7D2C6]">{item}</span>
           </div>
         ))}
       </div>
@@ -435,7 +435,7 @@ const PrivacyPreferences = () => {
         </p>
       </div>
 
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-5">
+      <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 rounded-2xl p-5">
         <h3 className="font-bold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
           <Scale size={18} /> Avaliação de Legítimo Interesse (LIA - Art. 10 LGPD)
         </h3>
@@ -451,27 +451,27 @@ const PrivacyPreferences = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-3 border-[#1565C0] border-t-transparent rounded-full" />
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-3 border-[#762F3D] border-t-transparent rounded-full" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200">
       {/* Header Fixo */}
-      <header className="sticky top-0 w-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 z-50">
+      <header className="sticky top-0 w-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 z-50">
         <div className="max-w-[1300px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={() => navigate('/perfil')}
-              className="text-slate-500 hover:text-[#1565C0] dark:text-slate-400 dark:hover:text-blue-400 transition-colors flex items-center gap-2 font-bold text-sm bg-transparent border-none"
+              className="text-slate-500 hover:text-[#762F3D] dark:text-slate-400 dark:hover:text-blue-400 transition-colors flex items-center gap-2 font-bold text-sm bg-transparent border-none"
               aria-label="Voltar para o perfil"
             >
               <ArrowLeft size={18} /> Perfil
             </button>
             <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
-            <span className="hidden sm:block font-black text-slate-800 dark:text-slate-200 tracking-tight">
+            <span className="hidden sm:block font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
               T.E.I.A. • Preferências de Privacidade
             </span>
           </div>
@@ -481,8 +481,8 @@ const PrivacyPreferences = () => {
       <div className="max-w-[1300px] mx-auto px-6 py-8 flex flex-col md:flex-row gap-8 items-start">
         {/* Sidebar de Navegação */}
         <aside className="hidden md:block w-[300px] shrink-0 sticky top-24">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm max-h-[calc(100vh-120px)] overflow-y-auto">
-            <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 shadow-sm max-h-[calc(100vh-120px)] overflow-y-auto">
+            <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-3">
               Configurações de Privacidade
             </h3>
             <nav className="flex flex-col gap-1">
@@ -492,8 +492,8 @@ const PrivacyPreferences = () => {
                   onClick={() => setActiveSection(sec.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all text-left border-none ${
                     activeSection === sec.id
-                      ? "bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400"
-                      : "bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A]"
+                      : "bg-transparent text-[#4C625B] dark:text-[#B6C2BC] hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                   }`}
                   aria-current={activeSection === sec.id ? "location" : undefined}
                 >
@@ -527,7 +527,7 @@ const PrivacyPreferences = () => {
         </aside>
 
         {/* Conteúdo Principal */}
-        <main className="flex-1 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 shadow-sm">
+        <main className="flex-1 min-w-0 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-8 shadow-sm">
           <div className="prose prose-slate dark:prose-invert max-w-none">
             {renderSection()}
           </div>
@@ -540,7 +540,7 @@ const PrivacyPreferences = () => {
 // Componentes auxiliares
 const ConsentHistoryCard = ({ title, icon, version, date, currentVersion, color, isBoolean }) => {
   const colorMap = {
-    blue: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800/50 text-blue-800 dark:text-blue-300',
+    blue: 'bg-[#F3EFE5] dark:bg-[#223530] border-[#C49A65]/45 dark:border-[#C49A65]/30 text-blue-800 dark:text-blue-300',
     emerald: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300',
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800/50 text-green-800 dark:text-green-300',
     purple: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800/50 text-purple-800 dark:text-purple-300',
@@ -557,7 +557,7 @@ const ConsentHistoryCard = ({ title, icon, version, date, currentVersion, color,
       {isBoolean !== undefined ? (
         <div className="flex items-center justify-between">
           <span className="text-sm">Status: </span>
-          <span className={`text-sm font-bold ${isBoolean ? 'text-green-600 dark:text-green-400' : 'text-slate-500 dark:text-slate-400'}`}>
+          <span className={`text-sm font-bold ${isBoolean ? 'text-green-600 dark:text-green-400' : 'text-[#546862] dark:text-[#B6C2BC]'}`}>
             {isBoolean ? 'Consentido' : 'Não consentido'}
           </span>
         </div>
@@ -574,7 +574,7 @@ const ConsentHistoryCard = ({ title, icon, version, date, currentVersion, color,
             <span>{date ? new Date(date).toLocaleDateString('pt-BR') : 'Aceito no cadastro'}</span>
           </div>
           {currentVersion && (
-            <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-xs text-[#546862] dark:text-[#B6C2BC]">
               Versão atual: v{currentVersion}
             </div>
           )}
@@ -586,8 +586,8 @@ const ConsentHistoryCard = ({ title, icon, version, date, currentVersion, color,
 
 const RetentionRow = ({ category, period, legal, action }) => (
   <tr>
-    <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">{category}</td>
-    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{period}</td>
+    <td className="px-4 py-3 font-bold text-[#263C36] dark:text-[#F3EFE5]">{category}</td>
+    <td className="px-4 py-3 text-[#4C625B] dark:text-[#B6C2BC]">{period}</td>
     <td className="px-4 py-3 text-slate-500 text-xs">{legal}</td>
     <td className="px-4 py-3 text-slate-500 text-xs">{action}</td>
   </tr>

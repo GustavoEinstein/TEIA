@@ -91,12 +91,12 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
 
   const dispararToastNotificacao = useCallback((n) => {
     let iconEmoji = "🔔"
-    let borderColor = "#1565C0"
+    let borderColor = "#762F3D"
 
-    if (n.tipo === "XP") { iconEmoji = "⭐"; borderColor = "#F59E0B" }
-    else if (n.tipo === "NIVEL") { iconEmoji = "🚀"; borderColor = "#10B981" }
-    else if (n.tipo === "MEDALHA") { iconEmoji = "🏅"; borderColor = "#8B5CF6" }
-    else if (n.tipo === "AVALIACAO") { iconEmoji = "✅"; borderColor = "#2563EB" }
+    if (n.tipo === "XP") { iconEmoji = "⭐"; borderColor = "#C49A65" }
+    else if (n.tipo === "NIVEL") { iconEmoji = "🚀"; borderColor = "#263C36" }
+    else if (n.tipo === "MEDALHA") { iconEmoji = "🏅"; borderColor = "#762F3D" }
+    else if (n.tipo === "AVALIACAO") { iconEmoji = "✅"; borderColor = "#263C36" }
 
     const safeTitle = escapeHtml(n.titulo || "Nova notificação")
     const safeMsg = escapeHtml(n.mensagem || "")
@@ -108,8 +108,8 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
       showConfirmButton: false,
       timer: 6500,
       timerProgressBar: true,
-      background: document.documentElement.classList.contains("dark") ? "#0f172a" : "#ffffff",
-      color: document.documentElement.classList.contains("dark") ? "#f8fafc" : "#0f172a",
+      background: document.documentElement.classList.contains("dark") ? "#1B2A26" : "#FAF7F0",
+      color: document.documentElement.classList.contains("dark") ? "#F3EFE5" : "#263C36",
       html: `
         <div style="display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;">
           <div style="font-size:26px;line-height:1;">${iconEmoji}</div>
@@ -275,20 +275,20 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
   }
 
   return (
-    <header className="sticky top-0 z-[900] w-full h-[75px] bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-8 transition-colors duration-200 shadow-sm">
+    <header className="sticky top-0 z-[900] w-full h-[75px] bg-[#FAF7F0]/95 dark:bg-[#182622]/95 backdrop-blur-md border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 flex items-center justify-between px-4 md:px-8 transition-colors duration-200">
       <div className="flex items-center gap-3 min-w-0">
         {showMenuButton && (
           <button
             onClick={onToggleMenu}
             title={isMobile ? "Abrir menu" : "Mostrar menu lateral"}
-            className="p-2 rounded-xl text-slate-600 hover:text-[#1565C0] hover:bg-slate-100 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition-colors shrink-0"
+            className="p-2 rounded-xl text-[#485E57] hover:text-[#762F3D] hover:bg-[#F3EFE5] dark:text-[#C9C4B6] dark:hover:text-[#D4AD7A] dark:hover:bg-[#223530] transition-colors shrink-0"
           >
             {isMobile ? <Menu size={22} /> : <PanelLeftOpen size={20} />}
           </button>
         )}
-        <div className="flex items-center text-sm font-semibold min-w-0 truncate">
-          <span className="hidden sm:inline text-slate-400 dark:text-slate-500 mr-2 shrink-0">{section} /</span>
-          <span className="text-[#1565C0] dark:text-blue-400 font-extrabold truncate">{currentTitle}</span>
+        <div className="flex items-center text-sm font-medium min-w-0 truncate">
+          <span className="hidden sm:inline text-[#7C8D87] dark:text-[#8E9E98] mr-2 shrink-0">{section} /</span>
+          <span className="font-editorial text-base text-[#762F3D] dark:text-[#D4AD7A] font-semibold truncate">{currentTitle}</span>
         </div>
       </div>
 
@@ -303,29 +303,29 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
             aria-label="Central de Notificações"
             className={`relative p-2.5 rounded-full border transition-all ${
               showNotifications
-                ? "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700 text-[#1565C0] dark:text-blue-400"
-                : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                ? "bg-[#F3EFE5] dark:bg-[#263C36] border-[#C49A65]/70 text-[#762F3D] dark:text-[#D4AD7A]"
+                : "bg-[#F3EFE5]/80 dark:bg-[#223530] border-[#C49A65]/35 text-[#485E57] dark:text-[#D7D2C6] hover:bg-[#EAE4D6] dark:hover:bg-[#263C36]"
             }`}
           >
             <Bell size={19} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-black min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-950 animate-pulse">
+              <span className="absolute -top-1 -right-1 bg-[#762F3D] text-[#F3EFE5] text-[10px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-[#FAF7F0] dark:border-[#182622]">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
 
           {showNotifications && (
-            <div className="absolute top-14 right-0 w-[340px] sm:w-[390px] max-w-[calc(100vw-24px)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right">
+            <div className="absolute top-14 right-0 w-[340px] sm:w-[390px] max-w-[calc(100vw-24px)] bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/45 rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right">
               {/* Cabeçalho do Dropdown */}
-              <div className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 px-4 py-3.5">
+              <div className="bg-[#F3EFE5] dark:bg-[#141F1C] border-b border-[#C49A65]/30 px-4 py-3.5">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-black text-xs text-slate-800 dark:text-white uppercase tracking-wider m-0">
+                    <h3 className="font-editorial font-semibold text-sm text-[#263C36] dark:text-[#F3EFE5] m-0">
                       Notificações
                     </h3>
                     {unreadCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-300">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#762F3D]/12 dark:bg-[#762F3D]/40 text-[#762F3D] dark:text-[#F2C9CE]">
                         {unreadCount} nova{unreadCount > 1 ? "s" : ""}
                       </span>
                     )}
@@ -336,7 +336,7 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
                         onClick={handleMarkAllRead}
                         disabled={markingAll}
                         title="Marcar todas como lidas"
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-[#1565C0] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[#762F3D] dark:text-[#D4AD7A] hover:bg-[#EAE4D6] dark:hover:bg-[#223530] transition-colors disabled:opacity-50"
                       >
                         <CheckCheck size={13} /> Ler todas
                       </button>
@@ -346,7 +346,7 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
                         onClick={handleClearRead}
                         disabled={clearingRead}
                         title="Limpar notificações já lidas"
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[#546862] hover:text-[#762F3D] hover:bg-[#EAE4D6] dark:hover:bg-[#223530] transition-colors disabled:opacity-50"
                       >
                         <Trash2 size={12} /> Limpar
                       </button>
@@ -358,20 +358,20 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setNotifTab("todas")}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                       notifTab === "todas"
-                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700"
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                        ? "bg-[#FAF7F0] dark:bg-[#223530] text-[#263C36] dark:text-[#F3EFE5] shadow-xs border border-[#C49A65]/40"
+                        : "text-[#546862] hover:text-[#263C36] dark:hover:text-[#F3EFE5]"
                     }`}
                   >
                     Todas ({notifications.length})
                   </button>
                   <button
                     onClick={() => setNotifTab("nao_lidas")}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                       notifTab === "nao_lidas"
-                        ? "bg-white dark:bg-slate-900 text-[#1565C0] dark:text-blue-400 shadow-sm border border-slate-200 dark:border-slate-700"
-                        : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                        ? "bg-[#FAF7F0] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] shadow-xs border border-[#C49A65]/40"
+                        : "text-[#546862] hover:text-[#263C36] dark:hover:text-[#F3EFE5]"
                     }`}
                   >
                     Não lidas ({unreadCount})
@@ -380,14 +380,14 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
               </div>
 
               {/* Lista */}
-              <div className="max-h-[380px] overflow-y-auto scrollbar-thin divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="max-h-[380px] overflow-y-auto scrollbar-thin divide-y divide-[#C49A65]/20">
                 {displayedNotifs.length === 0 ? (
                   <div className="p-10 text-center">
-                    <Bell size={28} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-                    <p className="text-sm font-bold text-slate-600 dark:text-slate-300 mb-0.5">
+                    <Bell size={28} className="mx-auto text-[#C49A65]/60 mb-2" />
+                    <p className="text-sm font-semibold text-[#263C36] dark:text-[#F3EFE5] mb-0.5">
                       {notifTab === "nao_lidas" ? "Tudo em dia!" : "Nenhuma notificação ainda"}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6A7B75]">
                       {notifTab === "nao_lidas"
                         ? "Você já leu todas as suas notificações."
                         : "Avisos de revisões, medalhas, XP e comunicados aparecem aqui."}
@@ -399,28 +399,28 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
                       key={n.id}
                       type="button"
                       onClick={() => handleNotificationClick(n)}
-                      className={`w-full text-left flex items-start gap-3.5 p-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70 group ${
-                        n.lida ? "bg-white dark:bg-slate-900" : "bg-blue-50/60 dark:bg-blue-950/25"
+                      className={`w-full text-left flex items-start gap-3.5 p-4 transition-colors hover:bg-[#F3EFE5] dark:hover:bg-[#223530] group ${
+                        n.lida ? "bg-[#FAF7F0] dark:bg-[#1B2A26]" : "bg-[#F3EFE5]/80 dark:bg-[#263C36]/55"
                       }`}
                     >
-                      <div className="shrink-0 w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm mt-0.5">
+                      <div className="shrink-0 w-9 h-9 rounded-xl bg-[#FAF7F0] dark:bg-[#141F1C] border border-[#C49A65]/40 flex items-center justify-center shadow-xs mt-0.5">
                         {getNotifIcon(n)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <p className={`text-xs leading-tight mb-1 ${n.lida ? "font-bold text-slate-700 dark:text-slate-200" : "font-black text-slate-900 dark:text-white"}`}>
+                          <p className={`text-xs leading-tight mb-1 ${n.lida ? "font-semibold text-[#3F544D] dark:text-[#D7D2C6]" : "font-bold text-[#263C36] dark:text-[#F3EFE5]"}`}>
                             {n.titulo}
                           </p>
                           {!n.lida && (
-                            <span className="w-2 h-2 rounded-full bg-[#1565C0] dark:bg-blue-400 shrink-0 mt-1" />
+                            <span className="w-2 h-2 rounded-full bg-[#762F3D] dark:bg-[#D4AD7A] shrink-0 mt-1" />
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mb-1.5 line-clamp-3">
+                        <p className="text-xs text-[#546862] dark:text-[#B6C2BC] leading-snug mb-1.5 line-clamp-3">
                           {n.mensagem}
                         </p>
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-slate-400 font-semibold">{n.data}</span>
-                          <span className="text-[10px] font-bold text-[#1565C0] dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
+                          <span className="text-[10px] text-[#7C8D87] font-medium">{n.data}</span>
+                          <span className="text-[10px] font-semibold text-[#762F3D] dark:text-[#D4AD7A] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
                             Abrir <ChevronRight size={11} />
                           </span>
                         </div>
@@ -436,29 +436,29 @@ function Header({ onToggleMenu, showMenuButton, isMobile = false }) {
         {/* Perfil */}
         <div
           onClick={() => navigate("/perfil")}
-          className="flex items-center gap-3 pl-3 md:pl-5 border-l border-slate-200 dark:border-slate-800 cursor-pointer group"
+          className="flex items-center gap-3 pl-3 md:pl-5 border-l border-[#C49A65]/35 cursor-pointer group"
           title="Ir para meu perfil"
         >
           <div className="hidden md:flex flex-col items-end justify-center">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-extrabold text-slate-800 dark:text-white group-hover:text-[#1565C0] dark:group-hover:text-blue-400 transition-colors">
+              <span className="text-sm font-semibold text-[#263C36] dark:text-[#F3EFE5] group-hover:text-[#762F3D] dark:group-hover:text-[#D4AD7A] transition-colors">
                 Prof. {displayName}
               </span>
-              <span className="text-slate-300 dark:text-slate-700">|</span>
+              <span className="text-[#C49A65]/60">|</span>
               <span
                 onClick={handleLogout}
-                className="flex items-center text-xs font-bold text-slate-400 hover:text-red-500 transition-colors"
+                className="flex items-center text-xs font-medium text-[#6A7B75] hover:text-[#762F3D] transition-colors"
               >
                 Sair <LogOut size={12} className="ml-1" />
               </span>
             </div>
-            <div className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider mt-1">
+            <div className="flex items-center gap-1.5 bg-[#F3EFE5] dark:bg-[#263C36] border border-[#C49A65]/45 text-[#8A6130] dark:text-[#D4AD7A] px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider mt-1">
               <Trophy size={10} />
               <span>{userNivel} • {userPontos} XP</span>
             </div>
           </div>
 
-          <div className="w-10 h-10 sm:w-11 sm:h-11 bg-[#1565C0] dark:bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-base sm:text-lg overflow-hidden border-2 border-slate-100 dark:border-slate-800 shadow-sm group-hover:scale-105 transition-transform shrink-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 bg-[#762F3D] text-[#F3EFE5] rounded-full flex items-center justify-center font-editorial font-semibold text-base sm:text-lg overflow-hidden border-2 border-[#C49A65]/60 shadow-xs group-hover:scale-105 transition-transform shrink-0">
             {userAvatar && userAvatar !== "null" ? (
               <img src={userAvatar} alt="Perfil" className="w-full h-full object-cover" />
             ) : (

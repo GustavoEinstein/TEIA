@@ -381,37 +381,37 @@ export default function MonitorMAS() {
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8 pb-24 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-24 transition-colors duration-200">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Cabeçalho */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 md:p-6 shadow-sm">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
               <button
                 type="button"
                 onClick={() => navigate("/dashboard/central-admin")}
-                className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0"
+                className="p-2.5 rounded-xl bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] transition-colors shrink-0"
                 title="Voltar para Central Administrativa"
               >
                 <ArrowLeft size={18} />
               </button>
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <h1 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  <h1 className="font-editorial text-xl md:text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
                     Centro de Observabilidade MAS &amp; AUML
                   </h1>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60">
                     <Lock size={11} /> Master
                   </span>
                 </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
                   Telemetria operacional em tempo real dos 5 agentes, Scorecard de Softgoals, bancada determinística Rust e auditoria BDI.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <div className="flex items-center gap-1.5 bg-[#EAE4D6] dark:bg-[#223530] rounded-xl p-1 border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-xs font-bold">
                 <Clock size={14} className="ml-2 text-slate-500" />
                 {[
                   { label: "Manual", value: 0 },
@@ -424,7 +424,7 @@ export default function MonitorMAS() {
                     onClick={() => setRefreshInterval(opt.value)}
                     className={`px-2.5 py-1 rounded-lg transition-colors ${
                       refreshInterval === opt.value
-                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
+                        ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#263C36] dark:text-[#F3EFE5] shadow-sm"
                         : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
                     }`}
                   >
@@ -437,7 +437,7 @@ export default function MonitorMAS() {
                 type="button"
                 onClick={() => fetchTelemetryAndShells(false)}
                 disabled={loadingTelemetry}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1565C0] hover:bg-[#0D47A1] text-white transition-colors disabled:opacity-50 shadow-sm"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#762F3D] hover:bg-[#5E232F] text-white transition-colors disabled:opacity-50 shadow-sm"
               >
                 <RefreshCw size={14} className={loadingTelemetry ? "animate-spin" : ""} />
                 Atualizar agora
@@ -447,14 +447,14 @@ export default function MonitorMAS() {
 
           {/* Metadados da última coleta */}
           {telemetry && (
-            <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-4 pt-3.5 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#546862] dark:text-[#B6C2BC]">
               <div className="flex flex-wrap items-center gap-3">
                 <span>
-                  Motor: <strong className="text-slate-700 dark:text-slate-200">{telemetry.telemetry_engine}</strong>
+                  Motor: <strong className="text-[#3B514A] dark:text-[#EAE4D6]">{telemetry.telemetry_engine}</strong>
                 </span>
                 {telemetry.probe_elapsed_ms !== undefined && (
                   <span>
-                    Coleta total: <strong className="text-slate-700 dark:text-slate-200">{telemetry.probe_elapsed_ms} ms</strong>
+                    Coleta total: <strong className="text-[#3B514A] dark:text-[#EAE4D6]">{telemetry.probe_elapsed_ms} ms</strong>
                   </span>
                 )}
               </div>
@@ -464,7 +464,7 @@ export default function MonitorMAS() {
         </div>
 
         {/* Navegação em Abas */}
-        <div className="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="flex flex-wrap gap-2 bg-[#FAF7F0] dark:bg-[#1B2A26] p-2 rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-sm">
           {tabs.map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
@@ -478,8 +478,8 @@ export default function MonitorMAS() {
                   isActive
                     ? isSandbox
                       ? "bg-amber-600 text-white shadow-sm"
-                      : "bg-[#1565C0] text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      : "bg-[#762F3D] text-white shadow-sm"
+                    : "text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                 }`}
               >
                 <Icon size={16} />
@@ -501,32 +501,32 @@ export default function MonitorMAS() {
           <div className="space-y-6">
             {/* Faixa de KPIs Reais */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Agentes Online</span>
-                <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                <p className="mt-1 text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">
                   {telemetry?.summary?.agents_online ?? "—"}
                   <span className="text-sm font-bold text-slate-400">/{telemetry?.summary?.agents_total ?? 5}</span>
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Índice BNCC (RAM)</span>
                 <p className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
                   {(telemetry?.summary?.bncc_skills ?? 0).toLocaleString("pt-BR")}
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fila de Revisão</span>
-                <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                <p className="mt-1 text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">
                   {telemetry?.summary?.review_queue ?? 0}
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Traces Reais</span>
-                <p className="mt-1 text-2xl font-black text-[#1565C0] dark:text-blue-400">
+                <p className="mt-1 text-2xl font-black text-[#762F3D] dark:text-[#D4AD7A]">
                   {telemetry?.summary?.real_traces ?? 0}
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Traces Simulação</span>
                 <p className="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">
                   {telemetry?.summary?.simulation_traces ?? 0}
@@ -543,23 +543,23 @@ export default function MonitorMAS() {
                 return (
                   <div
                     key={ag.agent_id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 flex flex-col justify-between shadow-sm"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-black text-slate-900 dark:text-white">{ag.agent_id}</h3>
+                            <h3 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5]">{ag.agent_id}</h3>
                             <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase border ${badgeCls}`}>
                               {ag.status}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                             {ag.runtime || "Agente T.E.I.A."} {ag.group ? `· Grupo ${ag.group}` : ""}
                           </p>
                         </div>
                         {ag.latency_ms !== undefined && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAE4D6] dark:bg-[#223530] text-xs font-mono font-bold text-[#3B514A] dark:text-[#EAE4D6] shrink-0">
                             <Gauge size={13} /> {ag.latency_ms} ms
                           </span>
                         )}
@@ -584,12 +584,12 @@ export default function MonitorMAS() {
                         {Object.entries(ag.metrics || {}).map(([k, v]) => (
                           <div
                             key={k}
-                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs"
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/25 dark:border-[#C49A65]/20 text-xs"
                           >
-                            <span className="text-slate-500 dark:text-slate-400 truncate" title={formatMetricLabel(k)}>
+                            <span className="text-[#546862] dark:text-[#B6C2BC] truncate" title={formatMetricLabel(k)}>
                               {formatMetricLabel(k)}
                             </span>
-                            <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0">
+                            <span className="font-mono font-bold text-[#263C36] dark:text-[#F3EFE5] shrink-0">
                               {formatMetricValue(v)}
                             </span>
                           </div>
@@ -598,7 +598,7 @@ export default function MonitorMAS() {
 
                       {/* Fonte de Observação Honesta */}
                       {ag.observation_source && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-start gap-1.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-lg px-2.5 py-2 border border-slate-100 dark:border-slate-800">
+                        <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] flex items-start gap-1.5 bg-[#F3EFE5]/70 dark:bg-[#141F1C]/55 rounded-lg px-2.5 py-2 border border-[#C49A65]/25 dark:border-[#C49A65]/20">
                           <Info size={13} className="shrink-0 mt-0.5 text-slate-400" />
                           <span>{ag.observation_source}</span>
                         </p>
@@ -607,13 +607,13 @@ export default function MonitorMAS() {
 
                     {/* Expander Agent Shell AUML */}
                     {shell && (
-                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                      <div className="mt-4 pt-3 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
                         <button
                           type="button"
                           onClick={() =>
                             setExpandedShell((prev) => ({ ...prev, [ag.agent_id]: !prev[ag.agent_id] }))
                           }
-                          className="w-full flex items-center justify-between text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline"
+                          className="w-full flex items-center justify-between text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] hover:underline"
                         >
                           <span className="inline-flex items-center gap-1.5">
                             <Layers size={14} /> Especificação Agent Shell (AUML / BDI)
@@ -622,10 +622,10 @@ export default function MonitorMAS() {
                         </button>
 
                         {isExpanded && (
-                          <div className="mt-3 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                          <div className="mt-3 space-y-2.5 text-xs text-[#485E57] dark:text-[#C9C4B6]">
                             {shell.services?.length > 0 && (
                               <div>
-                                <p className="font-bold text-slate-800 dark:text-slate-100 mb-1">Serviços (&lt;&lt;service&gt;&gt;):</p>
+                                <p className="font-bold text-[#263C36] dark:text-[#F3EFE5] mb-1">Serviços (&lt;&lt;service&gt;&gt;):</p>
                                 <ul className="space-y-1 pl-3 list-disc">
                                   {shell.services.map((s) => (
                                     <li key={s.name}>
@@ -637,7 +637,7 @@ export default function MonitorMAS() {
                             )}
                             {shell.norms?.length > 0 && (
                               <div>
-                                <p className="font-bold text-slate-800 dark:text-slate-100 mb-1">Normas Institucionais:</p>
+                                <p className="font-bold text-[#263C36] dark:text-[#F3EFE5] mb-1">Normas Institucionais:</p>
                                 <ul className="space-y-0.5 pl-3 list-disc">
                                   {shell.norms.map((n, i) => (
                                     <li key={i}>{n}</li>
@@ -647,12 +647,12 @@ export default function MonitorMAS() {
                             )}
                             {shell.events_perceived?.length > 0 && (
                               <div>
-                                <p className="font-bold text-slate-800 dark:text-slate-100 mb-1">Eventos Percebidos:</p>
+                                <p className="font-bold text-[#263C36] dark:text-[#F3EFE5] mb-1">Eventos Percebidos:</p>
                                 <div className="flex flex-wrap gap-1">
                                   {shell.events_perceived.map((ev) => (
                                     <span
                                       key={ev}
-                                      className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]"
+                                      className="px-2 py-0.5 rounded bg-[#EAE4D6] dark:bg-[#223530] font-mono text-[11px]"
                                     >
                                       {ev}
                                     </span>
@@ -679,11 +679,11 @@ export default function MonitorMAS() {
                 { label: "Atendidos", count: softgoalSummary.atendido, cls: "text-emerald-600 dark:text-emerald-400" },
                 { label: "Parciais", count: softgoalSummary.parcial, cls: "text-amber-600 dark:text-amber-400" },
                 { label: "Degradados", count: softgoalSummary.degradado, cls: "text-rose-600 dark:text-rose-400" },
-                { label: "Pendentes", count: softgoalSummary.pendente, cls: "text-slate-600 dark:text-slate-300" },
+                { label: "Pendentes", count: softgoalSummary.pendente, cls: "text-[#485E57] dark:text-[#C9C4B6]" },
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4"
+                  className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4"
                 >
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{item.label}</span>
                   <p className={`mt-1 text-2xl font-black ${item.cls}`}>{item.count}</p>
@@ -697,7 +697,7 @@ export default function MonitorMAS() {
                 return (
                   <div
                     key={sg.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm"
+                    className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 shadow-sm"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
                       <div className="flex items-center gap-2.5">
@@ -708,17 +708,17 @@ export default function MonitorMAS() {
                         ) : (
                           <AlertTriangle size={20} className="text-amber-500 shrink-0" />
                         )}
-                        <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{sg.name}</h3>
+                        <h3 className="text-base font-extrabold text-[#263C36] dark:text-[#F3EFE5]">{sg.name}</h3>
                       </div>
                       <span className={`self-start sm:self-auto px-3 py-1 rounded-full text-xs font-black border ${badgeCls}`}>
                         {sg.status}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
-                      <strong className="text-slate-700 dark:text-slate-200">Critério mensurável:</strong> {sg.criterion}
+                    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mb-2">
+                      <strong className="text-[#3B514A] dark:text-[#EAE4D6]">Critério mensurável:</strong> {sg.criterion}
                     </p>
-                    <p className="text-xs font-mono bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-700 dark:text-slate-200">
+                    <p className="text-xs font-mono bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/25 dark:border-[#C49A65]/20 rounded-xl px-3 py-2 text-[#3B514A] dark:text-[#EAE4D6]">
                       {sg.evidence}
                     </p>
                     {sg.degraded_reason && (
@@ -738,14 +738,14 @@ export default function MonitorMAS() {
         {activeTab === "bancada" && (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* 3A: Verificador BNCC em RAM (3 colunas: Aprovadas / Rejeitadas / Inconclusivas) */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <SearchCheck size={20} />
                 </div>
                 <div>
-                  <h2 className="text-base font-black text-slate-900 dark:text-white">Verificador BNCC em RAM (Rust)</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <h2 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5]">Verificador BNCC em RAM (Rust)</h2>
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                     Separa explicitamente códigos aprovados, rejeitados e entradas inconclusivas.
                   </p>
                 </div>
@@ -753,26 +753,26 @@ export default function MonitorMAS() {
 
               <form onSubmit={handleVerifyBncc} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                     Texto pedagógico ou trecho de plano de aula
                   </label>
                   <textarea
                     rows={3}
                     value={bnccText}
                     onChange={(e) => setBnccText(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-sm text-[#263C36] dark:text-[#F3EFE5]"
                     placeholder="Cole texto contendo códigos BNCC..."
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                     Lista direta de códigos/tokens (separados por vírgula ou espaço)
                   </label>
                   <input
                     type="text"
                     value={bnccExtraCodes}
                     onChange={(e) => setBnccExtraCodes(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-100"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-sm font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     placeholder="Ex.: EF06HI07, EM13CNT101, EF99FAKE01"
                   />
                 </div>
@@ -787,12 +787,12 @@ export default function MonitorMAS() {
               </form>
 
               {bnccResult && (
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                <div className="pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-mono text-slate-500">
                       {bnccResult.engine} · {bnccResult.elapsed_ms ?? 0} ms · Índice: {bnccResult.index_size}
                     </span>
-                    <span className="font-bold text-slate-800 dark:text-white">
+                    <span className="font-bold text-[#263C36] dark:text-[#F3EFE5]">
                       Aderência: {bnccResult.adherence_rate}% ({bnccResult.softgoal_impact?.contribution})
                     </span>
                   </div>
@@ -826,7 +826,7 @@ export default function MonitorMAS() {
                       {bnccResult.valid_skills.map((sk) => (
                         <div key={sk.codigo} className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 text-xs">
                           <span className="font-mono font-black text-emerald-800 dark:text-emerald-300">{sk.codigo}</span>
-                          <p className="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">{sk.descricao}</p>
+                          <p className="text-[#485E57] dark:text-[#C9C4B6] mt-0.5 leading-relaxed">{sk.descricao}</p>
                         </div>
                       ))}
                     </div>
@@ -853,7 +853,7 @@ export default function MonitorMAS() {
                       {bnccResult.inconclusive_items.map((inc, idx) => (
                         <div key={idx} className="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs">
                           <span className="font-mono font-bold text-amber-800 dark:text-amber-300">{inc.input}</span>
-                          <span className="text-slate-600 dark:text-slate-300"> — {inc.reason}</span>
+                          <span className="text-[#485E57] dark:text-[#C9C4B6]"> — {inc.reason}</span>
                         </div>
                       ))}
                     </div>
@@ -863,14 +863,14 @@ export default function MonitorMAS() {
             </div>
 
             {/* 3B: Validador de Envelope FIPA ACL (Rust) */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <FileCode2 size={20} />
                 </div>
                 <div>
-                  <h2 className="text-base font-black text-slate-900 dark:text-white">Validador FIPA ACL (Rust)</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <h2 className="text-base font-black text-[#263C36] dark:text-[#F3EFE5]">Validador FIPA ACL (Rust)</h2>
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                     Verifica performativo, ontologia, restrição temporal e estrutura de mensagens AUML.
                   </p>
                 </div>
@@ -879,11 +879,11 @@ export default function MonitorMAS() {
               <form onSubmit={handleValidateAcl} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Performativo</label>
+                    <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Performativo</label>
                     <select
                       value={aclForm.performative}
                       onChange={(e) => setAclForm({ ...aclForm, performative: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     >
                       {PERFORMATIVES.map((p) => (
                         <option key={p} value={p}>{p}</option>
@@ -891,65 +891,65 @@ export default function MonitorMAS() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Timeout (ms)</label>
+                    <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Timeout (ms)</label>
                     <input
                       type="number"
                       value={aclForm.timeout_ms}
                       onChange={(e) => setAclForm({ ...aclForm, timeout_ms: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Sender</label>
+                    <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Sender</label>
                     <input
                       type="text"
                       value={aclForm.sender}
                       onChange={(e) => setAclForm({ ...aclForm, sender: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Receiver</label>
+                    <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Receiver</label>
                     <input
                       type="text"
                       value={aclForm.receiver}
                       onChange={(e) => setAclForm({ ...aclForm, receiver: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Protocolo</label>
+                    <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Protocolo</label>
                     <input
                       type="text"
                       value={aclForm.protocol}
                       onChange={(e) => setAclForm({ ...aclForm, protocol: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ontologia</label>
+                    <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Ontologia</label>
                     <input
                       type="text"
                       value={aclForm.ontology}
                       onChange={(e) => setAclForm({ ...aclForm, ontology: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Content (JSON)</label>
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Content (JSON)</label>
                   <textarea
                     rows={4}
                     value={aclForm.contentJson}
                     onChange={(e) => setAclForm({ ...aclForm, contentJson: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100"
+                    className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono text-[#263C36] dark:text-[#F3EFE5]"
                   />
                   {aclJsonError && <p className="text-xs text-rose-600 mt-1">{aclJsonError}</p>}
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={aclForm.blocking}
@@ -1004,12 +1004,12 @@ export default function MonitorMAS() {
         {activeTab === "traces" && (
           <div className="space-y-4">
             {/* Barra de filtros + Export + Retenção Segura */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-4 shadow-sm">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 space-y-4 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <select
                   value={traceFilters.mode}
                   onChange={(e) => setTraceFilters({ ...traceFilters, mode: e.target.value })}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+                  className="rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6]"
                 >
                   <option value="">Origem: Todas</option>
                   <option value="operacao_real">Somente Operação Real</option>
@@ -1018,7 +1018,7 @@ export default function MonitorMAS() {
                 <select
                   value={traceFilters.protocol}
                   onChange={(e) => setTraceFilters({ ...traceFilters, protocol: e.target.value })}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+                  className="rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6]"
                 >
                   <option value="">Protocolo: Todos</option>
                   <option value="sd_geracao_plano_bncc">sd_geracao_plano_bncc</option>
@@ -1027,7 +1027,7 @@ export default function MonitorMAS() {
                 <select
                   value={traceFilters.performative}
                   onChange={(e) => setTraceFilters({ ...traceFilters, performative: e.target.value })}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+                  className="rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6]"
                 >
                   <option value="">Performativo: Todos</option>
                   {PERFORMATIVES.map((p) => (
@@ -1037,7 +1037,7 @@ export default function MonitorMAS() {
                 <select
                   value={traceFilters.status}
                   onChange={(e) => setTraceFilters({ ...traceFilters, status: e.target.value })}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+                  className="rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6]"
                 >
                   <option value="">Status: Todos</option>
                   <option value="ok">ok</option>
@@ -1047,16 +1047,16 @@ export default function MonitorMAS() {
                 <button
                   type="button"
                   onClick={fetchTraces}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1565C0] hover:bg-[#0D47A1] text-white px-3 py-2 text-xs font-bold transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white px-3 py-2 text-xs font-bold transition-colors"
                 >
                   <RefreshCw size={13} className={tracesLoading ? "animate-spin" : ""} /> Filtrar
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Exibindo <strong className="text-slate-800 dark:text-white">{traces.length}</strong> de{" "}
-                  <strong className="text-slate-800 dark:text-white">{tracesTotalStored}</strong> registros (dados pessoais sanitizados via LGPD).
+              <div className="pt-3 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-[#546862] dark:text-[#B6C2BC]">
+                  Exibindo <strong className="text-[#263C36] dark:text-[#F3EFE5]">{traces.length}</strong> de{" "}
+                  <strong className="text-[#263C36] dark:text-[#F3EFE5]">{tracesTotalStored}</strong> registros (dados pessoais sanitizados via LGPD).
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -1064,7 +1064,7 @@ export default function MonitorMAS() {
                     type="button"
                     onClick={handleExportTraces}
                     disabled={traces.length === 0}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#EAE4D6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530] disabled:opacity-40"
                   >
                     <Download size={13} /> Exportar JSON
                   </button>
@@ -1076,14 +1076,14 @@ export default function MonitorMAS() {
                   >
                     <Trash2 size={13} /> Limpar simulações
                   </button>
-                  <div className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <div className="inline-flex items-center gap-1.5 bg-[#EAE4D6] dark:bg-[#223530] px-2 py-1 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                     <span className="text-[11px] font-bold text-slate-500">&gt;</span>
                     <input
                       type="number"
                       min={7}
                       value={cleanupDays}
                       onChange={(e) => setCleanupDays(e.target.value)}
-                      className="w-12 bg-white dark:bg-slate-900 rounded px-1.5 py-0.5 text-xs font-mono text-center border border-slate-200 dark:border-slate-700"
+                      className="w-12 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded px-1.5 py-0.5 text-xs font-mono text-center border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                     />
                     <span className="text-[11px] font-bold text-slate-500">d</span>
                     <button
@@ -1100,7 +1100,7 @@ export default function MonitorMAS() {
             </div>
 
             {/* Lista de Traces */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+            <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl overflow-hidden shadow-sm">
               {tracesLoading ? (
                 <div className="p-10 text-center text-sm text-slate-400">Carregando traces AUML/BDI...</div>
               ) : traces.length === 0 ? (
@@ -1108,11 +1108,11 @@ export default function MonitorMAS() {
                   Nenhum trace encontrado para os filtros aplicados.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20">
                   {traces.map((t) => {
                     const open = expandedTraceId === t.id
                     return (
-                      <div key={t.id} className="p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                      <div key={t.id} className="p-4 hover:bg-[#F3EFE5]/75 dark:hover:bg-[#223530]/70 transition-colors">
                         <button
                           type="button"
                           onClick={() => setExpandedTraceId(open ? null : t.id)}
@@ -1123,7 +1123,7 @@ export default function MonitorMAS() {
                             <span className="px-2 py-0.5 rounded font-mono text-[11px] font-black bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300">
                               {t.performative}
                             </span>
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                            <span className="text-xs font-bold text-[#263C36] dark:text-[#F3EFE5]">
                               {t.sender_agent} → {t.receiver_agent}
                             </span>
                             <span className="text-[11px] font-mono text-slate-400">{t.protocol}</span>
@@ -1146,25 +1146,25 @@ export default function MonitorMAS() {
                         {open && (
                           <div className="mt-3 pl-6 grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
                             <div className="space-y-2">
-                              <p className="text-slate-500 dark:text-slate-400">
+                              <p className="text-[#546862] dark:text-[#B6C2BC]">
                                 <strong>Conversation ID:</strong> <span className="font-mono">{t.conversation_id}</span>
                               </p>
-                              <p className="text-slate-500 dark:text-slate-400">
+                              <p className="text-[#546862] dark:text-[#B6C2BC]">
                                 <strong>Ontologia:</strong> {t.ontology} · <strong>Blocking:</strong> {t.blocking ? "Sim" : "Não"} · <strong>Timeout:</strong> {t.timeout_ms} ms
                               </p>
                               {t.bdi_precondition && (
-                                <p className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+                                <p className="p-2 rounded-lg bg-[#F3EFE5] dark:bg-[#141F1C] font-mono text-[11px]">
                                   <strong>&lt;&lt;Precondition&gt;&gt;:</strong> {t.bdi_precondition}
                                 </p>
                               )}
                               {t.bdi_postcondition && (
-                                <p className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+                                <p className="p-2 rounded-lg bg-[#F3EFE5] dark:bg-[#141F1C] font-mono text-[11px]">
                                   <strong>&lt;&lt;Postcondition&gt;&gt;:</strong> {t.bdi_postcondition}
                                 </p>
                               )}
                             </div>
                             <div>
-                              <p className="font-bold text-slate-700 dark:text-slate-200 mb-1">Payload Sanitizado (LGPD):</p>
+                              <p className="font-bold text-[#3B514A] dark:text-[#EAE4D6] mb-1">Payload Sanitizado (LGPD):</p>
                               <pre className="p-3 rounded-xl bg-slate-900 text-slate-100 overflow-x-auto text-[11px] max-h-56">
                                 {JSON.stringify(t.payload, null, 2)}
                               </pre>
@@ -1200,10 +1200,10 @@ export default function MonitorMAS() {
               {/* Formulário do Simulador */}
               <form
                 onSubmit={handleRunSimulation}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-4 shadow-sm"
+                className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 md:p-6 space-y-4 shadow-sm"
               >
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1.5">
                     Protocolo AUML a simular
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1218,7 +1218,7 @@ export default function MonitorMAS() {
                         className={`p-3 rounded-xl border text-left text-xs font-bold transition-all ${
                           simProtocol === p.id
                             ? "bg-amber-50 dark:bg-amber-900/30 border-amber-400 text-amber-900 dark:text-amber-200"
-                            : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                            : "bg-[#F3EFE5] dark:bg-[#141F1C] border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#485E57] dark:text-[#C9C4B6]"
                         }`}
                       >
                         <span className="block font-mono text-[10px] opacity-75">{p.id}</span>
@@ -1232,82 +1232,82 @@ export default function MonitorMAS() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Disciplina</label>
+                        <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Disciplina</label>
                         <input
                           type="text"
                           value={simDisciplina}
                           onChange={(e) => setSimDisciplina(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
+                          className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nível de Ensino</label>
+                        <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Nível de Ensino</label>
                         <input
                           type="text"
                           value={simNivel}
                           onChange={(e) => setSimNivel(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
+                          className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Prompt pedagógico simulado</label>
+                      <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Prompt pedagógico simulado</label>
                       <input
                         type="text"
                         value={simPrompt}
                         onChange={(e) => setSimPrompt(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
+                        className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">
                         Códigos BNCC candidatos (teste reais + alucinados)
                       </label>
                       <input
                         type="text"
                         value={simCodesText}
                         onChange={(e) => setSimCodesText(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono"
+                        className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono"
                       />
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Título da produção simulada</label>
+                      <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Título da produção simulada</label>
                       <input
                         type="text"
                         value={simTitle}
                         onChange={(e) => setSimTitle(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
+                        className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ID do Autor</label>
+                        <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">ID do Autor</label>
                         <input
                           type="number"
                           value={simAuthorId}
                           onChange={(e) => setSimAuthorId(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono"
+                          className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Quórum [weight = Q]</label>
+                        <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1">Quórum [weight = Q]</label>
                         <input
                           type="number"
                           min={1}
                           max={5}
                           value={simQuorum}
                           onChange={(e) => setSimQuorum(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono"
+                          className="w-full rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-3 py-2 text-xs font-mono"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6]">
                           Votos simulados (use mesmo ID do autor para testar Norma N3)
                         </span>
                         <button
@@ -1318,7 +1318,7 @@ export default function MonitorMAS() {
                               { reviewer_id: 30 + prev.length, decision: "approve", notes: "Parecer favorável" },
                             ])
                           }
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:bg-slate-200"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#EAE4D6] dark:bg-[#223530] text-[11px] font-bold hover:bg-slate-200"
                         >
                           <Plus size={12} /> Adicionar voto
                         </button>
@@ -1333,7 +1333,7 @@ export default function MonitorMAS() {
                                 prev.map((item, i) => (i === idx ? { ...item, reviewer_id: e.target.value } : item))
                               )
                             }
-                            className="col-span-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5 text-xs font-mono"
+                            className="col-span-3 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-2 py-1.5 text-xs font-mono"
                             title="ID Revisor"
                           />
                           <select
@@ -1343,7 +1343,7 @@ export default function MonitorMAS() {
                                 prev.map((item, i) => (i === idx ? { ...item, decision: e.target.value } : item))
                               )
                             }
-                            className="col-span-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5 text-xs font-bold"
+                            className="col-span-4 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-2 py-1.5 text-xs font-bold"
                           >
                             <option value="approve">approve</option>
                             <option value="reject">reject</option>
@@ -1357,7 +1357,7 @@ export default function MonitorMAS() {
                                 prev.map((item, i) => (i === idx ? { ...item, notes: e.target.value } : item))
                               )
                             }
-                            className="col-span-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5 text-xs"
+                            className="col-span-4 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C] px-2 py-1.5 text-xs"
                           />
                           <button
                             type="button"
@@ -1384,9 +1384,9 @@ export default function MonitorMAS() {
               </form>
 
               {/* Resultado da Simulação */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 md:p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-sm font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
                     <Sparkles size={16} className="text-amber-500" /> Sequência de Mensagens AUML
                   </h3>
                   {simOutput?.conversation_id && (
@@ -1401,9 +1401,9 @@ export default function MonitorMAS() {
                 ) : (
                   <div className="space-y-3">
                     {simOutput.final_status && (
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="p-3 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span>
-                          Decisão final: <strong className="text-slate-900 dark:text-white">{simOutput.final_status}</strong>
+                          Decisão final: <strong className="text-[#263C36] dark:text-[#F3EFE5]">{simOutput.final_status}</strong>
                         </span>
                         <span>
                           Tokens de aprovação: <strong>{simOutput.approval_tokens}/{simOutput.quorum}</strong> · Aresta [weight=Q]:{" "}
@@ -1416,14 +1416,14 @@ export default function MonitorMAS() {
                       {(simOutput.messages || []).map((m, idx) => (
                         <div
                           key={idx}
-                          className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs space-y-1"
+                          className="p-3 rounded-xl border border-[#C49A65]/25 dark:border-[#C49A65]/20 bg-[#F3EFE5]/70 dark:bg-[#141F1C]/55 text-xs space-y-1"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono font-black text-[10px]">
                                 {m.performative}
                               </span>
-                              <span className="font-bold text-slate-800 dark:text-slate-100">
+                              <span className="font-bold text-[#263C36] dark:text-[#F3EFE5]">
                                 {m.sender} → {m.receiver}
                               </span>
                             </div>

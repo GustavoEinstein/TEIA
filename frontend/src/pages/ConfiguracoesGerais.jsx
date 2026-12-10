@@ -213,7 +213,7 @@ export default function ConfiguracoesGerais() {
       text: `Público-alvo: ${alvo}.`,
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#1565C0",
+      confirmButtonColor: "#762F3D",
       confirmButtonText: "Enviar agora",
       cancelButtonText: "Cancelar",
     })
@@ -242,9 +242,9 @@ export default function ConfiguracoesGerais() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center transition-colors duration-200">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center transition-colors duration-200">
         <Loader2 className="animate-spin text-purple-600 mb-4" size={32} />
-        <p className="text-slate-500 dark:text-slate-400 font-bold">Carregando arquitetura do sistema...</p>
+        <p className="text-[#546862] dark:text-[#B6C2BC] font-bold">Carregando arquitetura do sistema...</p>
       </div>
     )
   }
@@ -259,38 +259,38 @@ export default function ConfiguracoesGerais() {
     { id: "diagnostico", label: "Diagnóstico", icon: Activity, badge: null },
   ]
 
-  const inputClass = "flex-1 bg-transparent border-none outline-none px-4 py-3 text-sm font-black text-slate-900 dark:text-white placeholder-slate-400"
+  const inputClass = "flex-1 bg-transparent border-none outline-none px-4 py-3 text-sm font-black text-[#263C36] dark:text-[#F3EFE5] placeholder-slate-400"
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8 pb-20 transition-colors duration-200">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-20 transition-colors duration-200">
       <div className="max-w-[1200px] mx-auto">
         {/* Topo */}
         <header className="mb-6">
           <div className="flex items-center justify-between gap-3 mb-5">
             <button
               onClick={() => navigate("/dashboard/central-admin")}
-              className="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors"
+              className="inline-flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-blue-400 font-bold text-sm transition-colors"
             >
               <ArrowLeft size={16} /> Voltar à Central
             </button>
             <button
               onClick={() => carregarConfiguracoes(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
             >
               <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} /> Atualizar
             </button>
           </div>
 
-          <div className="flex items-center gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-4 pb-6 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
             <div className="w-14 h-14 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center shrink-0 border border-purple-200 dark:border-purple-800/50">
               <Settings size={28} className="text-purple-700 dark:text-purple-400" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
                 Configurações do Sistema
               </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                 Gerencie economia de XP, revisão duplo-cego, catálogos de cadastro, avisos in-app e saúde do ambiente.
               </p>
             </div>
@@ -299,37 +299,37 @@ export default function ConfiguracoesGerais() {
 
         {/* KPIs de resumo */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Escolas Ativas</span>
               <School size={16} className="text-emerald-500" />
             </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{escolas.length}</p>
+            <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">{escolas.length}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Disponíveis no cadastro</p>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Disciplinas</span>
               <BookOpen size={16} className="text-amber-500" />
             </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{disciplinas.length}</p>
+            <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">{disciplinas.length}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Áreas pedagógicas</p>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Duplo-Cego</span>
               <FileCheck size={16} className="text-indigo-500" />
             </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">
+            <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">
               {xpConfig.min_aprovacoes_revisao ?? 2} parecer{(xpConfig.min_aprovacoes_revisao ?? 2) > 1 ? "es" : ""}
             </p>
             <p className="text-[11px] text-slate-400 mt-0.5">Mínimo para publicar</p>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
               <span>Saúde Técnica</span>
               <Activity size={16} className={sistemaSaudavel ? "text-emerald-500" : "text-red-500"} />
             </div>
@@ -354,8 +354,8 @@ export default function ConfiguracoesGerais() {
                   onClick={() => setActiveTab(t.id)}
                   className={`flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl font-bold text-sm transition-all shrink-0 lg:w-full ${
                     active
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-800"
-                      : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                      ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#263C36] dark:text-[#F3EFE5] shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25"
+                      : "text-slate-500 hover:bg-[#EAE4D6] dark:hover:bg-[#223530]/70"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -364,7 +364,7 @@ export default function ConfiguracoesGerais() {
                   </span>
                   <span className="flex items-center gap-1.5">
                     {t.badge !== null && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6]">
                         {t.badge}
                       </span>
                     )}
@@ -375,24 +375,24 @@ export default function ConfiguracoesGerais() {
             })}
           </aside>
 
-          <main className="flex-1 w-full bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-8">
+          <main className="flex-1 w-full bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-8">
             {/* ================= ABA 1: ECONOMIA DE XP ================= */}
             {activeTab === "economia" && (
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-800/50">
-                      <TrendingUp size={24} className="text-[#1565C0] dark:text-blue-400" />
+                      <TrendingUp size={24} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Pesos de Gamificação & Revisão</h2>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Calibre o ganho de XP por ação e o rigor da revisão por pares.</p>
+                      <h2 className="text-xl font-extrabold text-[#263C36] dark:text-[#F3EFE5]">Pesos de Gamificação & Revisão</h2>
+                      <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">Calibre o ganho de XP por ação e o rigor da revisão por pares.</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={restaurarPadraoXp}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#F3EFE5] dark:hover:bg-[#223530] transition-colors"
                   >
                     <RotateCcw size={14} /> Restaurar padrão
                   </button>
@@ -408,12 +408,12 @@ export default function ConfiguracoesGerais() {
                     ].map((field) => {
                       const FieldIcon = field.icon
                       return (
-                        <div key={field.name} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-                          <label className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                            <FieldIcon size={16} className="text-[#1565C0] dark:text-blue-400" /> {field.label}
+                        <div key={field.name} className="p-4 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C]/60 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
+                          <label className="flex items-center gap-2 text-sm font-bold text-[#3B514A] dark:text-[#EAE4D6] mb-1">
+                            <FieldIcon size={16} className="text-[#762F3D] dark:text-[#D4AD7A]" /> {field.label}
                           </label>
                           <p className="text-[11px] text-slate-400 mb-3">{field.hint}</p>
-                          <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-[#1565C0]">
+                          <div className="flex items-center bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl overflow-hidden focus-within:border-[#762F3D]">
                             <input
                               type="number"
                               min={0}
@@ -422,7 +422,7 @@ export default function ConfiguracoesGerais() {
                               onChange={(e) => handleXpChange(field.name, e.target.value)}
                               className={inputClass}
                             />
-                            <span className="px-4 py-3 bg-slate-100 dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-black text-xs">
+                            <span className="px-4 py-3 bg-[#EAE4D6] dark:bg-[#223530] border-l border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#546862] dark:text-[#B6C2BC] font-black text-xs">
                               XP
                             </span>
                           </div>
@@ -455,7 +455,7 @@ export default function ConfiguracoesGerais() {
                             className={`text-left p-3.5 rounded-xl border transition-all ${
                               selected
                                 ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/20"
-                                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-300"
+                                : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#D7D2C6] hover:border-indigo-300"
                             }`}
                           >
                             <div className="font-black text-sm">{opt.title}</div>
@@ -469,8 +469,8 @@ export default function ConfiguracoesGerais() {
                   </div>
 
                   {/* Simulador de progressão */}
-                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                  <div className="p-5 rounded-2xl bg-[#F3EFE5] dark:bg-[#141F1C]/60 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
+                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] mb-3">
                       <Sparkles size={14} className="text-amber-500" /> Simulador de Progressão com os Pesos Atuais
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -478,10 +478,10 @@ export default function ConfiguracoesGerais() {
                         const prodsNeeded = xpConfig.xp_aprovacao > 0 ? Math.ceil(m.target / xpConfig.xp_aprovacao) : "∞"
                         const revsNeeded = xpConfig.xp_revisao > 0 ? Math.ceil(m.target / xpConfig.xp_revisao) : "∞"
                         return (
-                          <div key={m.label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+                          <div key={m.label} className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl p-3.5">
                             <p className={`text-xs font-black ${m.color}`}>{m.label}</p>
                             <p className="text-[11px] text-slate-400 mb-2">Meta: {m.target} XP</p>
-                            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                            <div className="text-xs text-[#485E57] dark:text-[#C9C4B6] space-y-1">
                               <div>• <strong>{prodsNeeded}</strong> prática(s) aprovada(s)</div>
                               <div>• ou <strong>{revsNeeded}</strong> revisão(ões) feitas</div>
                             </div>
@@ -495,7 +495,7 @@ export default function ConfiguracoesGerais() {
                     <button
                       type="submit"
                       disabled={savingXp}
-                      className="inline-flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-colors shadow-md shadow-blue-500/20 w-full sm:w-auto disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white px-8 py-3 rounded-xl font-bold transition-colors shadow-md shadow-blue-500/20 w-full sm:w-auto disabled:opacity-60"
                     >
                       {savingXp ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />} Salvar Regras
                     </button>
@@ -513,8 +513,8 @@ export default function ConfiguracoesGerais() {
                       <School size={24} className="text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Instituições de Ensino</h2>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Opções exibidas no cadastro de novos professores.</p>
+                      <h2 className="text-xl font-extrabold text-[#263C36] dark:text-[#F3EFE5]">Instituições de Ensino</h2>
+                      <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">Opções exibidas no cadastro de novos professores.</p>
                     </div>
                   </div>
                   <button
@@ -527,14 +527,14 @@ export default function ConfiguracoesGerais() {
                 </div>
 
                 {/* Cadastro individual */}
-                <div className="flex flex-col sm:flex-row gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800 mb-4">
+                <div className="flex flex-col sm:flex-row gap-3 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 p-3 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 mb-4">
                   <input
                     type="text"
                     placeholder="Digite o nome de uma nova escola..."
                     value={novaEscola}
                     onChange={(e) => setNovaEscola(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && adicionarItem("escola", novaEscola, setNovaEscola)}
-                    className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2.5 outline-none text-sm dark:text-white"
+                    className="flex-1 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-lg px-4 py-2.5 outline-none text-sm dark:text-white"
                   />
                   <button
                     onClick={() => adicionarItem("escola", novaEscola, setNovaEscola)}
@@ -555,13 +555,13 @@ export default function ConfiguracoesGerais() {
                       value={loteEscolasTexto}
                       onChange={(e) => setLoteEscolasTexto(e.target.value)}
                       placeholder={"CEF 01 do Plano Piloto\nCEM Elefante Branco\nEC 308 Sul"}
-                      className="w-full rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 p-3 text-sm outline-none dark:text-white"
+                      className="w-full rounded-lg bg-[#FAF7F0] dark:bg-[#1B2A26] border border-emerald-200 dark:border-emerald-800 p-3 text-sm outline-none dark:text-white"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setShowLoteEscola(false)}
-                        className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                       >
                         Cancelar
                       </button>
@@ -584,7 +584,7 @@ export default function ConfiguracoesGerais() {
                     placeholder="Buscar escola cadastrada..."
                     value={buscaEscola}
                     onChange={(e) => setBuscaEscola(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-emerald-500 dark:text-white"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-emerald-500 dark:text-white"
                   />
                 </div>
 
@@ -593,7 +593,7 @@ export default function ConfiguracoesGerais() {
                   {escolasFiltradas.map((e) => (
                     <div
                       key={e.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C]/40 border border-[#C49A65]/35 dark:border-[#C49A65]/25"
                     >
                       {editingEscolaId === e.id ? (
                         <div className="flex-1 flex flex-col gap-2">
@@ -602,7 +602,7 @@ export default function ConfiguracoesGerais() {
                               type="text"
                               value={editingEscolaNome}
                               onChange={(ev) => setEditingEscolaNome(ev.target.value)}
-                              className="flex-1 bg-white dark:bg-slate-900 border border-emerald-400 rounded-lg px-3 py-1.5 text-sm font-bold outline-none dark:text-white"
+                              className="flex-1 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-emerald-400 rounded-lg px-3 py-1.5 text-sm font-bold outline-none dark:text-white"
                             />
                             <button
                               onClick={() =>
@@ -615,13 +615,13 @@ export default function ConfiguracoesGerais() {
                             </button>
                             <button
                               onClick={() => setEditingEscolaId(null)}
-                              className="p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                              className="p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-[#485E57] dark:text-[#C9C4B6]"
                               title="Cancelar"
                             >
                               <X size={15} />
                             </button>
                           </div>
-                          <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+                          <label className="flex items-center gap-2 text-xs text-[#546862] dark:text-[#B6C2BC] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={syncPerfisEscola}
@@ -635,7 +635,7 @@ export default function ConfiguracoesGerais() {
                         <>
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">{e.nome}</span>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#546862] dark:text-[#B6C2BC] shrink-0">
                               <Users size={11} /> {e.total_docentes ?? 0}
                             </span>
                           </div>
@@ -647,7 +647,7 @@ export default function ConfiguracoesGerais() {
                                 setSyncPerfisEscola(true)
                               }}
                               title="Renomear escola"
-                              className="p-2 rounded-lg text-slate-500 hover:text-[#1565C0] hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+                              className="p-2 rounded-lg text-slate-500 hover:text-[#762F3D] hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
                             >
                               <Pencil size={15} />
                             </button>
@@ -681,8 +681,8 @@ export default function ConfiguracoesGerais() {
                       <BookOpen size={24} className="text-amber-600 dark:text-amber-500" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Disciplinas e Áreas</h2>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Áreas de atuação usadas no cadastro e na fila de revisão duplo-cego.</p>
+                      <h2 className="text-xl font-extrabold text-[#263C36] dark:text-[#F3EFE5]">Disciplinas e Áreas</h2>
+                      <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">Áreas de atuação usadas no cadastro e na fila de revisão duplo-cego.</p>
                     </div>
                   </div>
                   <button
@@ -694,14 +694,14 @@ export default function ConfiguracoesGerais() {
                   </button>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-800 mb-4">
+                <div className="flex flex-col sm:flex-row gap-3 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 p-3 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 mb-4">
                   <input
                     type="text"
                     placeholder="Digite o nome de uma nova disciplina..."
                     value={novaDisciplina}
                     onChange={(e) => setNovaDisciplina(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && adicionarItem("disciplina", novaDisciplina, setNovaDisciplina)}
-                    className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2.5 outline-none text-sm dark:text-white"
+                    className="flex-1 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-lg px-4 py-2.5 outline-none text-sm dark:text-white"
                   />
                   <button
                     onClick={() => adicionarItem("disciplina", novaDisciplina, setNovaDisciplina)}
@@ -721,13 +721,13 @@ export default function ConfiguracoesGerais() {
                       value={loteDisciplinasTexto}
                       onChange={(e) => setLoteDisciplinasTexto(e.target.value)}
                       placeholder={"Educação Infantil\nRobótica Educacional\nLíngua Espanhola"}
-                      className="w-full rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 p-3 text-sm outline-none dark:text-white"
+                      className="w-full rounded-lg bg-[#FAF7F0] dark:bg-[#1B2A26] border border-amber-200 dark:border-amber-800 p-3 text-sm outline-none dark:text-white"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setShowLoteDisciplina(false)}
-                        className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                       >
                         Cancelar
                       </button>
@@ -749,7 +749,7 @@ export default function ConfiguracoesGerais() {
                     placeholder="Buscar disciplina..."
                     value={buscaDisciplina}
                     onChange={(e) => setBuscaDisciplina(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-amber-500 dark:text-white"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-amber-500 dark:text-white"
                   />
                 </div>
 
@@ -766,7 +766,7 @@ export default function ConfiguracoesGerais() {
                               type="text"
                               value={editingDisciplinaNome}
                               onChange={(ev) => setEditingDisciplinaNome(ev.target.value)}
-                              className="flex-1 bg-white dark:bg-slate-900 border border-amber-400 rounded-lg px-3 py-1.5 text-sm font-bold outline-none dark:text-white"
+                              className="flex-1 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-amber-400 rounded-lg px-3 py-1.5 text-sm font-bold outline-none dark:text-white"
                             />
                             <button
                               onClick={() =>
@@ -779,13 +779,13 @@ export default function ConfiguracoesGerais() {
                             </button>
                             <button
                               onClick={() => setEditingDisciplinaId(null)}
-                              className="p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                              className="p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-[#485E57] dark:text-[#C9C4B6]"
                               title="Cancelar"
                             >
                               <X size={15} />
                             </button>
                           </div>
-                          <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+                          <label className="flex items-center gap-2 text-xs text-[#546862] dark:text-[#B6C2BC] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={syncPerfisDisciplina}
@@ -799,7 +799,7 @@ export default function ConfiguracoesGerais() {
                         <>
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="text-sm font-bold text-slate-800 dark:text-amber-200 truncate">{d.nome}</span>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/50 text-amber-700 dark:text-amber-400 shrink-0">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF7F0] dark:bg-[#1B2A26] border border-amber-200 dark:border-amber-800/50 text-amber-700 dark:text-amber-400 shrink-0">
                               <Users size={11} /> {d.total_docentes ?? 0}
                             </span>
                           </div>
@@ -811,7 +811,7 @@ export default function ConfiguracoesGerais() {
                                 setSyncPerfisDisciplina(true)
                               }}
                               title="Renomear disciplina"
-                              className="p-2 rounded-lg text-slate-500 hover:text-[#1565C0] hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+                              className="p-2 rounded-lg text-slate-500 hover:text-[#762F3D] hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
                             >
                               <Pencil size={15} />
                             </button>
@@ -844,8 +844,8 @@ export default function ConfiguracoesGerais() {
                     <Megaphone size={24} className="text-purple-600 dark:text-purple-400" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Avisos da Coordenação (Sininho)</h2>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <h2 className="text-xl font-extrabold text-[#263C36] dark:text-[#F3EFE5]">Avisos da Coordenação (Sininho)</h2>
+                    <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
                       Envie comunicados oficiais em tempo real para o sininho de notificações dos docentes.
                     </p>
                   </div>
@@ -854,13 +854,13 @@ export default function ConfiguracoesGerais() {
                 <form onSubmit={enviarComunicado} className="space-y-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] mb-1.5">
                         Filtrar por Escola (opcional)
                       </label>
                       <select
                         value={comunicadoEscola}
                         onChange={(e) => setComunicadoEscola(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-semibold dark:text-white outline-none focus:border-purple-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-sm font-semibold dark:text-white outline-none focus:border-purple-500"
                       >
                         <option value="">Todas as escolas</option>
                         {escolas.map((e) => (
@@ -869,13 +869,13 @@ export default function ConfiguracoesGerais() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] mb-1.5">
                         Filtrar por Disciplina (opcional)
                       </label>
                       <select
                         value={comunicadoDisciplina}
                         onChange={(e) => setComunicadoDisciplina(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-semibold dark:text-white outline-none focus:border-purple-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-sm font-semibold dark:text-white outline-none focus:border-purple-500"
                       >
                         <option value="">Todas as disciplinas</option>
                         {disciplinas.map((d) => (
@@ -886,7 +886,7 @@ export default function ConfiguracoesGerais() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] mb-1.5">
                       Título do Comunicado
                     </label>
                     <input
@@ -895,12 +895,12 @@ export default function ConfiguracoesGerais() {
                       placeholder="Ex.: Oficina Presencial T.E.I.A nesta sexta-feira!"
                       value={comunicadoTitulo}
                       onChange={(e) => setComunicadoTitulo(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-bold dark:text-white outline-none focus:border-purple-500"
+                      className="w-full px-4 py-3 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-sm font-bold dark:text-white outline-none focus:border-purple-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] mb-1.5">
                       Mensagem
                     </label>
                     <textarea
@@ -909,24 +909,24 @@ export default function ConfiguracoesGerais() {
                       placeholder="Escreva a mensagem curta e objetiva que aparecerá no sininho e no toast dos professores..."
                       value={comunicadoMensagem}
                       onChange={(e) => setComunicadoMensagem(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm dark:text-white outline-none focus:border-purple-500"
+                      className="w-full px-4 py-3 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-sm dark:text-white outline-none focus:border-purple-500"
                     />
                   </div>
 
                   {/* Prévia ao vivo */}
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-dashed border-slate-300 dark:border-slate-700">
+                  <div className="p-4 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C]/70 border border-dashed border-slate-300 dark:border-slate-700">
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
                       Prévia no Sininho do Docente
                     </p>
-                    <div className="flex items-start gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm">
+                    <div className="flex items-start gap-3 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl p-3.5 shadow-sm">
                       <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-800 flex items-center justify-center shrink-0">
                         <Megaphone size={17} className="text-purple-600 dark:text-purple-400" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-black text-slate-900 dark:text-white">
+                        <p className="text-xs font-black text-[#263C36] dark:text-[#F3EFE5]">
                           📢 {comunicadoTitulo.trim() || "Título do comunicado aparecerá aqui"}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                           {comunicadoMensagem.trim() || "O texto do aviso será exibido com destaque no sininho e em toast na tela."}
                         </p>
                       </div>
@@ -952,11 +952,11 @@ export default function ConfiguracoesGerais() {
               <div>
                 <div className="flex items-center gap-4 mb-6">
                   <div className="w-12 h-12 bg-sky-100 dark:bg-sky-900/30 rounded-xl flex items-center justify-center shrink-0 border border-sky-200 dark:border-sky-800/50">
-                    <Activity size={24} className="text-[#1565C0] dark:text-sky-400" />
+                    <Activity size={24} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Diagnóstico do Ambiente</h2>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <h2 className="text-xl font-extrabold text-[#263C36] dark:text-[#F3EFE5]">Diagnóstico do Ambiente</h2>
+                    <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
                       Status somente leitura dos subsistemas essenciais da plataforma (nenhuma credencial sensível é exposta).
                     </p>
                   </div>
@@ -965,80 +965,80 @@ export default function ConfiguracoesGerais() {
                 {diagnostico ? (
                   <div className="space-y-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+                      <div className="p-4 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C]/50">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-white">
+                          <span className="flex items-center gap-2 text-sm font-black text-[#263C36] dark:text-[#F3EFE5]">
                             <Database size={16} className="text-blue-500" /> Banco de Dados
                           </span>
                           <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${diagnostico.database?.ok ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" : "bg-red-100 text-red-700"}`}>
                             {diagnostico.database?.ok ? "Conectado" : "Erro"}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                           Engine: <strong>{diagnostico.database?.engine}</strong>
                           {diagnostico.database?.journal_mode ? ` • Journal: ${diagnostico.database.journal_mode.toUpperCase()}` : ""}
                         </p>
                       </div>
 
-                      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+                      <div className="p-4 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C]/50">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-white">
+                          <span className="flex items-center gap-2 text-sm font-black text-[#263C36] dark:text-[#F3EFE5]">
                             <Cpu size={16} className="text-indigo-500" /> Motor de IA
                           </span>
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 uppercase">
                             {diagnostico.ia?.provider}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                           Gemini Key: <strong>{diagnostico.ia?.gemini_configured ? "Configurada" : "Não definida"}</strong>
                           {diagnostico.ia?.ollama_url ? ` • Ollama: ${diagnostico.ia.ollama_url}` : ""}
                         </p>
                       </div>
 
-                      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+                      <div className="p-4 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C]/50">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-white">
+                          <span className="flex items-center gap-2 text-sm font-black text-[#263C36] dark:text-[#F3EFE5]">
                             <Mail size={16} className="text-amber-500" /> Serviço de E-mail (SMTP)
                           </span>
                           <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${diagnostico.email?.configured ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"}`}>
                             {diagnostico.email?.configured ? "Configurado" : "Pendente"}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                           Host: <strong>{diagnostico.email?.host}</strong> • Porta: <strong>{diagnostico.email?.port}</strong>
                         </p>
                       </div>
 
-                      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+                      <div className="p-4 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-[#F3EFE5] dark:bg-[#141F1C]/50">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-white">
+                          <span className="flex items-center gap-2 text-sm font-black text-[#263C36] dark:text-[#F3EFE5]">
                             <HardDrive size={16} className="text-emerald-500" /> Backup Google Drive
                           </span>
                           <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${diagnostico.google_drive?.configured ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"}`}>
                             {diagnostico.google_drive?.configured ? "Ativo" : "Inativo"}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                           Cache Django: <strong>{diagnostico.cache?.ok ? "Respondendo" : "Indisponível"}</strong>
                         </p>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
-                        <p className="text-xl font-black text-slate-900 dark:text-white">{diagnostico.totais?.docentes_ativos ?? 0}</p>
+                      <div className="p-3.5 rounded-xl bg-[#FAF7F0] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-center">
+                        <p className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5]">{diagnostico.totais?.docentes_ativos ?? 0}</p>
                         <p className="text-[11px] font-bold text-slate-400">Docentes Ativos</p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                      <div className="p-3.5 rounded-xl bg-[#FAF7F0] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-center">
                         <p className="text-xl font-black text-amber-600 dark:text-amber-400">{diagnostico.totais?.contas_pendentes ?? 0}</p>
                         <p className="text-[11px] font-bold text-slate-400">Contas Pendentes</p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                      <div className="p-3.5 rounded-xl bg-[#FAF7F0] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-center">
                         <p className="text-xl font-black text-emerald-600 dark:text-emerald-400">{diagnostico.totais?.producoes_aprovadas ?? 0}</p>
                         <p className="text-[11px] font-bold text-slate-400">Práticas Publicadas</p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
-                        <p className="text-xl font-black text-[#1565C0] dark:text-blue-400">{diagnostico.totais?.notificacoes_nao_lidas ?? 0}</p>
+                      <div className="p-3.5 rounded-xl bg-[#FAF7F0] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-center">
+                        <p className="text-xl font-black text-[#762F3D] dark:text-[#D4AD7A]">{diagnostico.totais?.notificacoes_nao_lidas ?? 0}</p>
                         <p className="text-[11px] font-bold text-slate-400">Notifs. Não Lidas</p>
                       </div>
                     </div>

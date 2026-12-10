@@ -13,7 +13,7 @@ const GUIDES = [
     title: "Guia de Catalogação",
     subtitle: "Registre sua prática com IA de forma clara e completa.",
     icon: FileText,
-    accentBg: "bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400",
+    accentBg: "bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A]",
     actionLabel: "Ir para Catalogar Prática",
     actionRoute: "/dashboard/catalogar",
     steps: [
@@ -163,7 +163,7 @@ const Ajuda = () => {
   }, [buscaFaq, categoriaFaq])
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-20">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-20">
       <div className="max-w-[1050px] mx-auto">
         {/* Cabeçalho */}
         <div className="mb-10">
@@ -171,31 +171,31 @@ const Ajuda = () => {
             <button
               type="button"
               onClick={() => navigate("/dashboard")}
-              className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors"
+              className="flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm transition-colors"
             >
               <ArrowLeft size={17} /> Voltar ao Início
             </button>
             <button
               type="button"
               onClick={() => setShowOnboarding(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold text-[#1565C0] dark:text-blue-400 hover:border-blue-300 dark:hover:border-blue-700 shadow-sm transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-xs font-extrabold text-[#762F3D] dark:text-[#D4AD7A] hover:border-blue-300 dark:hover:border-blue-700 shadow-sm transition-colors"
             >
               <Compass size={15} /> Reabrir Tour de Boas-Vindas
             </button>
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
+          <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight mb-2">
             Central de Ajuda
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
             Guias passo a passo, perguntas frequentes e canais oficiais de suporte da comunidade T.E.I.A.
           </p>
         </div>
 
         {/* Guias Interativos */}
         <div className="mb-14">
-          <h3 className="text-lg font-extrabold text-slate-800 dark:text-white mb-5 flex items-center gap-2">
-            <PlayCircle size={22} className="text-[#1565C0] dark:text-blue-400" /> Guias Rápidos (Passo a Passo)
+          <h3 className="text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-5 flex items-center gap-2">
+            <PlayCircle size={22} className="text-[#762F3D] dark:text-[#D4AD7A]" /> Guias Rápidos (Passo a Passo)
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -204,19 +204,19 @@ const Ajuda = () => {
               return (
                 <div
                   key={guide.id}
-                  className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 transition-all flex flex-col h-full"
+                  className="bg-[#FAF7F0] dark:bg-[#1B2A26] p-6 rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-sm hover:shadow-md hover:border-blue-200 dark:hover:border-blue-800 transition-all flex flex-col h-full"
                 >
                   <div className={`${guide.accentBg} p-3 rounded-xl w-fit mb-4`}>
                     <Icon size={24} />
                   </div>
-                  <h4 className="font-extrabold text-slate-900 dark:text-white text-lg mb-2">{guide.title}</h4>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6 flex-1">
+                  <h4 className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] text-lg mb-2">{guide.title}</h4>
+                  <p className="text-sm text-[#546862] dark:text-[#B6C2BC] leading-relaxed mb-6 flex-1">
                     {guide.subtitle}
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveGuide(guide)}
-                    className="w-full py-2.5 px-4 rounded-xl font-bold text-sm bg-slate-50 dark:bg-slate-800 text-[#1565C0] dark:text-blue-400 border border-slate-200 dark:border-slate-700 hover:bg-[#1565C0] hover:text-white hover:border-[#1565C0] transition-colors inline-flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-xl font-bold text-sm bg-[#F3EFE5] dark:bg-[#141F1C] text-[#762F3D] dark:text-[#D4AD7A] border border-[#C49A65]/40 dark:border-[#C49A65]/25 hover:bg-[#762F3D] hover:text-white hover:border-[#762F3D] transition-colors inline-flex items-center justify-center gap-1.5"
                   >
                     Ver Passo a Passo <ArrowRight size={15} />
                   </button>
@@ -229,8 +229,8 @@ const Ajuda = () => {
         {/* FAQ com Busca e Categorias */}
         <div className="mb-14">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-            <h3 className="text-lg font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
-              <HelpCircle size={22} className="text-[#1565C0] dark:text-blue-400" /> Perguntas Frequentes
+            <h3 className="text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
+              <HelpCircle size={22} className="text-[#762F3D] dark:text-[#D4AD7A]" /> Perguntas Frequentes
             </h3>
             <div className="relative w-full sm:w-72">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -239,7 +239,7 @@ const Ajuda = () => {
                 placeholder="Buscar dúvida..."
                 value={buscaFaq}
                 onChange={(e) => { setBuscaFaq(e.target.value); setFaqAtivo(null) }}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-[#1565C0] dark:text-white"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-[#762F3D] dark:text-white"
               />
             </div>
           </div>
@@ -253,8 +253,8 @@ const Ajuda = () => {
                 onClick={() => { setCategoriaFaq(cat); setFaqAtivo(null) }}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
                   categoriaFaq === cat
-                    ? "bg-[#1565C0] text-white border-[#1565C0] shadow-sm"
-                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-300"
+                    ? "bg-[#762F3D] text-white border-[#762F3D] shadow-sm"
+                    : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-blue-300"
                 }`}
               >
                 {cat}
@@ -262,19 +262,19 @@ const Ajuda = () => {
             ))}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl overflow-hidden shadow-sm">
             {faqsFiltradas.length === 0 ? (
-              <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+              <div className="p-10 text-center text-sm text-[#546862] dark:text-[#B6C2BC]">
                 Nenhuma pergunta encontrada para "{buscaFaq}". Tente outro termo ou fale com a nossa equipe abaixo.
               </div>
             ) : (
               faqsFiltradas.map((faq, index) => (
-                <div key={faq.pergunta} className="border-b border-slate-100 dark:border-slate-800 last:border-0">
+                <div key={faq.pergunta} className="border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 last:border-0">
                   <button
                     type="button"
                     onClick={() => setFaqAtivo(faqAtivo === index ? null : index)}
-                    className={`w-full text-left p-5 sm:p-6 flex justify-between items-center gap-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
-                      faqAtivo === index ? "text-[#1565C0] dark:text-blue-400" : "text-slate-800 dark:text-slate-200"
+                    className={`w-full text-left p-5 sm:p-6 flex justify-between items-center gap-4 transition-colors hover:bg-[#F3EFE5] dark:hover:bg-[#223530] ${
+                      faqAtivo === index ? "text-[#762F3D] dark:text-[#D4AD7A]" : "text-[#263C36] dark:text-[#F3EFE5]"
                     }`}
                   >
                     <div className="min-w-0">
@@ -286,7 +286,7 @@ const Ajuda = () => {
                     <ChevronDown size={20} className={`shrink-0 transition-transform duration-300 ${faqAtivo === index ? "rotate-180" : ""}`} />
                   </button>
                   {faqAtivo === index && (
-                    <div className="px-5 sm:px-6 pb-6 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <div className="px-5 sm:px-6 pb-6 text-sm text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed">
                       {faq.resposta}
                     </div>
                   )}
@@ -297,18 +297,18 @@ const Ajuda = () => {
         </div>
 
         {/* Rodapé de Suporte */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center shadow-sm">
-          <Sparkles size={24} className="mx-auto text-[#1565C0] dark:text-blue-400 mb-3" />
-          <h4 className="text-lg font-extrabold text-slate-900 dark:text-white mb-1">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-8 text-center shadow-sm">
+          <Sparkles size={24} className="mx-auto text-[#762F3D] dark:text-[#D4AD7A] mb-3" />
+          <h4 className="text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-1">
             Ainda com dúvidas ou encontrou algum problema?
           </h4>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mb-5">
+          <p className="text-[#546862] dark:text-[#B6C2BC] text-sm mb-5">
             Nossa equipe da UnB e a comunidade docente estão prontas para ajudar.
           </p>
           <button
             type="button"
             onClick={() => setShowContactModal(true)}
-            className="bg-[#1565C0] hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-colors text-sm"
+            className="bg-[#762F3D] hover:bg-[#5E232F] text-white font-bold px-6 py-3 rounded-xl shadow-md transition-colors text-sm"
           >
             Fale com a nossa equipe
           </button>
@@ -322,13 +322,13 @@ const Ajuda = () => {
           onClick={() => setActiveGuide(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl shadow-2xl p-6 sm:p-8 relative border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+            className="bg-[#FAF7F0] dark:bg-[#1B2A26] w-full max-w-xl rounded-2xl shadow-2xl p-6 sm:p-8 relative border border-[#C49A65]/35 dark:border-[#C49A65]/25 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setActiveGuide(null)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-[#EAE4D6] dark:hover:bg-[#223530] rounded-full transition-colors"
             >
               <X size={20} />
             </button>
@@ -336,20 +336,20 @@ const Ajuda = () => {
             <div className={`${activeGuide.accentBg} p-3 rounded-xl w-fit mb-4`}>
               <activeGuide.icon size={24} />
             </div>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-1">{activeGuide.title}</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">{activeGuide.subtitle}</p>
+            <h2 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-1">{activeGuide.title}</h2>
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mb-6">{activeGuide.subtitle}</p>
 
             <div className="space-y-4 mb-7">
               {activeGuide.steps.map((step, i) => (
-                <div key={step.title} className="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
-                  <div className="w-7 h-7 rounded-full bg-[#1565C0] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
+                <div key={step.title} className="flex items-start gap-3.5 p-3.5 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
+                  <div className="w-7 h-7 rounded-full bg-[#762F3D] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
                     {i + 1}
                   </div>
                   <div>
-                    <h4 className="font-extrabold text-sm text-slate-900 dark:text-white mb-1 flex items-center gap-1.5">
+                    <h4 className="font-extrabold text-sm text-[#263C36] dark:text-[#F3EFE5] mb-1 flex items-center gap-1.5">
                       {step.title} <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
                     </h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed m-0">{step.desc}</p>
+                    <p className="text-xs text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed m-0">{step.desc}</p>
                   </div>
                 </div>
               ))}
@@ -359,7 +359,7 @@ const Ajuda = () => {
               <button
                 type="button"
                 onClick={() => setActiveGuide(null)}
-                className="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="px-4 py-2.5 rounded-xl text-sm font-bold text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
               >
                 Fechar
               </button>
@@ -370,7 +370,7 @@ const Ajuda = () => {
                   setActiveGuide(null)
                   navigate(route)
                 }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-sm font-bold shadow-sm transition-colors"
               >
                 {activeGuide.actionLabel} <ArrowRight size={16} />
               </button>
@@ -386,31 +386,31 @@ const Ajuda = () => {
           onClick={() => setShowContactModal(false)}
         >
           <div
-            className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl p-8 relative border border-slate-200 dark:border-slate-800"
+            className="bg-[#FAF7F0] dark:bg-[#1B2A26] w-full max-w-lg rounded-2xl shadow-2xl p-8 relative border border-[#C49A65]/35 dark:border-[#C49A65]/25"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setShowContactModal(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-[#EAE4D6] dark:hover:bg-[#223530] rounded-full transition-colors"
             >
               <X size={20} />
             </button>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Como podemos ajudar?</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-7">Escolha o canal mais adequado para a sua necessidade.</p>
+            <h2 className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-2">Como podemos ajudar?</h2>
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mb-7">Escolha o canal mais adequado para a sua necessidade.</p>
 
             <div className="flex flex-col gap-4">
               <button
                 type="button"
                 onClick={() => window.open("https://chat.whatsapp.com/EEcyH5dEb4l0WKziyBVSqU", "_blank", "noopener,noreferrer")}
-                className="flex items-center gap-4 p-5 rounded-xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-emerald-500 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer group"
+                className="flex items-center gap-4 p-5 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 border-l-4 border-l-emerald-500 bg-[#FAF7F0] dark:bg-[#1B2A26] hover:bg-[#F3EFE5] dark:hover:bg-[#223530]/80 text-left transition-colors cursor-pointer group"
               >
                 <div className="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 p-3 rounded-full shrink-0 group-hover:scale-110 transition-transform">
                   <MessageCircle size={24} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 dark:text-white text-[15px] mb-1">Suporte Rápido</h4>
-                  <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-snug">
+                  <h4 className="font-bold text-[#263C36] dark:text-[#F3EFE5] text-[15px] mb-1">Suporte Rápido</h4>
+                  <p className="text-[13px] text-[#546862] dark:text-[#B6C2BC] leading-snug">
                     Dúvidas pontuais ou bugs. Atendimento via grupo oficial de WhatsApp.
                   </p>
                 </div>
@@ -419,14 +419,14 @@ const Ajuda = () => {
               <button
                 type="button"
                 onClick={() => { window.location.href = "mailto:suporte.ianaeducacaobasica.unb@gmail.com?subject=Suporte T.E.I.A" }}
-                className="flex items-center gap-4 p-5 rounded-xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-[#1565C0] bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer group"
+                className="flex items-center gap-4 p-5 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 border-l-4 border-l-[#762F3D] bg-[#FAF7F0] dark:bg-[#1B2A26] hover:bg-[#F3EFE5] dark:hover:bg-[#223530]/80 text-left transition-colors cursor-pointer group"
               >
-                <div className="bg-blue-100 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-400 p-3 rounded-full shrink-0 group-hover:scale-110 transition-transform">
+                <div className="bg-[#F3EFE5] dark:bg-[#263C36] text-[#762F3D] dark:text-[#D4AD7A] p-3 rounded-full shrink-0 group-hover:scale-110 transition-transform">
                   <Mail size={24} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 dark:text-white text-[15px] mb-1">Canal Oficial</h4>
-                  <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-snug">
+                  <h4 className="font-bold text-[#263C36] dark:text-[#F3EFE5] text-[15px] mb-1">Canal Oficial</h4>
+                  <p className="text-[13px] text-[#546862] dark:text-[#B6C2BC] leading-snug">
                     Para documentações, exclusão de conta ou parcerias.
                   </p>
                 </div>
@@ -435,14 +435,14 @@ const Ajuda = () => {
               <button
                 type="button"
                 onClick={() => { setShowContactModal(false); navigate("/dashboard/forum") }}
-                className="flex items-center gap-4 p-5 rounded-xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-amber-500 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-left transition-colors cursor-pointer group"
+                className="flex items-center gap-4 p-5 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 border-l-4 border-l-amber-500 bg-[#FAF7F0] dark:bg-[#1B2A26] hover:bg-[#F3EFE5] dark:hover:bg-[#223530]/80 text-left transition-colors cursor-pointer group"
               >
                 <div className="bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 p-3 rounded-full shrink-0 group-hover:scale-110 transition-transform">
                   <Users size={24} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 dark:text-white text-[15px] mb-1">Fórum T.E.I.A</h4>
-                  <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-snug">
+                  <h4 className="font-bold text-[#263C36] dark:text-[#F3EFE5] text-[15px] mb-1">Fórum T.E.I.A</h4>
+                  <p className="text-[13px] text-[#546862] dark:text-[#B6C2BC] leading-snug">
                     Abra uma discussão no fórum para debater com outros professores.
                   </p>
                 </div>

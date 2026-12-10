@@ -103,9 +103,9 @@ export default function DashboardImpactoAdmin() {
 
   if (loading && !data) {
     return (
-      <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="animate-spin text-[#1565C0]" size={32} />
-        <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="animate-spin text-[#762F3D]" size={32} />
+        <p className="text-sm font-bold text-[#546862] dark:text-[#B6C2BC]">
           Consolidando indicadores de impacto pedagógico...
         </p>
       </div>
@@ -134,9 +134,9 @@ export default function DashboardImpactoAdmin() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 transition-colors duration-200 pb-20">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 pb-20">
       {/* Cabeçalho Institucional */}
-      <div className="bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#1565C0] text-white px-4 md:px-8 pt-6 pb-10 rounded-b-[28px] shadow-lg mb-8">
+      <div className="bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#762F3D] text-white px-4 md:px-8 pt-6 pb-10 rounded-b-[28px] shadow-lg mb-8">
         <div className="max-w-[1320px] mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <button
@@ -220,7 +220,7 @@ export default function DashboardImpactoAdmin() {
               <div className="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest text-sky-200 mb-2">
                 <Sparkles size={13} /> Painel Gerencial Master • Extensão &amp; Pesquisa UnB
               </div>
-              <h1 className="text-2xl md:text-4xl font-black tracking-tight m-0">
+              <h1 className="font-editorial text-2xl md:text-4xl font-black tracking-tight m-0">
                 Dashboard de Impacto Pedagógico
               </h1>
               <p className="text-xs md:text-sm text-blue-100/85 mt-1.5 mb-0 max-w-2xl">
@@ -275,7 +275,7 @@ export default function DashboardImpactoAdmin() {
             icon={BookOpen}
             label="Códigos BNCC únicos"
             value={kpis.total_codigos_bncc_unicos ?? 0}
-            accent="text-[#1565C0] dark:text-blue-400"
+            accent="text-[#762F3D] dark:text-[#D4AD7A]"
           />
           <MiniStat
             icon={Heart}
@@ -300,31 +300,31 @@ export default function DashboardImpactoAdmin() {
         {/* 2. EVOLUÇÃO MENSAL + QUALIDADE PEDAGÓGICA (6 DIMENSÕES) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Evolução Mensal */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <div className="lg:col-span-7 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
               <div>
-                <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
-                  <BarChart3 size={20} className="text-[#1565C0] dark:text-blue-400" />
+                <h2 className="text-base md:text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
+                  <BarChart3 size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                   Evolução Mensal da Rede
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-0">
+                <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-0">
                   Submissões, aprovações e novos docentes por mês
                 </p>
               </div>
               <div className="flex items-center gap-3 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#1565C0]" /> Produções
+                <span className="inline-flex items-center gap-1.5 text-[#485E57] dark:text-[#C9C4B6]">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#762F3D]" /> Produções
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1.5 text-[#485E57] dark:text-[#C9C4B6]">
                   <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" /> Aprovadas
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1.5 text-[#485E57] dark:text-[#C9C4B6]">
                   <span className="w-2.5 h-2.5 rounded-sm bg-amber-400" /> Docentes
                 </span>
               </div>
             </div>
 
-            <div className="h-56 flex items-end gap-2 md:gap-3 pt-4 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto">
+            <div className="h-56 flex items-end gap-2 md:gap-3 pt-4 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 pb-2 overflow-x-auto">
               {evolucao.map((m) => {
                 const hProd = Math.max(4, Math.round((m.producoes / maxMensal) * 165))
                 const hAprov = Math.max(4, Math.round((m.aprovadas / maxMensal) * 165))
@@ -338,7 +338,7 @@ export default function DashboardImpactoAdmin() {
                     <div className="flex items-end gap-1 h-[170px]">
                       <div
                         style={{ height: m.producoes > 0 ? `${hProd}px` : "4px" }}
-                        className="w-2.5 md:w-3.5 rounded-t bg-[#1565C0] dark:bg-blue-500 transition-all group-hover:opacity-90"
+                        className="w-2.5 md:w-3.5 rounded-t bg-[#762F3D] dark:bg-blue-500 transition-all group-hover:opacity-90"
                       />
                       <div
                         style={{ height: m.aprovadas > 0 ? `${hAprov}px` : "4px" }}
@@ -349,7 +349,7 @@ export default function DashboardImpactoAdmin() {
                         className="w-2.5 md:w-3.5 rounded-t bg-amber-400 transition-all group-hover:opacity-90"
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-2">
+                    <span className="text-[10px] font-bold text-[#546862] dark:text-[#B6C2BC] mt-2">
                       {m.label}
                     </span>
                   </div>
@@ -359,12 +359,12 @@ export default function DashboardImpactoAdmin() {
           </div>
 
           {/* 6 Dimensões de Qualidade Pedagógica */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-            <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+          <div className="lg:col-span-5 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm">
+            <h2 className="text-base md:text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
               <Star size={20} className="text-amber-500" />
               Qualidade Pedagógica (6 Dimensões)
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-5">
+            <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-5">
               Média das notas atribuídas na Revisão Duplo-Cego (escala 0–5)
             </p>
 
@@ -372,16 +372,16 @@ export default function DashboardImpactoAdmin() {
               {dimensoes.map((dim) => (
                 <div key={dim.chave}>
                   <div className="flex items-center justify-between text-xs font-bold mb-1">
-                    <span className="text-slate-700 dark:text-slate-200">
+                    <span className="text-[#3B514A] dark:text-[#EAE4D6]">
                       {dim.label}
                     </span>
-                    <span className="text-slate-900 dark:text-white font-black">
+                    <span className="text-[#263C36] dark:text-[#F3EFE5] font-black">
                       {dim.media.toFixed(2)} / 5
                     </span>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#EAE4D6] dark:bg-[#223530] h-2.5 rounded-full overflow-hidden">
                     <div
-                      className="h-2.5 rounded-full bg-gradient-to-r from-[#1565C0] to-indigo-500 transition-all duration-500"
+                      className="h-2.5 rounded-full bg-gradient-to-r from-[#762F3D] to-indigo-500 transition-all duration-500"
                       style={{ width: `${dim.percentual}%` }}
                     />
                   </div>
@@ -394,13 +394,13 @@ export default function DashboardImpactoAdmin() {
         {/* 3. MAPA DE USO DE IA + COBERTURA BNCC */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Modelos de IA e Categorias */}
-          <div className="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+          <div className="lg:col-span-6 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm space-y-6">
             <div>
-              <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+              <h2 className="text-base md:text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
                 <Bot size={20} className="text-purple-600 dark:text-purple-400" />
                 Mapa de Uso de IA na Sala de Aula
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-4">
                 Ferramentas e modelos mais escolhidos pelos professores
               </p>
 
@@ -411,17 +411,17 @@ export default function DashboardImpactoAdmin() {
                   {porModeloIa.map((item) => (
                     <div key={item.modelo}>
                       <div className="flex justify-between text-xs font-bold mb-1">
-                        <span className="text-slate-700 dark:text-slate-200 truncate">
+                        <span className="text-[#3B514A] dark:text-[#EAE4D6] truncate">
                           {item.modelo}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap ml-2">
-                          <strong className="text-slate-900 dark:text-white">
+                        <span className="text-[#546862] dark:text-[#B6C2BC] whitespace-nowrap ml-2">
+                          <strong className="text-[#263C36] dark:text-[#F3EFE5]">
                             {item.total}
                           </strong>{" "}
                           ({item.percentual}%)
                         </span>
                       </div>
-                      <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div className="w-full bg-[#EAE4D6] dark:bg-[#223530] h-2 rounded-full overflow-hidden">
                         <div
                           className="h-2 rounded-full bg-purple-600 dark:bg-purple-500"
                           style={{ width: `${Math.max(4, item.percentual)}%` }}
@@ -433,8 +433,8 @@ export default function DashboardImpactoAdmin() {
               )}
             </div>
 
-            <div className="pt-5 border-t border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-extrabold text-slate-800 dark:text-white m-0 mb-3 flex items-center gap-2">
+            <div className="pt-5 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
+              <h3 className="text-sm font-extrabold text-[#263C36] dark:text-[#F3EFE5] m-0 mb-3 flex items-center gap-2">
                 <Layers size={16} className="text-indigo-500" />
                 Tipos de Produção Mais Criados
               </h3>
@@ -459,13 +459,13 @@ export default function DashboardImpactoAdmin() {
           </div>
 
           {/* Cobertura Curricular: BNCC + Níveis + Disciplinas */}
-          <div className="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+          <div className="lg:col-span-6 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm space-y-6">
             <div>
-              <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+              <h2 className="text-base md:text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
                 <GraduationCap size={20} className="text-emerald-600 dark:text-emerald-400" />
                 Cobertura Curricular (BNCC &amp; Etapas)
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-4">
                 Códigos BNCC mais frequentes nas práticas catalogadas
               </p>
 
@@ -488,20 +488,20 @@ export default function DashboardImpactoAdmin() {
               )}
             </div>
 
-            <div className="pt-5 border-t border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-extrabold text-slate-800 dark:text-white m-0 mb-3">
+            <div className="pt-5 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
+              <h3 className="text-sm font-extrabold text-[#263C36] dark:text-[#F3EFE5] m-0 mb-3">
                 Distribuição por Etapa / Nível de Ensino
               </h3>
               <div className="grid grid-cols-2 gap-2.5">
                 {porNivel.map((n) => (
                   <div
                     key={n.nivel}
-                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                    className="p-3 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25 flex items-center justify-between"
                   >
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                    <span className="text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] truncate">
                       {n.nivel}
                     </span>
-                    <span className="text-xs font-black text-[#1565C0] dark:text-blue-400 ml-2">
+                    <span className="text-xs font-black text-[#762F3D] dark:text-[#D4AD7A] ml-2">
                       {n.total} ({n.percentual}%)
                     </span>
                   </div>
@@ -509,26 +509,26 @@ export default function DashboardImpactoAdmin() {
               </div>
             </div>
 
-            <div className="pt-5 border-t border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-extrabold text-slate-800 dark:text-white m-0 mb-3">
+            <div className="pt-5 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
+              <h3 className="text-sm font-extrabold text-[#263C36] dark:text-[#F3EFE5] m-0 mb-3">
                 Produções por Disciplina
               </h3>
               <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
                 {porDisciplina.map((d) => (
                   <div key={d.disciplina} className="flex items-center gap-3">
-                    <span className="w-28 text-xs font-bold text-slate-700 dark:text-slate-300 truncate shrink-0">
+                    <span className="w-28 text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] truncate shrink-0">
                       {d.disciplina}
                     </span>
-                    <div className="flex-1 bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div className="flex-1 bg-[#EAE4D6] dark:bg-[#223530] h-2.5 rounded-full overflow-hidden">
                       <div
-                        className="h-2.5 rounded-full bg-[#1565C0] dark:bg-blue-500"
+                        className="h-2.5 rounded-full bg-[#762F3D] dark:bg-blue-500"
                         style={{
                           width: `${Math.max(5, Math.round((d.total / maxDisc) * 100))}%`,
                         }}
                       />
                     </div>
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      <strong className="text-slate-900 dark:text-white">{d.aprovadas}</strong>/{d.total} aprov.
+                    <span className="text-[11px] font-bold text-[#546862] dark:text-[#B6C2BC] whitespace-nowrap">
+                      <strong className="text-[#263C36] dark:text-[#F3EFE5]">{d.aprovadas}</strong>/{d.total} aprov.
                     </span>
                   </div>
                 ))}
@@ -540,12 +540,12 @@ export default function DashboardImpactoAdmin() {
         {/* 4. ALCANCE POR ESCOLA + SAÚDE DA REVISÃO DUPLO-CEGO */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Top 10 Escolas */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-            <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
-              <School size={20} className="text-[#1565C0] dark:text-blue-400" />
+          <div className="lg:col-span-7 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm">
+            <h2 className="text-base md:text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
+              <School size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               Alcance por Instituição de Ensino (Top 10)
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
+            <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-4">
               Escolas com maior participação e práticas validadas na rede
             </p>
 
@@ -555,26 +555,26 @@ export default function DashboardImpactoAdmin() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <tr className="border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 text-[11px] uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC]">
                       <th className="py-2.5 pr-3 font-black">Escola</th>
                       <th className="py-2.5 px-3 font-black text-center">Docentes</th>
                       <th className="py-2.5 px-3 font-black text-center">Produções</th>
                       <th className="py-2.5 pl-3 font-black text-right">Aprovadas</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                  <tbody className="divide-y divide-[#C49A65]/25 dark:divide-[#C49A65]/20 text-xs">
                     {topEscolas.map((esc, idx) => (
-                      <tr key={esc.escola} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <tr key={esc.escola} className="hover:bg-[#F3EFE5] dark:hover:bg-[#223530]/40">
                         <td className="py-3 pr-3 font-bold text-slate-800 dark:text-slate-200">
-                          <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-500 mr-2">
+                          <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#EAE4D6] dark:bg-[#223530] text-[10px] font-black text-slate-500 mr-2">
                             {idx + 1}
                           </span>
                           {esc.escola}
                         </td>
-                        <td className="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300">
+                        <td className="py-3 px-3 text-center font-semibold text-[#485E57] dark:text-[#C9C4B6]">
                           {esc.docentes}
                         </td>
-                        <td className="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300">
+                        <td className="py-3 px-3 text-center font-semibold text-[#485E57] dark:text-[#C9C4B6]">
                           {esc.producoes}
                         </td>
                         <td className="py-3 pl-3 text-right">
@@ -591,13 +591,13 @@ export default function DashboardImpactoAdmin() {
           </div>
 
           {/* Saúde da Revisão Duplo-Cego */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 shadow-sm flex flex-col justify-between">
             <div>
-              <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white m-0 flex items-center gap-2">
+              <h2 className="text-base md:text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
                 <Clock size={20} className="text-amber-500" />
                 Saúde da Revisão Duplo-Cego
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-5">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-0.5 mb-5">
                 Velocidade de resposta e disciplinas precisando de revisores
               </p>
 
@@ -606,7 +606,7 @@ export default function DashboardImpactoAdmin() {
                   <span className="block text-[10px] font-black uppercase text-blue-700 dark:text-blue-400">
                     Tempo Médio 1ª Revisão
                   </span>
-                  <span className="block text-2xl font-black text-slate-900 dark:text-white mt-1">
+                  <span className="block text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mt-1">
                     {saude.tempo_medio_horas >= 24
                       ? `${saude.tempo_medio_dias} dias`
                       : `${saude.tempo_medio_horas}h`}
@@ -616,13 +616,13 @@ export default function DashboardImpactoAdmin() {
                   <span className="block text-[10px] font-black uppercase text-amber-700 dark:text-amber-400">
                     Fila Atual (Em Revisão)
                   </span>
-                  <span className="block text-2xl font-black text-slate-900 dark:text-white mt-1">
+                  <span className="block text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mt-1">
                     {saude.fila_atual}
                   </span>
                 </div>
               </div>
 
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] mb-3 flex items-center gap-1.5">
                 <AlertTriangle size={14} className="text-amber-500" />
                 Gargalos por Disciplina
               </h3>
@@ -651,7 +651,7 @@ export default function DashboardImpactoAdmin() {
               )}
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <div className="mt-6 pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 text-[11px] text-[#546862] dark:text-[#B6C2BC] flex items-center gap-2">
               <Users size={14} className="shrink-0" />
               <span>
                 Dica: convide docentes das disciplinas acima no Fórum ou via Diário de Operações para agilizar a fila.
@@ -667,25 +667,25 @@ export default function DashboardImpactoAdmin() {
 function KpiCard({ icon, color, label, value, sub }) {
   const IconComp = icon
   const palette = {
-    blue: "bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 border-blue-200/70 dark:border-blue-800/50",
+    blue: "bg-blue-50 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A] border-blue-200/70 dark:border-blue-800/50",
     emerald: "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-800/50",
     indigo: "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border-indigo-200/70 dark:border-indigo-800/50",
     amber: "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border-amber-200/70 dark:border-amber-800/50",
   }[color]
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex items-start gap-4">
+    <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-5 shadow-sm flex items-start gap-4">
       <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${palette}`}>
         <IconComp size={24} />
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 m-0">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#546862] dark:text-[#B6C2BC] m-0">
           {label}
         </p>
-        <p className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white my-1 leading-none">
+        <p className="text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] my-1 leading-none">
           {value}
         </p>
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 m-0 truncate">
+        <p className="text-xs font-medium text-[#546862] dark:text-[#B6C2BC] m-0 truncate">
           {sub}
         </p>
       </div>
@@ -696,14 +696,14 @@ function KpiCard({ icon, color, label, value, sub }) {
 function MiniStat({ icon, label, value, accent }) {
   const IconComp = icon
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-3.5 shadow-xs flex items-center justify-between gap-2">
+    <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 px-4 py-3.5 shadow-xs flex items-center justify-between gap-2">
       <div className="flex items-center gap-2.5 min-w-0">
         <IconComp size={18} className={`${accent} shrink-0`} />
-        <span className="text-xs font-bold text-slate-600 dark:text-slate-300 truncate">
+        <span className="text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] truncate">
           {label}
         </span>
       </div>
-      <span className="text-base font-black text-slate-900 dark:text-white">
+      <span className="text-base font-black text-[#263C36] dark:text-[#F3EFE5]">
         {value}
       </span>
     </div>
@@ -712,7 +712,7 @@ function MiniStat({ icon, label, value, accent }) {
 
 function EmptyHint({ text }) {
   return (
-    <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 text-center m-0">
+    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 text-center m-0">
       {text}
     </p>
   )

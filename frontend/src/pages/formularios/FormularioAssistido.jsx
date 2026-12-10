@@ -345,7 +345,7 @@ const CatalogarAssistido = () => {
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-full border cursor-help transition-all ${
             isComputacao
               ? "bg-purple-50 dark:bg-purple-900/40 text-purple-800 dark:text-purple-200 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/60"
-              : "bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60"
+              : "bg-[#F3EFE5] dark:bg-[#223530] text-blue-800 dark:text-blue-200 border-[#C49A65]/45 dark:border-[#C49A65]/30 hover:bg-blue-100 dark:hover:bg-blue-900/60"
           }`}
         >
           {isComputacao ? (
@@ -379,7 +379,7 @@ const CatalogarAssistido = () => {
   const InfoCard = ({ title, icon, children, color = "blue" }) => {
     const IconComp = icon
     const colors = {
-      blue: "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200",
+      blue: "bg-[#F3EFE5] dark:bg-[#223530] border-[#C49A65]/45 dark:border-[#C49A65]/30 text-blue-800 dark:text-blue-200",
       green:
         "bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200",
     }
@@ -402,13 +402,13 @@ const CatalogarAssistido = () => {
   const paragrafosRelatoAtual = obterParagrafosRelato(planoGerado)
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-20">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-20">
       <div className="max-w-[1300px] mx-auto">
         {/* Cabeçalho */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
           <button
             onClick={() => navigate("/dashboard/catalogar")}
-            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
+            className="flex items-center gap-2 text-[#4C625B] dark:text-[#B6C2BC] hover:text-purple-600 dark:hover:text-purple-400 font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
           >
             <ArrowLeft size={16} /> Voltar para seleção
           </button>
@@ -416,14 +416,14 @@ const CatalogarAssistido = () => {
             <span className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
               <Sparkles size={20} />
             </span>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight m-0">
+            <h1 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight m-0">
               Assistente de Planejamento (IA)
             </h1>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-10">
-          <p className="text-base text-slate-600 dark:text-slate-400 mb-8 max-w-3xl leading-relaxed">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-10">
+          <p className="text-base text-[#4C625B] dark:text-[#B6C2BC] mb-8 max-w-3xl leading-relaxed">
             Siga os passos abaixo. A inteligência artificial vai conectar o seu
             tema com as habilidades corretas da
             <strong> BNCC</strong> e redigir o relato detalhado da aula e os
@@ -433,12 +433,12 @@ const CatalogarAssistido = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* --- ESQUERDA: Formulário Guiado --- */}
             <div className="lg:col-span-6 flex flex-col">
-              <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl p-5 mb-6">
+              <div className="bg-[#F3EFE5] dark:bg-[#141F1C]/40 border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl p-5 mb-6">
                 <div className="mb-6">
-                  <label className="text-sm font-extrabold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
+                  <label className="text-sm font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-3 flex items-center gap-2">
                     <GraduationCap
                       size={18}
-                      className="text-blue-600 dark:text-blue-400"
+                      className="text-[#762F3D] dark:text-[#D4AD7A]"
                     />
                     1. Para qual turma você dá aula?
                   </label>
@@ -450,7 +450,7 @@ const CatalogarAssistido = () => {
                         className={`px-4 py-2 rounded-full text-sm font-semibold transition-all border ${
                           etapa === op.id
                             ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-                            : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/50 dark:border-[#C49A65]/30 hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                         }`}
                       >
                         {op.label}
@@ -460,13 +460,13 @@ const CatalogarAssistido = () => {
 
                   {etapa && (
                     <div className="space-y-3">
-                      <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+                      <label className="text-sm font-semibold text-[#3B514A] dark:text-[#D7D2C6] block">
                         {etapa === "fundamental" ? "Ano:" : "Série:"}
                       </label>
                       <select
                         value={ano}
                         onChange={(e) => setAno(e.target.value)}
-                        className="w-full sm:w-2/3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none dark:text-white appearance-none bg-no-repeat bg-right pr-10"
+                        className="w-full sm:w-2/3 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none dark:text-white appearance-none bg-no-repeat bg-right pr-10"
                         style={{
                           backgroundImage:
                             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E\")",
@@ -486,13 +486,13 @@ const CatalogarAssistido = () => {
                         ))}
                       </select>
 
-                      <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+                      <label className="text-sm font-semibold text-[#3B514A] dark:text-[#D7D2C6] block">
                         Disciplina:
                       </label>
                       <select
                         value={materia}
                         onChange={(e) => setMateria(e.target.value)}
-                        className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none dark:text-white appearance-none bg-no-repeat bg-right pr-10"
+                        className="w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-lg px-4 py-2 text-sm focus:border-blue-500 outline-none dark:text-white appearance-none bg-no-repeat bg-right pr-10"
                         style={{
                           backgroundImage:
                             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E\")",
@@ -513,7 +513,7 @@ const CatalogarAssistido = () => {
                   )}
 
                   {!etapa && (
-                    <p className="text-sm text-slate-500 dark:text-slate-400 italic">
+                    <p className="text-sm text-[#546862] dark:text-[#B6C2BC] italic">
                       Selecione a etapa acima para escolher ano/série e
                       disciplina
                     </p>
@@ -522,7 +522,7 @@ const CatalogarAssistido = () => {
               </div>
 
               {/* Passo 2 */}
-              <label className="text-base font-extrabold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-2">
+              <label className="text-base font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-2 flex items-center gap-2">
                 <Bot
                   size={20}
                   className="text-purple-600 dark:text-purple-400"
@@ -534,7 +534,7 @@ const CatalogarAssistido = () => {
                 onChange={(e) => setPromptTexto(e.target.value)}
                 placeholder="Ex: Quero dar uma aula sobre o Egito Antigo abordando a importância do Rio Nilo, sociedade e religião..."
                 rows="6"
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-base focus:border-purple-600 dark:focus:border-purple-400 outline-none transition-all dark:text-white placeholder-slate-400 font-sans leading-relaxed resize-y shadow-inner"
+                className="w-full bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-xl px-4 py-3 text-base focus:border-purple-600 dark:focus:border-purple-400 outline-none transition-all dark:text-white placeholder-slate-400 font-sans leading-relaxed resize-y shadow-inner"
               />
               {isSuperuser && (
                 <div className="mt-2.5">
@@ -625,7 +625,7 @@ const CatalogarAssistido = () => {
             </div>
 
             {/* --- DIREITA: Plano Gerado (Texto Corrido & BNCC) --- */}
-            <div className="lg:col-span-6 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 rounded-xl p-6 flex flex-col justify-between relative overflow-hidden">
+            <div className="lg:col-span-6 bg-[#F3EFE5] dark:bg-[#141F1C]/40 border border-[#C49A65]/40 dark:border-[#C49A65]/25/60 rounded-xl p-6 flex flex-col justify-between relative overflow-hidden">
               {loading && (
                 <div className="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-6 transition-all duration-500">
                   <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl border border-purple-200 dark:border-purple-800/60 shadow-xl p-6">
@@ -634,7 +634,7 @@ const CatalogarAssistido = () => {
                         <Loader2 size={20} className="animate-spin" />
                         <span>Gerando seu plano com IA + BNCC</span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded-full">
+                      <span className="text-xs font-mono font-bold text-[#546862] dark:text-[#B6C2BC] bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded-full">
                         {elapsedSeconds}s
                       </span>
                     </div>
@@ -674,7 +674,7 @@ const CatalogarAssistido = () => {
                         )
                       })}
                     </ul>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-4 mb-0 text-center">
+                    <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] mt-4 mb-0 text-center">
                       Seu texto está salvo automaticamente. Aguarde alguns segundos...
                     </p>
                   </div>
@@ -682,7 +682,7 @@ const CatalogarAssistido = () => {
               )}
 
               <div>
-                <h3 className="text-base font-extrabold text-[#1565C0] dark:text-blue-400 flex items-center gap-2 mb-6 uppercase tracking-wide border-b border-slate-200 dark:border-slate-700 pb-3">
+                <h3 className="text-base font-extrabold text-[#762F3D] dark:text-[#D4AD7A] flex items-center gap-2 mb-6 uppercase tracking-wide border-b border-[#C49A65]/40 dark:border-[#C49A65]/25 pb-3">
                   <CheckCircle2 size={20} /> Resultado da IA
                 </h3>
 
@@ -691,7 +691,7 @@ const CatalogarAssistido = () => {
                     {/* Tags de Identificação Seguras */}
                     <div className="flex flex-wrap gap-2 mb-2">
                       {filtrosUsados?.etapa && (
-                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-full border border-blue-200 dark:border-blue-800">
+                        <span className="px-3 py-1 bg-[#F3EFE5] dark:bg-[#263C36] text-blue-800 dark:text-blue-200 text-xs font-bold rounded-full border border-[#C49A65]/45 dark:border-[#C49A65]/30">
                           {String(filtrosUsados.etapa).toUpperCase()}
                         </span>
                       )}
@@ -713,8 +713,8 @@ const CatalogarAssistido = () => {
                       </span>
                     </div>
 
-                    <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                      <h4 className="font-black text-lg text-slate-800 dark:text-white mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                    <div className="p-5 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 shadow-sm">
+                      <h4 className="font-black text-lg text-[#263C36] dark:text-[#F3EFE5] mb-4 pb-3 border-b border-[#C49A65]/40 dark:border-[#C49A65]/25">
                         {planoGerado.titulo}
                       </h4>
 
@@ -722,7 +722,7 @@ const CatalogarAssistido = () => {
                       {(planoGerado.bncc?.length > 0 ||
                         planoGerado.bncc_computacao?.length > 0) && (
                         <div className="mb-5">
-                          <h5 className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
+                          <h5 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] mb-3 flex items-center gap-2">
                             <Target size={16} className="text-blue-500" />
                             Habilidades BNCC
                           </h5>
@@ -743,7 +743,7 @@ const CatalogarAssistido = () => {
                               />
                             ))}
                           </div>
-                          <div className="space-y-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+                          <div className="space-y-2 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 p-3 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-xs text-[#3B514A] dark:text-[#D7D2C6]">
                             {planoGerado.bncc?.map((item, i) => (
                               <p key={i} className="m-0 leading-relaxed">
                                 <strong className="text-blue-700 dark:text-blue-400 font-mono">
@@ -772,15 +772,15 @@ const CatalogarAssistido = () => {
                       {/* Relato da Experiência em Texto Corrido (Estilo ChatGPT/Gemini) */}
                       {paragrafosRelatoAtual.length > 0 && (
                         <div className="mb-5">
-                          <h5 className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
+                          <h5 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] mb-3 flex items-center gap-2">
                             <FileText size={16} className="text-indigo-500" />
                             Relato da Experiência (Desenvolvimento da Aula)
                           </h5>
-                          <div className="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+                          <div className="bg-[#F3EFE5] dark:bg-[#141F1C]/40 p-4 rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 space-y-3">
                             {paragrafosRelatoAtual.map((paragrafo, index) => (
                               <p
                                 key={index}
-                                className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed m-0 text-justify"
+                                className="text-[#3B514A] dark:text-[#D7D2C6] text-sm leading-relaxed m-0 text-justify"
                               >
                                 {paragrafo}
                               </p>
@@ -805,7 +805,7 @@ const CatalogarAssistido = () => {
                       {/* Recursos */}
                       {planoGerado.recursos?.length > 0 && (
                         <div>
-                          <h5 className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
+                          <h5 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] mb-3 flex items-center gap-2">
                             <Wrench size={16} className="text-amber-500" />
                             Recursos Didáticos
                           </h5>
@@ -813,7 +813,7 @@ const CatalogarAssistido = () => {
                             {planoGerado.recursos.map((r, i) => (
                               <span
                                 key={i}
-                                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700"
+                                className="px-3 py-1.5 bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] text-xs font-semibold rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                               >
                                 {r}
                               </span>
@@ -824,7 +824,7 @@ const CatalogarAssistido = () => {
 
                       {/* Duração */}
                       {planoGerado.duracao && (
-                        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                        <div className="mt-4 pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 flex items-center gap-2 text-sm text-[#4C625B] dark:text-[#B6C2BC]">
                           <BookOpen size={16} className="text-slate-400" />
                           <span className="font-medium">
                             Duração estimada: {planoGerado.duracao}
@@ -850,11 +850,11 @@ const CatalogarAssistido = () => {
               </div>
 
               {/* Rodapé: Botão de Ação + DISCLAIMER DA IA */}
-              <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700">
+              <div className="mt-6 pt-5 border-t border-[#C49A65]/40 dark:border-[#C49A65]/25">
                 {planoGerado && !loading && (
                   <button
                     onClick={handleApplyToForm}
-                    className="w-full bg-[#1565C0] hover:bg-blue-700 text-white font-extrabold text-lg py-4 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer border-none mb-5"
+                    className="w-full bg-[#762F3D] hover:bg-[#5E232F] text-white font-extrabold text-lg py-4 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer border-none mb-5"
                   >
                     <Edit3 size={20} />
                     Transformar em Prática
@@ -866,7 +866,7 @@ const CatalogarAssistido = () => {
                     size={16}
                     className="text-orange-500 shrink-0 mt-0.5"
                   />
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed m-0 text-justify">
+                  <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] leading-relaxed m-0 text-justify">
                     O <strong>LLM-UnB</strong> é uma Inteligência Artificial e
                     pode cometer erros ou apresentar imprecisões. A IA funciona
                     como uma ferramenta para otimizar o seu tempo de

@@ -183,14 +183,14 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
 
   return (
     <div
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-[#141F1C]/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
       onClick={() => {
         reset()
         onClose()
       }}
     >
       <div
-        className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl p-6 relative"
+        className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 w-full max-w-md rounded-2xl shadow-2xl p-6 relative text-[#263C36] dark:text-[#F3EFE5]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -198,7 +198,7 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
             reset()
             onClose()
           }}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors bg-transparent border-none"
+          className="absolute top-4 right-4 p-2 text-[#546862] hover:bg-[#EAE4D6] dark:hover:bg-[#263C36] rounded-full transition-colors bg-transparent border-none cursor-pointer"
           aria-label="Fechar"
         >
           <X size={20} />
@@ -207,33 +207,33 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
         {!success ? (
           <>
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                <User size={28} className="text-[#1565C0] dark:text-blue-400" />
+              <div className="w-16 h-16 bg-[#F3EFE5] dark:bg-[#263C36] border border-[#C49A65]/60 rounded-full flex items-center justify-center mx-auto mb-4">
+                <User size={28} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               </div>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">
+              <h2 className="font-editorial text-2xl font-medium text-[#263C36] dark:text-[#F3EFE5] mb-2">
                 Gerar Certificado
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
                 Digite o nome do professor para emitir o certificado de
                 conclusão da formação T.E.I.A.
               </p>
             </div>
 
             {error && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center gap-2 text-red-700 dark:text-red-400 text-sm">
+              <div className="mb-4 p-3 bg-[#762F3D]/10 border border-[#762F3D]/30 rounded-xl flex items-center gap-2 text-[#762F3D] dark:text-[#F2A6B3] text-sm">
                 <AlertCircle size={18} className="shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <div className="mb-6">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wide">
+              <label className="block text-[11px] font-semibold text-[#3F544D] dark:text-[#D7D2C6] mb-2 uppercase tracking-[0.14em]">
                 Nome do Professor
               </label>
               <div className="relative">
                 <User
-                  size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={17}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7C8D87]"
                 />
                 <input
                   type="text"
@@ -244,11 +244,11 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
                   }
                   placeholder="Ex: Maria da Silva"
                   disabled={loading}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm focus:border-[#1565C0] dark:focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder-slate-400 disabled:opacity-50"
+                  className="w-full bg-[#FFFDF8] dark:bg-[#141F1C] border border-[#C49A65]/45 rounded-xl pl-10 pr-4 py-3 text-sm focus:border-[#762F3D] dark:focus:border-[#D4AD7A] focus:ring-2 focus:ring-[#762F3D]/15 outline-none transition-all text-[#263C36] dark:text-[#F3EFE5] placeholder-[#7C8D87] disabled:opacity-50"
                   autoFocus
                 />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-500 mt-1 text-right">
+              <p className="text-xs text-[#6D7E78] dark:text-[#9AA8A2] mt-1 text-right">
                 Será impresso em maiúsculas no certificado
               </p>
             </div>
@@ -256,7 +256,7 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
             <button
               onClick={generateCertificate}
               disabled={loading || !professorName.trim()}
-              className="w-full flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-[#F3EFE5] font-medium py-3 px-4 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-none cursor-pointer"
             >
               {loading ? (
                 <>
@@ -271,27 +271,27 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
               )}
             </button>
 
-            <p className="text-xs text-slate-500 dark:text-slate-500 text-center mt-4">
+            <p className="text-xs text-[#6D7E78] dark:text-[#9AA8A2] text-center mt-4">
               O certificado será baixado automaticamente como{" "}
-              <code className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px]">
+              <code className="bg-[#F3EFE5] dark:bg-[#263C36] px-1.5 py-0.5 rounded text-[10px]">
                 certificado_NomeDoProfessor.pdf
               </code>
             </p>
           </>
         ) : (
           <div className="text-center py-4">
-            <div className="bg-green-100 dark:bg-green-900/40 p-3 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+            <div className="bg-[#263C36] p-3 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center border border-[#C49A65]/60">
               <CheckCircle
                 size={36}
-                className="text-green-600 dark:text-green-400"
+                className="text-[#C49A65]"
               />
             </div>
-            <h3 className="font-bold text-green-800 dark:text-green-300 text-lg mb-2">
+            <h3 className="font-editorial font-medium text-[#263C36] dark:text-[#F3EFE5] text-xl mb-2">
               Certificado gerado com sucesso!
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+            <p className="text-sm text-[#4C625B] dark:text-[#C9C4B6] mb-6">
               O PDF de{" "}
-              <strong className="text-slate-900 dark:text-white">
+              <strong className="text-[#263C36] dark:text-white">
                 {professorName}
               </strong>{" "}
               foi baixado.
@@ -299,7 +299,7 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
             <div className="flex gap-3">
               <button
                 onClick={handleDownload}
-                className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-xl transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-[#F3EFE5] font-medium py-2.5 px-4 rounded-full transition-colors border-none cursor-pointer"
               >
                 <Download size={16} /> Baixar novamente
               </button>
@@ -308,12 +308,12 @@ const CertificateGenerator = ({ isOpen, onClose, onSuccess }) => {
                   reset()
                   onClose()
                 }}
-                className="flex-1 flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-2.5 px-4 rounded-xl transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-[#F3EFE5] dark:bg-[#263C36] border border-[#C49A65]/50 hover:bg-[#EAE4D6] dark:hover:bg-[#2F4A42] text-[#263C36] dark:text-[#F3EFE5] font-medium py-2.5 px-4 rounded-full transition-colors cursor-pointer"
               >
                 <X size={16} /> Fechar
               </button>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-500 mt-4">
+            <p className="text-xs text-[#6D7E78] dark:text-[#9AA8A2] mt-4">
               Entregue o arquivo via WhatsApp ou e-mail ao professor.
             </p>
           </div>

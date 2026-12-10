@@ -190,9 +190,9 @@ export default function Ranking() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex justify-center items-center">
-        <div className="animate-pulse text-slate-500 dark:text-slate-400 font-bold flex items-center gap-2.5">
-          <Loader2 className="animate-spin text-[#1565C0]" size={24} />
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex justify-center items-center">
+        <div className="animate-pulse text-[#546862] dark:text-[#B6C2BC] font-bold flex items-center gap-2.5">
+          <Loader2 className="animate-spin text-[#762F3D]" size={24} />
           Preparando o palco do Hall da Fama...
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function Ranking() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 transition-colors duration-200 pb-20">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 pb-20">
       {/* ================================================================= */}
       {/* PALCO ESTILO KAHOOT + IDENTIDADE T.E.I.A / UnB                    */}
       {/* ================================================================= */}
@@ -253,7 +253,7 @@ export default function Ranking() {
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-widest uppercase text-amber-300 mb-3">
               <Sparkles size={14} /> Hall da Fama T.E.I.A • UnB
             </div>
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white mb-2">
+            <h1 className="font-editorial text-3xl md:text-5xl font-black tracking-tight text-white mb-2">
               Docentes que Inspiram a Rede
             </h1>
             <p className="text-sm md:text-base text-blue-100/85 max-w-xl mx-auto m-0">
@@ -358,18 +358,18 @@ export default function Ranking() {
       <div className="max-w-[980px] mx-auto px-4 md:px-8 -mt-6 relative z-20 space-y-6">
         {/* Card "Sua Posição" */}
         {meuPerfil && myStatus && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg p-5 md:p-6">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-lg p-5 md:p-6">
             {myStatus.oculto_lgpd ? (
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#EAE4D6] dark:bg-[#223530] flex items-center justify-center text-slate-500 shrink-0">
                     <EyeOff size={22} />
                   </div>
                   <div>
-                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white m-0">
+                    <h2 className="text-base font-extrabold text-[#263C36] dark:text-[#F3EFE5] m-0">
                       Seu perfil está oculto no Ranking (Privacidade LGPD)
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0">
+                    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0">
                       Você escolheu não aparecer no ranking público. Sua pontuação{canSeeXp && meuPerfil.pontos != null ? ` (${meuPerfil.pontos} XP)` : ""} continua sendo contabilizada normalmente no seu perfil.
                     </p>
                   </div>
@@ -377,7 +377,7 @@ export default function Ranking() {
                 <button
                   type="button"
                   onClick={() => navigate("/dashboard/perfil?tab=privacidade")}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#EAE4D6] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer shrink-0"
                 >
                   Gerenciar Privacidade
                 </button>
@@ -389,29 +389,29 @@ export default function Ranking() {
                     <RankingAvatar3D
                       seed={meuPerfil.id}
                       size={58}
-                      className="ring-3 ring-[#1565C0]/30 dark:ring-blue-400/40 shadow-md"
+                      className="ring-3 ring-[#762F3D]/30 dark:ring-blue-400/40 shadow-md"
                     />
                     {myStatus.posicao && (
-                      <span className="absolute -bottom-1 -right-1 bg-[#1565C0] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">
+                      <span className="absolute -bottom-1 -right-1 bg-[#762F3D] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">
                         #{myStatus.posicao}
                       </span>
                     )}
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#1565C0] dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#762F3D] dark:text-[#D4AD7A] bg-[#F3EFE5] dark:bg-[#223530] px-2 py-0.5 rounded-full">
                         Sua Posição • {currentTabConfig.label}
                       </span>
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-bold text-[#546862] dark:text-[#B6C2BC]">
                         {meuPerfil.nivel}
                       </span>
                     </div>
-                    <h2 className="text-lg font-black text-slate-900 dark:text-white m-0 truncate">
+                    <h2 className="text-lg font-black text-[#263C36] dark:text-[#F3EFE5] m-0 truncate">
                       {myStatus.posicao ? (
                         hideScoreOnThisTab ? (
                           <>
                             Você está em{" "}
-                            <span className="text-[#1565C0] dark:text-blue-400">
+                            <span className="text-[#762F3D] dark:text-[#D4AD7A]">
                               {myStatus.posicao}º lugar
                             </span>{" "}
                             no Hall da Fama!
@@ -419,7 +419,7 @@ export default function Ranking() {
                         ) : (
                           <>
                             Você está em{" "}
-                            <span className="text-[#1565C0] dark:text-blue-400">
+                            <span className="text-[#762F3D] dark:text-[#D4AD7A]">
                               {myStatus.posicao}º lugar
                             </span>{" "}
                             com{" "}
@@ -430,7 +430,7 @@ export default function Ranking() {
                         "Você ainda não pontuou nesta categoria"
                       )}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0 flex items-center gap-1.5">
+                    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0 flex items-center gap-1.5">
                       <TrendingUp size={13} className="text-emerald-500 shrink-0" />
                       {myStatus.posicao === 1
                         ? "Parabéns! Você está liderando esta categoria na rede T.E.I.A!"
@@ -456,7 +456,7 @@ export default function Ranking() {
                 <button
                   type="button"
                   onClick={handleOpenShareCard}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-xs font-bold border-none cursor-pointer shadow-md shadow-blue-500/20 shrink-0"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-bold border-none cursor-pointer shadow-md shadow-[#762F3D]/15 shrink-0"
                 >
                   <Share2 size={15} /> Gerar Card PNG
                 </button>
@@ -467,9 +467,9 @@ export default function Ranking() {
 
         {/* Lista do 4º ao 10º Lugar */}
         {restOfList.length > 0 && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 m-0 flex items-center gap-2">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 md:p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#485E57] dark:text-[#C9C4B6] m-0 flex items-center gap-2">
                 <Trophy size={16} className="text-amber-500" />
                 Top 4 ao 10 • {currentTabConfig.label}
               </h3>
@@ -489,15 +489,15 @@ export default function Ranking() {
                     key={user.id}
                     className={`flex items-center gap-3.5 md:gap-4 p-3.5 md:p-4 rounded-xl border transition-all ${
                       user.is_me
-                        ? "bg-blue-50/80 dark:bg-blue-900/25 border-[#1565C0]/50 dark:border-blue-500/50 shadow-sm"
-                        : "bg-slate-50/50 dark:bg-slate-800/30 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        ? "bg-blue-50/80 dark:bg-blue-900/25 border-[#762F3D]/50 dark:border-blue-500/50 shadow-sm"
+                        : "bg-slate-50/50 dark:bg-slate-800/30 border-[#C49A65]/25 dark:border-[#C49A65]/20 hover:bg-[#F3EFE5] dark:hover:bg-[#223530]"
                     }`}
                   >
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
                         user.is_me
-                          ? "bg-[#1565C0] text-white"
-                          : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                          ? "bg-[#762F3D] text-white"
+                          : "bg-white dark:bg-slate-800 text-[#485E57] dark:text-[#C9C4B6] border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                       }`}
                     >
                       {pos}º
@@ -511,11 +511,11 @@ export default function Ranking() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="font-extrabold text-slate-900 dark:text-white text-sm md:text-base leading-tight m-0 truncate">
+                        <h4 className="font-extrabold text-[#263C36] dark:text-[#F3EFE5] text-sm md:text-base leading-tight m-0 truncate">
                           {user.nome}
                         </h4>
                         {user.is_me && (
-                          <span className="bg-[#1565C0] text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full">
+                          <span className="bg-[#762F3D] text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full">
                             VOCÊ
                           </span>
                         )}
@@ -526,7 +526,7 @@ export default function Ranking() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                         <span>{user.disciplina}</span>
                         {user.escola && (
                           <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
@@ -542,7 +542,7 @@ export default function Ranking() {
                           <div
                             className={`h-1.5 rounded-full ${
                               user.is_me
-                                ? "bg-[#1565C0] dark:bg-blue-400"
+                                ? "bg-[#762F3D] dark:bg-blue-400"
                                 : "bg-indigo-400 dark:bg-indigo-500"
                             }`}
                             style={{ width: `${pct}%` }}
@@ -552,7 +552,7 @@ export default function Ranking() {
                     </div>
 
                     {!hideScoreOnThisTab && (
-                      <div className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-black border border-slate-200 dark:border-slate-700 whitespace-nowrap shadow-xs">
+                      <div className="bg-white dark:bg-slate-800 text-[#263C36] dark:text-[#F3EFE5] px-3.5 py-2 rounded-xl text-xs md:text-sm font-black border border-[#C49A65]/40 dark:border-[#C49A65]/25 whitespace-nowrap shadow-xs">
                         {currentTabConfig.formatScore(rawScore)}
                       </div>
                     )}
@@ -577,10 +577,10 @@ export default function Ranking() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2 font-extrabold text-slate-900 dark:text-white text-sm">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
+              <div className="flex items-center gap-2 font-extrabold text-[#263C36] dark:text-[#F3EFE5] text-sm">
                 <Sparkles size={18} className="text-amber-500" />
                 Seu Card do Hall da Fama
               </div>
@@ -588,7 +588,7 @@ export default function Ranking() {
                 type="button"
                 aria-label="Fechar"
                 onClick={() => setShareModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 bg-transparent border-none cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-[#EAE4D6] dark:hover:bg-[#223530] bg-transparent border-none cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -596,8 +596,8 @@ export default function Ranking() {
 
             <div className="p-5 flex flex-col items-center">
               {generatingCard ? (
-                <div className="py-20 flex flex-col items-center gap-3 text-slate-500 dark:text-slate-400">
-                  <Loader2 size={32} className="animate-spin text-[#1565C0]" />
+                <div className="py-20 flex flex-col items-center gap-3 text-[#546862] dark:text-[#B6C2BC]">
+                  <Loader2 size={32} className="animate-spin text-[#762F3D]" />
                   <span className="text-xs font-bold">
                     Gerando imagem em alta resolução...
                   </span>
@@ -607,12 +607,12 @@ export default function Ranking() {
                   <img
                     src={shareImageUrl}
                     alt="Card compartilhável do Ranking T.E.I.A"
-                    className="w-full max-h-[440px] object-contain rounded-xl shadow-lg border border-slate-200 dark:border-slate-700"
+                    className="w-full max-h-[440px] object-contain rounded-xl shadow-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                   />
                 )
               )}
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 text-center mt-4 mb-4">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] text-center mt-4 mb-4">
                 Formato 1080×1350 pronto para compartilhar no WhatsApp da escola, Instagram ou LinkedIn!
               </p>
 
@@ -620,7 +620,7 @@ export default function Ranking() {
                 <button
                   type="button"
                   onClick={() => setShareModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#EAE4D6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer"
                 >
                   Fechar
                 </button>
@@ -628,7 +628,7 @@ export default function Ranking() {
                   type="button"
                   disabled={!shareImageUrl || generatingCard}
                   onClick={handleDownloadCard}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-extrabold bg-[#1565C0] hover:bg-blue-700 text-white border-none cursor-pointer shadow-md shadow-blue-500/20 disabled:opacity-50"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-extrabold bg-[#762F3D] hover:bg-[#5E232F] text-white border-none cursor-pointer shadow-md shadow-[#762F3D]/15 disabled:opacity-50"
                 >
                   <Download size={16} /> Baixar PNG
                 </button>

@@ -145,23 +145,23 @@ export default function PoliticaDeRetencao() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 font-sans">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 font-sans">
       {/* Header fixo */}
-      <header className="sticky top-0 w-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 z-50">
+      <header className="sticky top-0 w-full bg-[#F3EFE5]/92 dark:bg-[#141F1C]/92 backdrop-blur-md border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 z-50">
         <div className="max-w-[1300px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={() => navigate(-1)}
-              className="text-slate-500 hover:text-[#1565C0] dark:text-slate-400 dark:hover:text-blue-400 transition-colors flex items-center gap-2 font-bold text-sm bg-transparent border-none cursor-pointer"
+              className="text-slate-500 hover:text-[#762F3D] dark:text-slate-400 dark:hover:text-blue-400 transition-colors flex items-center gap-2 font-bold text-sm bg-transparent border-none cursor-pointer"
             >
               <ArrowLeft size={18} /> Voltar
             </button>
             <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700" />
-            <span className="hidden sm:block font-black text-slate-800 dark:text-slate-200 tracking-tight">
+            <span className="hidden sm:block font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
               T.E.I.A. • Política de Retenção e Eliminação de Dados
             </span>
           </div>
-          <div className="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700">
+          <div className="text-xs font-bold text-slate-500 bg-[#EAE4D6] dark:bg-[#223530] px-4 py-2 rounded-full border border-[#C49A65]/40 dark:border-[#C49A65]/25">
             Versão 1.1 — LGPD & MCI
           </div>
         </div>
@@ -170,8 +170,8 @@ export default function PoliticaDeRetencao() {
       <div className="max-w-[1300px] mx-auto px-6 py-10 md:py-12 flex flex-col md:flex-row gap-10 items-start">
         {/* Sidebar de Navegação */}
         <aside className="hidden md:block w-[290px] shrink-0 sticky top-24">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-            <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 shadow-sm">
+            <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-3">
               Sumário
             </h3>
             <nav className="flex flex-col gap-1">
@@ -181,8 +181,8 @@ export default function PoliticaDeRetencao() {
                   onClick={() => scrollTo(sec.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all text-left border-none cursor-pointer ${
                     activeSection === sec.id
-                      ? "bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400"
-                      : "bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A]"
+                      : "bg-transparent text-[#4C625B] dark:text-[#B6C2BC] hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
                   {sec.icon}
@@ -192,19 +192,19 @@ export default function PoliticaDeRetencao() {
             </nav>
           </div>
 
-          <div className="mt-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-4 text-xs space-y-2">
-            <p className="font-black text-blue-900 dark:text-blue-200 uppercase tracking-wider">
+          <div className="mt-4 bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 rounded-2xl p-4 text-xs space-y-2">
+            <p className="font-black text-[#263C36] dark:text-[#F3EFE5] uppercase tracking-wider">
               Documentos Relacionados
             </p>
             <Link
               to="/privacidade"
-              className="block text-[#1565C0] dark:text-blue-400 font-bold hover:underline"
+              className="block text-[#762F3D] dark:text-[#D4AD7A] font-bold hover:underline"
             >
               → Política de Privacidade
             </Link>
             <Link
               to="/termos"
-              className="block text-[#1565C0] dark:text-blue-400 font-bold hover:underline"
+              className="block text-[#762F3D] dark:text-[#D4AD7A] font-bold hover:underline"
             >
               → Termos de Uso
             </Link>
@@ -212,16 +212,16 @@ export default function PoliticaDeRetencao() {
         </aside>
 
         {/* Conteúdo Principal */}
-        <main className="flex-1 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 md:p-10 shadow-sm space-y-10">
+        <main className="flex-1 min-w-0 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-10 shadow-sm space-y-10">
           {/* Título */}
-          <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 text-xs font-black uppercase tracking-wider mb-3 border border-blue-100 dark:border-blue-800/50">
+          <div className="border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 pb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] text-xs font-black uppercase tracking-wider mb-3 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
               <Clock size={14} /> Governança de Dados • UnB
             </div>
-            <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
+            <h1 className="font-editorial text-3xl md:text-4xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight mb-3">
               Política de Retenção e Eliminação de Dados
             </h1>
-            <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm md:text-base text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed">
               Esta política estabelece regras claras, objetivas e auditáveis sobre{" "}
               <strong>por quanto tempo</strong> a plataforma T.E.I.A (Universidade de Brasília) armazena cada categoria de dado e{" "}
               <strong>como ocorre sua eliminação ou anonimização</strong>, em conformidade com a{" "}
@@ -232,11 +232,11 @@ export default function PoliticaDeRetencao() {
 
           {/* 1. Objetivo e Princípios */}
           <section id="objetivo" ref={registerRef("objetivo")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <FileText size={20} className="text-[#1565C0] dark:text-blue-400" />
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
+              <FileText size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               1. Objetivo e Princípios Norteadores
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#465C55] dark:text-[#C9C4B6] leading-relaxed">
               Os dados pessoais tratados no T.E.I.A são mantidos somente pelo período estritamente necessário ao cumprimento das finalidades informadas ao titular, seguindo os princípios dos arts. 6º, 15 e 16 da LGPD:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -256,13 +256,13 @@ export default function PoliticaDeRetencao() {
               ].map((p) => (
                 <div
                   key={p.title}
-                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700"
+                  className="p-4 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/70 border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                 >
-                  <p className="font-bold text-sm text-slate-900 dark:text-white mb-1 flex items-center gap-1.5">
+                  <p className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] mb-1 flex items-center gap-1.5">
                     <CheckCircle size={15} className="text-emerald-500 shrink-0" />
                     {p.title}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-[#4C625B] dark:text-[#B6C2BC] leading-relaxed">
                     {p.desc}
                   </p>
                 </div>
@@ -272,16 +272,16 @@ export default function PoliticaDeRetencao() {
 
           {/* 2. Tabela Mestra */}
           <section id="tabela" ref={registerRef("tabela")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Database size={20} className="text-[#1565C0] dark:text-blue-400" />
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
+              <Database size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               2. Tabela Mestra de Prazos de Retenção
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-[#465C55] dark:text-[#C9C4B6]">
               Os prazos abaixo refletem a configuração vigente no sistema:
             </p>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="overflow-x-auto rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase tracking-wider font-black text-slate-600 dark:text-slate-300">
+                <thead className="bg-[#F3EFE5] dark:bg-[#141F1C]/70 text-[11px] uppercase tracking-wider font-black text-[#465C55] dark:text-[#C9C4B6]">
                   <tr>
                     <th className="px-4 py-3">Categoria</th>
                     <th className="px-4 py-3">Dados Abrangidos</th>
@@ -293,19 +293,19 @@ export default function PoliticaDeRetencao() {
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {policy.tabela_regras.map((row, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                      <td className="px-4 py-3 font-bold text-xs text-slate-900 dark:text-white">
+                      <td className="px-4 py-3 font-bold text-xs text-[#263C36] dark:text-[#F3EFE5]">
                         {row.categoria}
                       </td>
-                      <td className="px-4 py-3 text-xs font-mono text-slate-500 dark:text-slate-400">
+                      <td className="px-4 py-3 text-xs font-mono text-[#546862] dark:text-[#B6C2BC]">
                         {row.dados}
                       </td>
-                      <td className="px-4 py-3 text-xs font-bold text-[#1565C0] dark:text-blue-400 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] whitespace-nowrap">
                         {row.prazo}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 text-xs text-[#465C55] dark:text-[#C9C4B6]">
                         {row.base_legal}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                      <td className="px-4 py-3 text-xs text-[#4C625B] dark:text-[#B6C2BC]">
                         {row.acao}
                       </td>
                     </tr>
@@ -317,7 +317,7 @@ export default function PoliticaDeRetencao() {
 
           {/* 3. Quarentena / Limbo de 30 dias */}
           <section id="limbo" ref={registerRef("limbo")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
               <Clock size={20} className="text-amber-500" />
               3. Exclusão de Conta e Período de Arrependimento ({policy.dias_limbo_exclusao} dias)
             </h2>
@@ -339,11 +339,11 @@ export default function PoliticaDeRetencao() {
 
           {/* 4. Anonimização Irreversível */}
           <section id="anonimizacao" ref={registerRef("anonimizacao")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
               <ShieldCheck size={20} className="text-emerald-600 dark:text-emerald-400" />
               4. Anonimização Irreversível do Acervo Público (Art. 12 LGPD)
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#465C55] dark:text-[#C9C4B6] leading-relaxed">
               Para preservar o acervo colaborativo de práticas pedagógicas já validadas pela comunidade educacional sem violar o direito à eliminação do titular:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -368,11 +368,11 @@ export default function PoliticaDeRetencao() {
 
           {/* 5. Eliminação Segura */}
           <section id="eliminacao" ref={registerRef("eliminacao")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
               <Trash2 size={20} className="text-red-500" />
               5. Rotinas de Limpeza, Backups e Eliminação Segura
             </h2>
-            <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 list-disc pl-5">
+            <ul className="space-y-2.5 text-sm text-[#465C55] dark:text-[#C9C4B6] list-disc pl-5">
               <li>
                 <strong>Logs de acesso e segurança:</strong> mantidos pelo prazo mínimo de <strong>{policy.dias_retencao_logs_acesso} dias</strong> (Art. 15 do Marco Civil da Internet) e eliminados automaticamente após o vencimento.
               </li>
@@ -390,13 +390,13 @@ export default function PoliticaDeRetencao() {
 
           {/* 6. Exceções Legais */}
           <section id="excecoes" ref={registerRef("excecoes")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
               <Scale size={20} className="text-indigo-500" />
               6. Exceções e Retenção Estendida (Art. 16 LGPD)
             </h2>
-            <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-5 flex items-start gap-3">
+            <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/70 border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl p-5 flex items-start gap-3">
               <AlertTriangle size={18} className="text-amber-500 shrink-0 mt-0.5" />
-              <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs md:text-sm text-[#465C55] dark:text-[#C9C4B6] leading-relaxed">
                 Conforme o Art. 16 da LGPD, determinados dados podem ser conservados além dos prazos regulares exclusivamente para: (i) cumprimento de obrigação legal ou regulatória (como registros de consentimento por {policy.anos_retencao_consentimentos} anos e logs de acesso por 6 meses); (ii) estudo por órgão de pesquisa (UnB), garantida a anonimização sempre que possível; ou (iii) exercício regular de direitos em processo judicial, administrativo ou investigação de incidente de segurança, mediante autorização documentada do DPO.
               </p>
             </div>
@@ -404,13 +404,13 @@ export default function PoliticaDeRetencao() {
 
           {/* 7. Contato DPO */}
           <section id="contato" ref={registerRef("contato")} className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Mail size={20} className="text-[#1565C0] dark:text-blue-400" />
+            <h2 className="font-editorial text-xl font-black text-[#263C36] dark:text-[#F3EFE5] flex items-center gap-2">
+              <Mail size={20} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               7. Encarregado pelo Tratamento de Dados (DPO) e Revisão
             </h2>
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="font-black text-blue-900 dark:text-blue-200 text-sm">
+                <p className="font-black text-[#263C36] dark:text-[#F3EFE5] text-sm">
                   Prof. Edison Ishikawa — Encarregado de Proteção de Dados (DPO)
                 </p>
                 <p className="text-xs text-blue-800/80 dark:text-blue-300/80">
@@ -419,7 +419,7 @@ export default function PoliticaDeRetencao() {
               </div>
               <a
                 href="mailto:ishikawa@unb.br"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-xs font-bold no-underline transition-colors shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-bold no-underline transition-colors shrink-0"
               >
                 <Mail size={14} /> ishikawa@unb.br
               </a>

@@ -60,9 +60,9 @@ const MonitorMAS = lazy(() => import("./pages/MonitorMAS"))
 
 function PageLoader() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center gap-3">
-      <Loader2 size={30} className="text-[#1565C0] dark:text-blue-400 animate-spin" />
-      <p className="text-xs font-bold text-slate-400 dark:text-slate-500">Carregando...</p>
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center gap-3">
+      <Loader2 size={30} className="text-[#762F3D] dark:text-[#D4AD7A] animate-spin" />
+      <p className="text-xs font-medium tracking-wide text-[#546862] dark:text-[#B6C2BC]">Carregando...</p>
     </div>
   )
 }

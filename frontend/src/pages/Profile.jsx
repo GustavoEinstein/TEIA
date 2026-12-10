@@ -424,12 +424,12 @@ const Profile = () => {
     if (activeTab === "dados") {
       return (
         <div className="space-y-6 animate-fade-in">
-          <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="pb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
                 Dados Pessoais
               </h2>
-              <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs md:text-sm text-[#546862] dark:text-[#B6C2BC] mt-1">
                 Consulte ou retifique suas informações cadastrais (Art. 18, III da LGPD).
               </p>
             </div>
@@ -444,14 +444,14 @@ const Profile = () => {
                   })
                   setIsEditingProfile(true)
                 }}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1565C0] hover:bg-blue-700 text-white transition-colors border-none cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#762F3D] hover:bg-[#5E232F] text-white transition-colors border-none cursor-pointer"
               >
                 <Pencil size={14} /> Editar dados
               </button>
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-2xl bg-[#F3EFE5] dark:bg-[#141F1C]/40 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
             <div className="relative shrink-0">
               {avatarPreview || userData.avatar ? (
                 <img
@@ -460,12 +460,12 @@ const Profile = () => {
                   className="w-20 h-20 rounded-full object-cover border-4 border-white dark:border-slate-900 shadow-md"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-full bg-[#1565C0] text-white flex items-center justify-center text-3xl font-black border-4 border-white dark:border-slate-900 shadow-md">
+                <div className="w-20 h-20 rounded-full bg-[#762F3D] text-white flex items-center justify-center text-3xl font-black border-4 border-white dark:border-slate-900 shadow-md">
                   {userData.username?.charAt(0).toUpperCase()}
                 </div>
               )}
               {isEditingProfile ? (
-                <label className="absolute -bottom-1 -right-1 bg-[#1565C0] hover:bg-blue-700 text-white p-1.5 rounded-full border-2 border-white dark:border-slate-900 shadow cursor-pointer">
+                <label className="absolute -bottom-1 -right-1 bg-[#762F3D] hover:bg-[#5E232F] text-white p-1.5 rounded-full border-2 border-white dark:border-slate-900 shadow cursor-pointer">
                   <Camera size={13} />
                   <input
                     type="file"
@@ -481,14 +481,14 @@ const Profile = () => {
               )}
             </div>
             <div className="text-center sm:text-left flex-1">
-              <h3 className="text-xl font-black text-slate-900 dark:text-white capitalize">
+              <h3 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] capitalize">
                 {userData.username}
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
                 {userData.disciplina || "Área não informada"} •{" "}
                 {userData.escola || "Escola não informada"}
               </p>
-              <div className="mt-2 inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 px-3 py-1 rounded-full text-xs font-bold border border-blue-200 dark:border-blue-800/50">
+              <div className="mt-2 inline-flex items-center gap-1.5 bg-[#F3EFE5] dark:bg-[#263C36] text-[#762F3D] dark:text-[#D4AD7A] px-3 py-1 rounded-full text-xs font-bold border border-[#C49A65]/45 dark:border-[#C49A65]/30">
                 <Zap size={13} className="fill-current" />
                 <span>
                   {userData.nivel} • {userData.pontos} XP
@@ -500,7 +500,7 @@ const Profile = () => {
           {isEditingProfile ? (
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
+                <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1.5 uppercase tracking-wide">
                   Nome de Exibição
                 </label>
                 <input
@@ -508,19 +508,19 @@ const Profile = () => {
                   value={editForm.username}
                   onChange={(e) => setEditForm((f) => ({ ...f, username: e.target.value }))}
                   required
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm dark:text-white focus:border-[#1565C0] outline-none"
+                  className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl px-4 py-3 text-sm dark:text-white focus:border-[#762F3D] outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1.5 uppercase tracking-wide">
                     Área de Atuação / Disciplina
                   </label>
                   <select
                     value={editForm.disciplina}
                     onChange={(e) => setEditForm((f) => ({ ...f, disciplina: e.target.value }))}
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm dark:text-white focus:border-[#1565C0] outline-none"
+                    className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl px-4 py-3 text-sm dark:text-white focus:border-[#762F3D] outline-none"
                   >
                     {Array.from(new Set([...DISCIPLINAS_PADRAO, editForm.disciplina].filter(Boolean))).map(
                       (disc) => (
@@ -533,7 +533,7 @@ const Profile = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1.5 uppercase tracking-wide">
                     Instituição de Ensino (Opcional)
                   </label>
                   <input
@@ -541,7 +541,7 @@ const Profile = () => {
                     value={editForm.escola}
                     onChange={(e) => setEditForm((f) => ({ ...f, escola: e.target.value }))}
                     placeholder="Ex: CEF 01, UnB..."
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm dark:text-white focus:border-[#1565C0] outline-none"
+                    className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl px-4 py-3 text-sm dark:text-white focus:border-[#762F3D] outline-none"
                   />
                 </div>
               </div>
@@ -554,7 +554,7 @@ const Profile = () => {
                     setAvatarFile(null)
                     setAvatarPreview(null)
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -587,17 +587,17 @@ const Profile = () => {
             subtitle="Acompanhe sua jornada colaborativa, nível atual e medalhas conquistadas."
           />
 
-          <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
+          <div className="bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-2xl p-6">
             <div className="flex justify-between items-start mb-5">
               <div>
                 <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-1">
                   Nível Atual
                 </span>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white leading-none">
+                <h3 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] leading-none">
                   {userData.nivel}
                 </h3>
               </div>
-              <div className="flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 px-3 py-1.5 rounded-full text-xs font-bold border border-blue-200 dark:border-blue-800/50">
+              <div className="flex items-center gap-1.5 bg-[#F3EFE5] dark:bg-[#263C36] text-[#762F3D] dark:text-[#D4AD7A] px-3 py-1.5 rounded-full text-xs font-bold border border-[#C49A65]/45 dark:border-[#C49A65]/30">
                 <Zap size={14} className="fill-current" />
                 <span>{userData.pontos} XP</span>
               </div>
@@ -606,7 +606,7 @@ const Profile = () => {
             <div className="w-full">
               <div className="h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-2">
                 <div
-                  className="h-full bg-gradient-to-r from-[#1565C0] to-blue-400 dark:from-blue-600 dark:to-blue-400 rounded-full transition-all duration-1000 ease-out"
+                  className="h-full bg-gradient-to-r from-[#762F3D] to-blue-400 dark:from-blue-600 dark:to-blue-400 rounded-full transition-all duration-1000 ease-out"
                   style={{ width: `${userData.progresso?.porcentagem || 0}%` }}
                 />
               </div>
@@ -622,16 +622,16 @@ const Profile = () => {
               userData.conquistas.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700"
+                  className="flex items-center gap-4 p-4 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/40 dark:border-[#C49A65]/25"
                 >
                   <div className="shrink-0">
                     <BadgeEmblem icone={item.icone} size={52} />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-slate-900 dark:text-white text-[15px] mb-0.5 leading-tight">
+                    <h4 className="font-bold text-[#263C36] dark:text-[#F3EFE5] text-[15px] mb-0.5 leading-tight">
                       {item.nome}
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mb-1.5">
+                    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] leading-snug mb-1.5">
                       {item.descricao}
                     </p>
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -641,9 +641,9 @@ const Profile = () => {
                 </div>
               ))
             ) : (
-              <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/30">
+              <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C]/30">
                 <History size={40} className="text-slate-300 dark:text-slate-600 mb-4" />
-                <p className="font-bold text-slate-600 dark:text-slate-300 text-sm max-w-[280px]">
+                <p className="font-bold text-[#485E57] dark:text-[#C9C4B6] text-sm max-w-[280px]">
                   Suas medalhas aparecerão aqui à medida que você catalogar e revisar práticas na comunidade!
                 </p>
               </div>
@@ -663,7 +663,7 @@ const Profile = () => {
 
           {consentLoading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin h-7 w-7 border-2 border-[#1565C0] border-t-transparent rounded-full" />
+              <div className="animate-spin h-7 w-7 border-2 border-[#762F3D] border-t-transparent rounded-full" />
             </div>
           ) : (
             <div className="space-y-3">
@@ -691,10 +691,10 @@ const Profile = () => {
               </div>
 
               {/* Analytics */}
-              <div className="flex items-center justify-between p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50">
+              <div className="flex items-center justify-between p-4 rounded-xl bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30">
                 <div className="flex items-center gap-3 pr-3">
-                  <div className="bg-blue-100 dark:bg-blue-900/40 p-2 rounded-lg shrink-0">
-                    <Database size={18} className="text-blue-600 dark:text-blue-400" />
+                  <div className="bg-[#F3EFE5] dark:bg-[#263C36] p-2 rounded-lg shrink-0">
+                    <Database size={18} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                   </div>
                   <div>
                     <p className="font-bold text-blue-800 dark:text-blue-300 text-sm">
@@ -800,57 +800,57 @@ const Profile = () => {
           )}
 
           {/* Histórico de consentimento */}
-          <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <div className="bg-[#F3EFE5] dark:bg-[#141F1C]/40 border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5">
             <p className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">
               Histórico de Consentimento (Art. 8º LGPD)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-3 rounded-xl">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-slate-800 dark:text-slate-200">Termos de Uso</p>
+                  <p className="font-bold text-[#263C36] dark:text-[#F3EFE5]">Termos de Uso</p>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
                     <Check size={11} /> Aceito
                   </span>
                 </div>
-                <p className="text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-[#546862] dark:text-[#B6C2BC] mt-1">
                   v{consentData.terms_version || consentData.current_terms_version}
                   {consentData.terms_accepted_at
                     ? ` • Aceito em ${new Date(consentData.terms_accepted_at).toLocaleDateString("pt-BR")}`
                     : " • Aceito no cadastro"}
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-3 rounded-xl">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-slate-800 dark:text-slate-200">
+                  <p className="font-bold text-[#263C36] dark:text-[#F3EFE5]">
                     Política de Privacidade
                   </p>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
                     <Check size={11} /> Aceito
                   </span>
                 </div>
-                <p className="text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-[#546862] dark:text-[#B6C2BC] mt-1">
                   v{consentData.privacy_version || consentData.current_privacy_version}
                   {consentData.privacy_accepted_at
                     ? ` • Aceito em ${new Date(consentData.privacy_accepted_at).toLocaleDateString("pt-BR")}`
                     : " • Aceito no cadastro"}
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-3 rounded-xl">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-slate-800 dark:text-slate-200">Cookies Essenciais</p>
+                  <p className="font-bold text-[#263C36] dark:text-[#F3EFE5]">Cookies Essenciais</p>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
                     <Check size={11} /> Aceito
                   </span>
                 </div>
-                <p className="text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-[#546862] dark:text-[#B6C2BC] mt-1">
                   {consentData.cookies_accepted_at
                     ? `Atualizado em ${new Date(consentData.cookies_accepted_at).toLocaleDateString("pt-BR")}`
                     : "Aceito no cadastro"}
                 </p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
-                <p className="font-bold text-slate-800 dark:text-slate-200">Versões Vigentes</p>
-                <p className="text-slate-500 dark:text-slate-400 mt-1">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-3 rounded-xl">
+                <p className="font-bold text-[#263C36] dark:text-[#F3EFE5]">Versões Vigentes</p>
+                <p className="text-[#546862] dark:text-[#B6C2BC] mt-1">
                   Termos v{consentData.current_terms_version} • Privacidade v
                   {consentData.current_privacy_version}
                 </p>
@@ -860,13 +860,13 @@ const Profile = () => {
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <button
                 onClick={() => navigate("/privacidade/preferencias")}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1565C0] dark:text-blue-400 hover:underline bg-transparent border-none cursor-pointer p-0"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A] hover:underline bg-transparent border-none cursor-pointer p-0"
               >
                 Ver painel completo de Preferências <ExternalLink size={13} />
               </button>
               <button
                 onClick={() => navigate("/retencao")}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#1565C0] dark:hover:text-blue-400 hover:underline bg-transparent border-none cursor-pointer p-0"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#485E57] dark:text-[#C9C4B6] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] hover:underline bg-transparent border-none cursor-pointer p-0"
               >
                 Política de Retenção de Dados <ExternalLink size={13} />
               </button>
@@ -885,16 +885,16 @@ const Profile = () => {
           />
 
           {/* Portabilidade */}
-          <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <div className="bg-[#F3EFE5] dark:bg-[#141F1C]/40 border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5">
             <div className="flex items-center gap-3 mb-2">
-              <div className="bg-blue-100 dark:bg-blue-900/40 p-2 rounded-lg">
-                <Download size={18} className="text-[#1565C0] dark:text-blue-400" />
+              <div className="bg-[#F3EFE5] dark:bg-[#263C36] p-2 rounded-lg">
+                <Download size={18} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                <h3 className="font-bold text-[#263C36] dark:text-[#F3EFE5] text-base">
                   Portabilidade de Dados (Art. 18, V)
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#546862] dark:text-[#B6C2BC]">
                   Baixe uma cópia estruturada em JSON com perfil, produções, avaliações, fórum, XP, conquistas e consentimentos.
                 </p>
               </div>
@@ -902,7 +902,7 @@ const Profile = () => {
             <button
               onClick={handleExportData}
               disabled={exportLoading}
-              className="mt-4 w-full flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors disabled:opacity-50 border-none cursor-pointer text-sm"
+              className="mt-4 w-full flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white font-bold py-3 px-4 rounded-xl transition-colors disabled:opacity-50 border-none cursor-pointer text-sm"
             >
               {exportLoading ? (
                 <>
@@ -918,10 +918,10 @@ const Profile = () => {
           </div>
 
           {/* Direitos Art. 18 */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-5">
+          <div className="bg-[#F3EFE5] dark:bg-[#223530] border border-[#C49A65]/45 dark:border-[#C49A65]/30 rounded-2xl p-5">
             <div className="flex items-center gap-3 mb-3">
-              <div className="bg-blue-100 dark:bg-blue-900/40 p-2 rounded-lg">
-                <Scale size={18} className="text-blue-600 dark:text-blue-400" />
+              <div className="bg-[#F3EFE5] dark:bg-[#263C36] p-2 rounded-lg">
+                <Scale size={18} className="text-[#762F3D] dark:text-[#D4AD7A]" />
               </div>
               <h3 className="font-bold text-blue-900 dark:text-blue-200 text-base">
                 Seus Direitos como Titular (Art. 18 LGPD)
@@ -996,13 +996,13 @@ const Profile = () => {
               return (
                 <div
                   key={opt.field}
-                  className="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"
+                  className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25"
                 >
                   <div>
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white m-0">
+                    <h4 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] m-0">
                       {opt.title}
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0">
+                    <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0">
                       {opt.desc}
                     </p>
                   </div>
@@ -1015,7 +1015,7 @@ const Profile = () => {
                     onClick={() => handleToggleEmailNotif(opt.field)}
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer border-none ${
                       enabled
-                        ? "bg-[#1565C0]"
+                        ? "bg-[#762F3D]"
                         : "bg-slate-300 dark:bg-slate-700"
                     } disabled:opacity-50`}
                   >
@@ -1030,13 +1030,13 @@ const Profile = () => {
             })}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div className="pt-4 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white m-0 flex items-center gap-2">
-                <Sparkles size={16} className="text-[#1565C0] dark:text-blue-400" />
+              <h4 className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] m-0 flex items-center gap-2">
+                <Sparkles size={16} className="text-[#762F3D] dark:text-[#D4AD7A]" />
                 Guia de Boas-vindas do T.E.I.A
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-0">
+              <p className="text-xs text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0">
                 Quer rever o tour rápido de 3 passos sobre criação com IA, revisão duplo-cego e XP?
               </p>
             </div>
@@ -1044,7 +1044,7 @@ const Profile = () => {
               type="button"
               disabled={reopeningTour}
               onClick={handleReplayOnboarding}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] border border-[#C49A65]/45 dark:border-[#C49A65]/30 hover:bg-blue-100 cursor-pointer disabled:opacity-50"
             >
               {reopeningTour ? "Abrindo..." : "Rever Guia Inicial"}
             </button>
@@ -1095,11 +1095,11 @@ const Profile = () => {
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-red-100 dark:border-red-900/30">
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-2.5">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] p-4 rounded-xl border border-red-100 dark:border-red-900/30">
+                <p className="text-sm font-bold text-[#263C36] dark:text-[#F3EFE5] mb-2.5">
                   O que acontece após os {diasLimboPadrao} dias (exclusão definitiva):
                 </p>
-                <ul className="space-y-2 text-xs md:text-sm text-slate-600 dark:text-slate-400 pl-4 list-disc">
+                <ul className="space-y-2 text-xs md:text-sm text-[#4C625B] dark:text-[#B6C2BC] pl-4 list-disc">
                   <li>
                     Seus dados pessoais (nome, e-mail, escola, avatar, histórico de XP e conquistas) serão{" "}
                     <strong className="text-red-700 dark:text-red-400">eliminados permanentemente</strong>.
@@ -1128,9 +1128,9 @@ const Profile = () => {
 
           {deleteStep === 1 && (
             <div className="space-y-4 animate-fade-in">
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] p-4 rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25 space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-[#3B514A] dark:text-[#D7D2C6] mb-1.5 uppercase tracking-wide">
                     Motivo da saída (opcional)
                   </label>
                   <textarea
@@ -1138,7 +1138,7 @@ const Profile = () => {
                     value={deleteReason}
                     onChange={(e) => setDeleteReason(e.target.value)}
                     placeholder="Conte-nos rapidamente o motivo (ajuda a melhorar o T.E.I.A)..."
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 text-sm focus:border-[#1565C0] focus:outline-none dark:text-white placeholder-slate-400 resize-none"
+                    className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-lg px-3.5 py-2.5 text-sm focus:border-[#762F3D] focus:outline-none dark:text-white placeholder-slate-400 resize-none"
                   />
                 </div>
 
@@ -1151,7 +1151,7 @@ const Profile = () => {
                     value={deleteEmail}
                     onChange={(e) => setDeleteEmail(e.target.value)}
                     placeholder={userData.email}
-                    className="w-full bg-white dark:bg-slate-950 border border-red-300 dark:border-red-700 rounded-lg px-4 py-3 text-sm focus:border-red-500 focus:outline-none dark:text-white placeholder-slate-400"
+                    className="w-full bg-[#FAF7F0] dark:bg-[#141F1C] border border-red-300 dark:border-red-700 rounded-lg px-4 py-3 text-sm focus:border-red-500 focus:outline-none dark:text-white placeholder-slate-400"
                     autoFocus
                   />
                 </div>
@@ -1170,7 +1170,7 @@ const Profile = () => {
                     setDeleteEmail("")
                     setDeleteError("")
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-3 px-4 rounded-xl transition-colors cursor-pointer text-sm"
+                  className="flex-1 flex items-center justify-center gap-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#3B514A] dark:text-[#D7D2C6] font-bold py-3 px-4 rounded-xl transition-colors cursor-pointer text-sm"
                 >
                   <RotateCcw size={16} /> Cancelar
                 </button>
@@ -1199,21 +1199,21 @@ const Profile = () => {
               <div className="bg-amber-100 dark:bg-amber-900/40 p-3 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
                 <Clock size={32} className="text-amber-600 dark:text-amber-400" />
               </div>
-              <h4 className="font-black text-slate-900 dark:text-white text-lg">
+              <h4 className="font-black text-[#263C36] dark:text-[#F3EFE5] text-lg">
                 Pedido de exclusão registrado!
               </h4>
               {deleteResult?.protocolo && (
-                <div className="inline-block font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                <div className="inline-block font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#263C36] dark:text-[#F3EFE5]">
                   Protocolo: {deleteResult.protocolo}
                 </div>
               )}
-              <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
+              <p className="text-sm text-[#485E57] dark:text-[#C9C4B6] max-w-md mx-auto leading-relaxed">
                 {deleteResult?.mensagem ||
                   `Sua conta entrou em período de arrependimento de ${diasLimboPadrao} dias. Se mudar de ideia antes do prazo, basta tentar entrar novamente no T.E.I.A para cancelar a exclusão.`}
               </p>
               <button
                 onClick={handleLogout}
-                className="bg-[#1565C0] hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-colors border-none cursor-pointer text-sm"
+                className="bg-[#762F3D] hover:bg-[#5E232F] text-white font-bold py-3 px-8 rounded-xl transition-colors border-none cursor-pointer text-sm"
               >
                 Encerrar sessão e voltar ao início
               </button>
@@ -1226,9 +1226,9 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
-        <Zap size={32} className="text-[#1565C0] dark:text-blue-500 animate-pulse" />
-        <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200">
+        <Zap size={32} className="text-[#762F3D] dark:text-blue-500 animate-pulse" />
+        <p className="text-[#546862] dark:text-[#B6C2BC] font-bold text-sm">
           Sincronizando seu perfil...
         </p>
       </div>
@@ -1236,19 +1236,19 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 pb-16">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 pb-16">
       {/* Header fixo superior */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-[#C49A65]/35 dark:border-[#C49A65]/25">
         <div className="max-w-5xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/dashboard")}
-              className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
+              className="flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm transition-colors bg-transparent border-none cursor-pointer"
             >
               <ArrowLeft size={18} /> Painel Principal
             </button>
             <div className="hidden sm:block w-px h-5 bg-slate-200 dark:bg-slate-800" />
-            <span className="hidden sm:block text-sm font-black text-slate-900 dark:text-white tracking-tight">
+            <span className="hidden sm:block text-sm font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
               Central de Contas & Privacidade
             </span>
           </div>
@@ -1278,8 +1278,8 @@ const Profile = () => {
                     isActive
                       ? item.danger
                         ? "bg-red-600 text-white border-red-600"
-                        : "bg-[#1565C0] text-white border-[#1565C0]"
-                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800"
+                        : "bg-[#762F3D] text-white border-[#762F3D]"
+                      : "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/35 dark:border-[#C49A65]/25"
                   }`}
                 >
                   <Icon size={15} />
@@ -1292,9 +1292,9 @@ const Profile = () => {
 
         <div className="flex flex-col md:flex-row gap-6 items-start">
           {/* Sidebar esquerda (Desktop) */}
-          <aside className="hidden md:flex flex-col w-72 shrink-0 sticky top-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+          <aside className="hidden md:flex flex-col w-72 shrink-0 sticky top-24 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl shadow-sm overflow-hidden">
             {/* Mini-card do usuário */}
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3.5 bg-slate-50/70 dark:bg-slate-800/30">
+            <div className="p-5 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 flex items-center gap-3.5 bg-slate-50/70 dark:bg-slate-800/30">
               {userData.avatar ? (
                 <img
                   src={userData.avatar}
@@ -1302,15 +1302,15 @@ const Profile = () => {
                   className="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-slate-800 shadow-sm shrink-0"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-[#1565C0] text-white flex items-center justify-center text-lg font-black shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-full bg-[#762F3D] text-white flex items-center justify-center text-lg font-black shrink-0 shadow-sm">
                   {userData.username?.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <p className="font-black text-sm text-slate-900 dark:text-white truncate capitalize">
+                <p className="font-black text-sm text-[#263C36] dark:text-[#F3EFE5] truncate capitalize">
                   {userData.username}
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] truncate">
                   {userData.nivel || "Docente T.E.I.A"}
                 </p>
               </div>
@@ -1336,8 +1336,8 @@ const Profile = () => {
                             isActive
                               ? item.danger
                                 ? "bg-red-50 dark:bg-red-900/25 text-red-700 dark:text-red-300"
-                                : "bg-blue-50 dark:bg-blue-900/25 text-[#1565C0] dark:text-blue-400"
-                              : "bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                                : "bg-blue-50 dark:bg-blue-900/25 text-[#762F3D] dark:text-[#D4AD7A]"
+                              : "bg-transparent text-[#3B514A] dark:text-[#D7D2C6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530]/70"
                           }`}
                         >
                           <div
@@ -1345,8 +1345,8 @@ const Profile = () => {
                               isActive
                                 ? item.danger
                                   ? "bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400"
-                                  : "bg-blue-100 dark:bg-blue-900/40 text-[#1565C0] dark:text-blue-400"
-                                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                                  : "bg-[#F3EFE5] dark:bg-[#263C36] text-[#762F3D] dark:text-[#D4AD7A]"
+                                : "bg-[#EAE4D6] dark:bg-[#223530] text-[#546862] dark:text-[#B6C2BC]"
                             }`}
                           >
                             <Icon size={16} />
@@ -1355,7 +1355,7 @@ const Profile = () => {
                             <p className="text-xs font-bold leading-tight truncate">
                               {item.label}
                             </p>
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            <p className="text-[10px] text-[#546862] dark:text-[#B6C2BC] truncate mt-0.5">
                               {item.desc}
                             </p>
                           </div>
@@ -1372,10 +1372,10 @@ const Profile = () => {
             </nav>
 
             {/* Rodapé da sidebar */}
-            <div className="p-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+            <div className="p-3 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20 space-y-1.5">
               <button
                 onClick={() => navigate("/privacidade/preferencias")}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors bg-transparent border-none cursor-pointer"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-[#4C625B] dark:text-[#B6C2BC] hover:bg-[#EAE4D6] dark:hover:bg-[#223530] transition-colors bg-transparent border-none cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <Lock size={14} /> Central de Privacidade
@@ -1385,7 +1385,7 @@ const Profile = () => {
 
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-200 dark:border-red-900/40 bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 text-xs font-extrabold hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-200 dark:border-red-900/40 bg-[#FAF7F0] dark:bg-[#1B2A26] text-red-600 dark:text-red-400 text-xs font-extrabold hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
               >
                 <LogOut size={15} /> Sair da Conta
               </button>
@@ -1393,7 +1393,7 @@ const Profile = () => {
           </aside>
 
           {/* Conteúdo principal à direita */}
-          <main className="flex-1 min-w-0 w-full bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-8">
+          <main className="flex-1 min-w-0 w-full bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl shadow-sm border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-6 md:p-8">
             {renderContent()}
           </main>
         </div>
@@ -1403,24 +1403,24 @@ const Profile = () => {
 }
 
 const SectionHeader = ({ title, subtitle }) => (
-  <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
-    <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+  <div className="pb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
+    <h2 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
       {title}
     </h2>
-    <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <p className="text-xs md:text-sm text-[#546862] dark:text-[#B6C2BC] mt-1">
       {subtitle}
     </p>
   </div>
 )
 
 const InfoItem = ({ icon, label, value }) => (
-  <div className="flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
+  <div className="flex items-center gap-4 p-4 rounded-xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 bg-slate-50/50 dark:bg-slate-800/20">
     <div className="text-slate-400 dark:text-slate-500 shrink-0">{icon}</div>
     <div className="min-w-0">
       <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-0.5">
         {label}
       </p>
-      <p className="font-bold text-sm text-slate-800 dark:text-slate-200 truncate">
+      <p className="font-bold text-sm text-[#263C36] dark:text-[#F3EFE5] truncate">
         {value || "Não informado"}
       </p>
     </div>

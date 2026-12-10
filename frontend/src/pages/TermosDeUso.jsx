@@ -63,25 +63,25 @@ export default function TermosDeUso() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 font-sans">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 font-sans">
       {/* HEADER FIXO */}
-      <header className="sticky top-0 w-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 z-50">
+      <header className="sticky top-0 w-full bg-[#F3EFE5]/92 dark:bg-[#141F1C]/92 backdrop-blur-md border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 z-50">
         <div className="max-w-[1300px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={() => navigate(-1)}
-              className="text-slate-500 hover:text-[#1565C0] dark:text-slate-400 dark:hover:text-blue-400 transition-colors flex items-center gap-2 font-bold text-sm bg-transparent border-none"
+              className="text-slate-500 hover:text-[#762F3D] dark:text-slate-400 dark:hover:text-blue-400 transition-colors flex items-center gap-2 font-bold text-sm bg-transparent border-none"
               aria-label="Voltar para a página anterior"
             >
               <ArrowLeft size={18} /> Voltar
             </button>
             <div className="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
-            <span className="hidden sm:block font-black text-slate-800 dark:text-slate-200 tracking-tight">
+            <span className="hidden sm:block font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight">
               T.E.I.A. • Termos de Serviço
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700">
+            <span className="text-xs font-bold text-slate-500 bg-[#EAE4D6] dark:bg-[#223530] px-4 py-2 rounded-full border border-[#C49A65]/40 dark:border-[#C49A65]/25">
               Versão 4.1 — Última atualização: Novembro de 2026
             </span>
           </div>
@@ -91,8 +91,8 @@ export default function TermosDeUso() {
       <div className="max-w-[1300px] mx-auto px-6 py-12 flex flex-col md:flex-row gap-10 items-start">
         {/* SIDEBAR DE NAVEGAÇÃO */}
         <aside className="hidden md:block w-[320px] shrink-0 sticky top-28">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm max-h-[80vh] overflow-y-auto scrollbar-thin">
-            <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-5 shadow-sm max-h-[80vh] overflow-y-auto scrollbar-thin">
+            <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20 pb-3">
               Sumário Jurídico
             </h3>
             <nav className="flex flex-col gap-1">
@@ -102,8 +102,8 @@ export default function TermosDeUso() {
                   onClick={() => scrollTo(sec.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold transition-all text-left border-none ${
                     activeSection === sec.id
-                      ? "bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400"
-                      : "bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A]"
+                      : "bg-transparent text-[#4C625B] dark:text-[#B6C2BC] hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                   aria-current={activeSection === sec.id ? "location" : undefined}
                 >
@@ -115,16 +115,16 @@ export default function TermosDeUso() {
         </aside>
 
         {/* CONTEÚDO */}
-        <main className="flex-1 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 md:p-14 shadow-sm">
-          <div className="mb-16 border-b border-slate-200 dark:border-slate-800 pb-10">
-            <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
+        <main className="flex-1 min-w-0 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-8 md:p-14 shadow-sm">
+          <div className="mb-16 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 pb-10">
+            <h1 className="font-editorial text-3xl md:text-5xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight leading-tight mb-4">
               Contrato de Termos de Serviço e Acordo de Propriedade Intelectual
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC] leading-relaxed">
               Estes Termos de Serviço ("Termos") constituem um acordo legalmente vinculativo entre você ("Usuário", "Professor") e a{" "}
               <strong>Universidade de Brasília (UnB)</strong>, por meio do projeto T.E.I.A. (Tecendo a Educação com Inteligência Artificial), doravante denominado "T.E.I.A." ou "Plataforma". Leia atentamente cada cláusula abaixo.
             </p>
-            <div className="mt-4 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-800/50">
+            <div className="mt-4 bg-[#F3EFE5] dark:bg-[#223530] p-4 rounded-xl border border-[#C49A65]/45 dark:border-[#C49A65]/30">
               <p className="font-bold text-blue-800 dark:text-blue-300 mb-1 uppercase text-xs tracking-wider">
                 Direito de Arrependimento (CDC Art. 49)
               </p>
@@ -134,13 +134,13 @@ export default function TermosDeUso() {
             </div>
           </div>
 
-          <div className="space-y-16 text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
+          <div className="space-y-16 text-[15px] text-[#3B514A] dark:text-[#D7D2C6] leading-relaxed">
             {/* PREÂMBULO */}
             <section id="preambulo" ref={registerRef("preambulo")} className="scroll-mt-24">
-              <h3 className="text-xs font-black text-[#1565C0] dark:text-blue-400 uppercase tracking-widest mb-2">
+              <h3 className="text-xs font-black text-[#762F3D] dark:text-[#D4AD7A] uppercase tracking-widest mb-2">
                 Disposição Inicial
               </h3>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4">
                 Aceitação dos Termos
               </h2>
               <div className="bg-amber-50 dark:bg-amber-900/10 p-5 rounded-xl border border-amber-200 dark:border-amber-800/50 mb-4">
@@ -160,16 +160,16 @@ export default function TermosDeUso() {
                   . O consentimento é livre, informado e inequívoco, nos termos do Art. 8º da LGPD.
                 </p>
               </div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
                 <strong>Controlador de Dados:</strong> Universidade de Brasília (UnB), por meio do projeto T.E.I.A.
                 <br />
                 <strong>Encarregado de Proteção de Dados (DPO):</strong> Prof. Edison Ishikawa (
-                <a href="mailto:ishikawa@unb.br" className="underline text-[#1565C0]">
+                <a href="mailto:ishikawa@unb.br" className="underline text-[#762F3D]">
                   ishikawa@unb.br
                 </a>)
                 <br />
                 <strong>Canal de Suporte e Denúncias:</strong>{" "}
-                <a href="mailto:suporte.ianaeducacaobasica.unb@gmail.com" className="underline text-[#1565C0]">
+                <a href="mailto:suporte.ianaeducacaobasica.unb@gmail.com" className="underline text-[#762F3D]">
                   suporte.ianaeducacaobasica.unb@gmail.com
                 </a>
               </p>
@@ -177,8 +177,8 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 1 */}
             <section id="natureza" ref={registerRef("natureza")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                <BookOpen className="text-[#1565C0] dark:text-blue-400" /> 1. Natureza e Escopo do Serviço
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
+                <BookOpen className="text-[#762F3D] dark:text-[#D4AD7A]" /> 1. Natureza e Escopo do Serviço
               </h2>
               <p className="mb-3">
                 <strong>1.1. Definição Institucional:</strong> O T.E.I.A. é um repositório digital de caráter
@@ -200,7 +200,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 2 */}
             <section id="conta" ref={registerRef("conta")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <Lock className="text-indigo-600 dark:text-indigo-400" /> 2. Conta, Cadastro e Segurança
               </h2>
               <p className="mb-3">
@@ -223,7 +223,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 3 */}
             <section id="direitos" ref={registerRef("direitos")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <Scale className="text-amber-600 dark:text-amber-500" /> 3. Direitos Autorais e Titularidade
               </h2>
               <p className="mb-3">
@@ -254,7 +254,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 4 */}
             <section id="ia" ref={registerRef("ia")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <Cpu className="text-purple-600 dark:text-purple-400" /> 4. Inteligência Artificial e Autoria
               </h2>
               <p className="mb-3">
@@ -279,7 +279,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 5 */}
             <section id="licenciamento" ref={registerRef("licenciamento")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <ScrollText className="text-emerald-600 dark:text-emerald-400" /> 5. Licenciamento e Obras
                 Derivadas ("Releituras")
               </h2>
@@ -299,7 +299,7 @@ export default function TermosDeUso() {
                   href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline text-[#1565C0]"
+                  className="underline text-[#762F3D]"
                 >
                   Creative Commons CC BY-NC-SA 4.0
                 </a>
@@ -314,7 +314,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 6 */}
             <section id="revisao" ref={registerRef("revisao")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <ShieldCheck className="text-teal-600 dark:text-teal-400" /> 6. Sistema de Revisão Duplo-Cego
               </h2>
               <p className="mb-3">
@@ -336,7 +336,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 7 */}
             <section id="conduta" ref={registerRef("conduta")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <AlertTriangle className="text-red-600 dark:text-red-400" /> 7. Código de Conduta
               </h2>
               <p className="mb-3">O Usuário compromete-se a abster-se de:</p>
@@ -370,7 +370,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 8 */}
             <section id="gamificacao" ref={registerRef("gamificacao")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <Award className="text-amber-500" /> 8. Sistema de XP e Gamificação
               </h2>
               <p className="mb-3">
@@ -381,15 +381,15 @@ export default function TermosDeUso() {
                 <strong>8.2. Inconversibilidade:</strong> Os pontos não constituem ativos financeiros, não possuem
                 valor monetário e não podem ser convertidos em dinheiro ou vantagens comerciais.
               </p>
-              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-3 text-sm text-[#546862] dark:text-[#B6C2BC]">
                 <strong>Hall da Fama (Opt-out):</strong> A exibição do nome no ranking público é totalmente opcional. O Usuário pode desativar sua participação no ranking a qualquer momento diretamente em <strong>Perfil → Privacidade &amp; Cookies → Aparecer no Ranking Público</strong>, sem prejuízo ao uso das demais funcionalidades.
               </p>
             </section>
 
             {/* CLÁUSULA 9 */}
             <section id="responsabilidade" ref={registerRef("responsabilidade")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                <ShieldCheck className="text-blue-600 dark:text-blue-400" /> 9. Isenção e Limitação de
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
+                <ShieldCheck className="text-[#762F3D] dark:text-[#D4AD7A]" /> 9. Isenção e Limitação de
                 Responsabilidade
               </h2>
               <p className="mb-3">
@@ -417,7 +417,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 10 */}
             <section id="privacidade" ref={registerRef("privacidade")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <UserCheck className="text-emerald-600 dark:text-emerald-500" /> 10. Privacidade e Proteção de
                 Dados (LGPD)
               </h2>
@@ -442,7 +442,7 @@ export default function TermosDeUso() {
                 da LGPD (confirmação, acesso, retificação diretamente em <strong>Perfil → Dados Pessoais</strong>,
                 portabilidade em JSON em <strong>Perfil → Meus Dados</strong>, revogação de consentimento e eliminação)
                 ou pelo e-mail{" "}
-                <a href="mailto:ishikawa@unb.br" className="underline text-[#1565C0]">
+                <a href="mailto:ishikawa@unb.br" className="underline text-[#762F3D]">
                   ishikawa@unb.br
                 </a>
                 . O prazo de resposta é de até 15 dias.
@@ -459,7 +459,7 @@ export default function TermosDeUso() {
                 dissociação definitiva do usuário, remoção da exibição de autoria e generalização da escola. Todos os
                 prazos de guarda (incluindo logs por 6 meses conforme Art. 15 do Marco Civil da Internet e consentimentos
                 por 5 anos) estão detalhados na{" "}
-                <a href="/retencao" className="underline text-[#1565C0] font-semibold">
+                <a href="/retencao" className="underline text-[#762F3D] font-semibold">
                   Política de Retenção e Eliminação de Dados
                 </a>
                 .
@@ -478,7 +478,7 @@ export default function TermosDeUso() {
                 decisões que afetem direitos fundamentais. O Usuário pode exercer seu direito de oposição diretamente em{" "}
                 <strong>Perfil → Privacidade &amp; Cookies</strong> (desativando sua exibição no ranking público) ou pelo
                 e-mail{" "}
-                <a href="mailto:ishikawa@unb.br" className="underline text-[#1565C0]">
+                <a href="mailto:ishikawa@unb.br" className="underline text-[#762F3D]">
                   ishikawa@unb.br
                 </a>
                 , sem impedir o uso das demais funcionalidades da Plataforma.
@@ -487,7 +487,7 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 11 */}
             <section id="pesquisa" ref={registerRef("pesquisa")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
                 <FileText className="text-indigo-600 dark:text-indigo-400" /> 11. Pesquisa Acadêmica
               </h2>
               <p className="mb-3">
@@ -503,8 +503,8 @@ export default function TermosDeUso() {
 
             {/* CLÁUSULA 12 */}
             <section id="geral" ref={registerRef("geral")} className="scroll-mt-24">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                <ScrollText className="text-slate-700 dark:text-slate-300" /> 12. Disposições Gerais
+              <h2 className="font-editorial text-2xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 flex items-center gap-3">
+                <ScrollText className="text-[#3B514A] dark:text-[#D7D2C6]" /> 12. Disposições Gerais
               </h2>
               <p className="mb-3">
                 <strong>12.1. Alterações Contratuais:</strong> A Plataforma poderá modificar estes Termos mediante
@@ -531,29 +531,29 @@ export default function TermosDeUso() {
           </div>
 
           {/* RODAPÉ COM CONTATOS */}
-          <div className="mt-20 pt-10 border-t border-slate-200 dark:border-slate-800 text-center">
-            <p className="font-bold text-slate-800 dark:text-slate-200 mb-2">
+          <div className="mt-20 pt-10 border-t border-[#C49A65]/35 dark:border-[#C49A65]/25 text-center">
+            <p className="font-bold text-[#263C36] dark:text-[#F3EFE5] mb-2">
               Dúvidas sobre nossas diretrizes jurídicas?
             </p>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mb-6">
               Nossa equipe de suporte acadêmico e jurídico está à disposição.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <a
                 href="mailto:suporte.ianaeducacaobasica.unb@gmail.com"
-                className="bg-[#1565C0] hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-lg transition-colors shadow-sm no-underline flex items-center gap-2"
+                className="bg-[#762F3D] hover:bg-[#5E232F] text-white font-bold px-8 py-3 rounded-lg transition-colors shadow-sm no-underline flex items-center gap-2"
               >
                 <Mail size={18}/> Entrar em Contato
               </a>
               <button
                 onClick={() => navigate("/privacidade")}
-                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent cursor-pointer"
+                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-[#3B514A] dark:text-[#D7D2C6] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent cursor-pointer"
               >
                 <UserCheck size={18} /> Política de Privacidade
               </button>
               <button
                 onClick={() => navigate("/retencao")}
-                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent cursor-pointer"
+                className="inline-flex items-center gap-2 border border-slate-300 dark:border-slate-700 text-[#3B514A] dark:text-[#D7D2C6] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors bg-transparent cursor-pointer"
               >
                 <Scale size={18} /> Política de Retenção
               </button>

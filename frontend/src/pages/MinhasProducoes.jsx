@@ -166,7 +166,7 @@ const MinhasProducoes = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex justify-center items-center">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex justify-center items-center">
         <div className="animate-pulse text-slate-400 font-bold flex items-center gap-2">
           <Clock className="animate-spin" /> Carregando seu acervo...
         </div>
@@ -175,22 +175,22 @@ const MinhasProducoes = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-200 p-4 md:p-8 pb-20">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] transition-colors duration-200 p-4 md:p-8 pb-20">
       <div className="max-w-[1060px] mx-auto">
         {/* Cabeçalho */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-1">
+            <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight mb-1">
               Minhas Atividades
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-[#546862] dark:text-[#B6C2BC]">
               Acompanhe suas produções, revisões realizadas e práticas salvas para suas aulas.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate("/dashboard/catalogar")}
-            className="flex items-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md shadow-blue-500/20 hover:-translate-y-0.5 whitespace-nowrap"
+            className="flex items-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md shadow-[#762F3D]/15 hover:-translate-y-0.5 whitespace-nowrap"
           >
             <Plus size={18} /> Nova Produção
           </button>
@@ -202,7 +202,7 @@ const MinhasProducoes = () => {
             { key: "aprovado", label: "Publicadas", value: kpis.aprovado, icon: CheckCircle2, color: "text-emerald-600 dark:text-emerald-400", ring: "border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/20" },
             { key: "revisao", label: "Em Revisão", value: kpis.revisao, icon: Clock, color: "text-amber-600 dark:text-amber-400", ring: "border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/20" },
             { key: "ajustes", label: "Ajustes Necessários", value: kpis.ajustes, icon: AlertCircle, color: "text-red-600 dark:text-red-400", ring: "border-red-300 dark:border-red-700 bg-red-50/70 dark:bg-red-950/20" },
-            { key: "rascunho", label: "Rascunhos", value: kpis.rascunho, icon: Edit3, color: "text-slate-600 dark:text-slate-300", ring: "border-slate-400 dark:border-slate-600 bg-slate-100/70 dark:bg-slate-800/60" },
+            { key: "rascunho", label: "Rascunhos", value: kpis.rascunho, icon: Edit3, color: "text-[#485E57] dark:text-[#C9C4B6]", ring: "border-slate-400 dark:border-slate-600 bg-slate-100/70 dark:bg-slate-800/60" },
           ].map((k) => {
             const Icon = k.icon
             const isSelected = activeTab === "enviadas" && filtroStatus === k.key
@@ -214,32 +214,32 @@ const MinhasProducoes = () => {
                 className={`text-left p-4 rounded-2xl border transition-all ${
                   isSelected
                     ? k.ring
-                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                    : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-slate-300 dark:hover:border-slate-700"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-[#546862] dark:text-[#B6C2BC] mb-1">
                   <span>{k.label}</span>
                   <Icon size={16} className={k.color} />
                 </div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white">{k.value}</p>
+                <p className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">{k.value}</p>
               </button>
             )
           })}
         </div>
 
         {/* Abas */}
-        <div className="flex gap-6 border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto scrollbar-hide">
+        <div className="flex gap-6 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 mb-6 overflow-x-auto scrollbar-hide">
           <button
             type="button"
             onClick={() => setActiveTab("enviadas")}
             className={`pb-3 font-bold text-sm flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "enviadas"
-                ? "border-[#1565C0] text-[#1565C0] dark:border-blue-400 dark:text-blue-400"
+                ? "border-[#762F3D] text-[#762F3D] dark:border-blue-400 dark:text-blue-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <FileText size={17} /> Minhas Produções
-            <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full text-xs">{producoes.length}</span>
+            <span className="bg-[#EAE4D6] dark:bg-[#223530] px-2 py-0.5 rounded-full text-xs">{producoes.length}</span>
           </button>
 
           <button
@@ -247,12 +247,12 @@ const MinhasProducoes = () => {
             onClick={() => setActiveTab("revisadas")}
             className={`pb-3 font-bold text-sm flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "revisadas"
-                ? "border-[#1565C0] text-[#1565C0] dark:border-blue-400 dark:text-blue-400"
+                ? "border-[#762F3D] text-[#762F3D] dark:border-blue-400 dark:text-blue-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <ClipboardCheck size={17} /> Histórico de Revisões
-            <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full text-xs">{revisoes.length}</span>
+            <span className="bg-[#EAE4D6] dark:bg-[#223530] px-2 py-0.5 rounded-full text-xs">{revisoes.length}</span>
           </button>
 
           <button
@@ -260,12 +260,12 @@ const MinhasProducoes = () => {
             onClick={() => setActiveTab("salvas")}
             className={`pb-3 font-bold text-sm flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "salvas"
-                ? "border-[#1565C0] text-[#1565C0] dark:border-blue-400 dark:text-blue-400"
+                ? "border-[#762F3D] text-[#762F3D] dark:border-blue-400 dark:text-blue-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <Bookmark size={17} /> Salvas para minha aula
-            <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full text-xs">{salvas.length}</span>
+            <span className="bg-[#EAE4D6] dark:bg-[#223530] px-2 py-0.5 rounded-full text-xs">{salvas.length}</span>
           </button>
         </div>
 
@@ -273,7 +273,7 @@ const MinhasProducoes = () => {
         {activeTab === "enviadas" && (
           <div className="space-y-4">
             {producoes.length > 0 && (
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-3.5">
                 <div className="relative flex-1">
                   <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
@@ -281,7 +281,7 @@ const MinhasProducoes = () => {
                     placeholder="Buscar por título, disciplina ou modelo de IA..."
                     value={buscaProd}
                     onChange={(e) => setBuscaProd(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-[#1565C0] dark:text-white"
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-[#762F3D] dark:text-white"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -298,8 +298,8 @@ const MinhasProducoes = () => {
                       onClick={() => setFiltroStatus(chip.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                         filtroStatus === chip.id
-                          ? "bg-[#1565C0] text-white"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                          ? "bg-[#762F3D] text-white"
+                          : "bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A]"
                       }`}
                     >
                       {chip.label}
@@ -310,11 +310,11 @@ const MinhasProducoes = () => {
             )}
 
             {producoesFiltradas.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center">
-                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-4">
+              <div className="text-center py-16 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-dashed border-[#C49A65]/50 dark:border-[#C49A65]/30 flex flex-col items-center">
+                <div className="bg-[#EAE4D6] dark:bg-[#223530] p-4 rounded-full mb-4">
                   <FileText size={30} className="text-slate-400" />
                 </div>
-                <p className="font-bold text-slate-700 dark:text-slate-300 text-base mb-1">
+                <p className="font-bold text-[#3B514A] dark:text-[#D7D2C6] text-base mb-1">
                   {producoes.length === 0 ? "Nenhuma produção encontrada." : "Nenhuma produção corresponde ao filtro."}
                 </p>
                 <p className="text-xs text-slate-400">
@@ -340,7 +340,7 @@ const MinhasProducoes = () => {
         {activeTab === "revisadas" && (
           <div className="space-y-4">
             {revisoes.length > 0 && (
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-3.5">
                 <div className="relative flex-1">
                   <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
@@ -348,7 +348,7 @@ const MinhasProducoes = () => {
                     placeholder="Buscar no histórico de revisões..."
                     value={buscaRev}
                     onChange={(e) => setBuscaRev(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-[#1565C0] dark:text-white"
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-[#762F3D] dark:text-white"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -363,8 +363,8 @@ const MinhasProducoes = () => {
                       onClick={() => setFiltroVeredito(chip.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                         filtroVeredito === chip.id
-                          ? "bg-[#1565C0] text-white"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                          ? "bg-[#762F3D] text-white"
+                          : "bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A]"
                       }`}
                     >
                       {chip.label}
@@ -375,11 +375,11 @@ const MinhasProducoes = () => {
             )}
 
             {revisoesFiltradas.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center">
-                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-4">
+              <div className="text-center py-16 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-dashed border-[#C49A65]/50 dark:border-[#C49A65]/30 flex flex-col items-center">
+                <div className="bg-[#EAE4D6] dark:bg-[#223530] p-4 rounded-full mb-4">
                   <ClipboardCheck size={30} className="text-slate-400" />
                 </div>
-                <p className="font-bold text-slate-700 dark:text-slate-300 text-base mb-1">
+                <p className="font-bold text-[#3B514A] dark:text-[#D7D2C6] text-base mb-1">
                   {revisoes.length === 0 ? "Nenhuma revisão realizada." : "Nenhuma revisão corresponde ao filtro."}
                 </p>
                 <p className="text-xs text-slate-400">
@@ -400,7 +400,7 @@ const MinhasProducoes = () => {
         {activeTab === "salvas" && (
           <div className="space-y-4">
             {salvas.length > 0 && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5">
+              <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-3.5">
                 <div className="relative">
                   <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
@@ -408,18 +408,18 @@ const MinhasProducoes = () => {
                     placeholder="Buscar nas suas práticas salvas..."
                     value={buscaSalvas}
                     onChange={(e) => setBuscaSalvas(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-[#1565C0] dark:text-white"
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-sm outline-none focus:border-[#762F3D] dark:text-white"
                   />
                 </div>
               </div>
             )}
 
             {salvasFiltradas.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center">
+              <div className="text-center py-16 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-dashed border-[#C49A65]/50 dark:border-[#C49A65]/30 flex flex-col items-center">
                 <div className="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-full mb-4">
                   <Bookmark size={30} className="text-amber-500" />
                 </div>
-                <p className="font-bold text-slate-700 dark:text-slate-300 text-base mb-1">
+                <p className="font-bold text-[#3B514A] dark:text-[#D7D2C6] text-base mb-1">
                   {salvas.length === 0 ? "Você ainda não salvou nenhuma prática." : "Nenhuma prática salva encontrada."}
                 </p>
                 <p className="text-xs text-slate-400 mb-4">
@@ -429,7 +429,7 @@ const MinhasProducoes = () => {
                   <button
                     type="button"
                     onClick={() => navigate("/dashboard")}
-                    className="px-4 py-2 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-xs font-bold"
+                    className="px-4 py-2 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-bold"
                   >
                     Explorar Comunidade
                   </button>
@@ -440,15 +440,15 @@ const MinhasProducoes = () => {
                 <div
                   key={item.id}
                   onClick={() => navigate(`/dashboard/producao/${item.id}`)}
-                  className="group flex flex-col md:flex-row gap-5 p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer transition-all hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700"
+                  className="group flex flex-col md:flex-row gap-5 p-5 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 cursor-pointer transition-all hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
+                      <span className="bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
                         {item.disciplina || "Geral"}
                       </span>
                       {item.modelo_ia && (
-                        <span className="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 px-2 py-0.5 rounded text-[10px] font-bold">
+                        <span className="inline-flex items-center gap-1 bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] px-2 py-0.5 rounded text-[10px] font-bold">
                           <Bot size={11} /> {item.modelo_ia}
                         </span>
                       )}
@@ -459,26 +459,26 @@ const MinhasProducoes = () => {
                         <Bookmark size={12} /> {item.favorites_count ?? 0}
                       </span>
                     </div>
-                    <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-[#1565C0] dark:group-hover:text-blue-400 transition-colors mb-1.5">
+                    <h3 className="text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] group-hover:text-[#762F3D] dark:group-hover:text-[#D4AD7A] transition-colors mb-1.5">
                       {item.titulo}
                     </h3>
                     {item.resumo && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{item.resumo}</p>
+                      <p className="text-xs text-[#546862] dark:text-[#B6C2BC] line-clamp-2">{item.resumo}</p>
                     )}
                   </div>
 
-                  <div className="flex flex-col justify-center gap-2 md:border-l border-slate-100 dark:border-slate-800 md:pl-5 min-w-[200px]">
+                  <div className="flex flex-col justify-center gap-2 md:border-l border-[#C49A65]/25 dark:border-[#C49A65]/20 md:pl-5 min-w-[200px]">
                     <button
                       type="button"
                       onClick={(e) => handleAdaptSaved(e, item)}
-                      className="w-full flex items-center justify-center gap-1.5 bg-[#1565C0] hover:bg-blue-700 text-white py-2 px-3.5 rounded-xl text-xs font-bold transition-colors"
+                      className="w-full flex items-center justify-center gap-1.5 bg-[#762F3D] hover:bg-[#5E232F] text-white py-2 px-3.5 rounded-xl text-xs font-bold transition-colors"
                     >
                       <GitMerge size={14} /> Adaptar para minha turma
                     </button>
                     <button
                       type="button"
                       onClick={(e) => handleRemoveFavorite(e, item)}
-                      className="w-full flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-red-900/20 text-slate-600 dark:text-slate-300 hover:text-red-600 border border-slate-200 dark:border-slate-700 py-2 px-3.5 rounded-xl text-xs font-bold transition-colors"
+                      className="w-full flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-red-900/20 text-[#485E57] dark:text-[#C9C4B6] hover:text-red-600 border border-[#C49A65]/40 dark:border-[#C49A65]/25 py-2 px-3.5 rounded-xl text-xs font-bold transition-colors"
                     >
                       <Bookmark size={14} className="fill-current" /> Remover dos salvos
                     </button>
@@ -498,7 +498,7 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
     const key = classifyStatus(status)
     if (key === "aprovado") return { color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-200 dark:border-emerald-800", icon: <CheckCircle2 size={15} />, label: "Aprovado" }
     if (key === "ajustes") return { color: "text-red-700 dark:text-red-400", bg: "bg-red-50 dark:bg-red-900/20", border: "border-red-200 dark:border-red-800", icon: <XCircle size={15} />, label: "Ajustes Necessários" }
-    if (key === "rascunho") return { color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-100 dark:bg-slate-800", border: "border-slate-300 dark:border-slate-700", icon: <Edit3 size={15} />, label: "Rascunho Salvo" }
+    if (key === "rascunho") return { color: "text-[#4C625B] dark:text-[#B6C2BC]", bg: "bg-[#EAE4D6] dark:bg-[#223530]", border: "border-[#C49A65]/50 dark:border-[#C49A65]/30", icon: <Edit3 size={15} />, label: "Rascunho Salvo" }
     return { color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/20", border: "border-amber-200 dark:border-amber-800", icon: <Clock size={15} />, label: "Aguardando Revisão" }
   }
 
@@ -531,21 +531,21 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
       onClick={() => navigate(isDraft ? `/dashboard/editar-producao/${data.id}` : `/dashboard/minha-producao/${data.id}`)}
       className={`group flex flex-col md:flex-row gap-5 p-5 md:p-6 rounded-2xl border cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 ${
         isDraft
-          ? "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800"
-          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+          ? "bg-[#F3EFE5] dark:bg-[#182622]/60 border-[#C49A65]/35 dark:border-[#C49A65]/25"
+          : "bg-[#FAF7F0] dark:bg-[#1B2A26] border-[#C49A65]/35 dark:border-[#C49A65]/25"
       }`}
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2.5 mb-2.5 flex-wrap">
-          <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider">
+          <span className="bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider">
             {data.disciplina || "Geral"}
           </span>
           {data.modelo_ia && (
-            <span className="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-900/25 text-[#1565C0] dark:text-blue-300 px-2 py-1 rounded-md text-[10px] font-bold">
+            <span className="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-900/25 text-[#762F3D] dark:text-[#D4AD7A] px-2 py-1 rounded-md text-[10px] font-bold">
               <Bot size={11} /> {data.modelo_ia}
             </span>
           )}
-          <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium">
+          <span className="text-xs text-[#546862] dark:text-[#B6C2BC] flex items-center gap-1 font-medium">
             <Calendar size={13} /> {data.data || "Hoje"}
           </span>
 
@@ -558,8 +558,8 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
 
         <h3 className={`text-lg font-extrabold mb-2 leading-snug line-clamp-2 transition-colors ${
           isDraft
-            ? "text-slate-700 dark:text-slate-300"
-            : "text-slate-900 dark:text-white group-hover:text-[#1565C0] dark:group-hover:text-blue-400"
+            ? "text-[#3B514A] dark:text-[#D7D2C6]"
+            : "text-[#263C36] dark:text-[#F3EFE5] group-hover:text-[#762F3D] dark:group-hover:text-[#D4AD7A]"
         }`}>
           {data.titulo || "(Rascunho sem título)"}
         </h3>
@@ -574,7 +574,7 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
               }
             }}
             title={data.producao_base?.titulo ? `Abrir prática original: ${data.producao_base.titulo}` : "Baseado em Releitura"}
-            className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-[#1565C0] dark:text-blue-400 px-2.5 py-1 rounded-md text-[11px] font-bold mb-2 border border-dashed border-blue-200 dark:border-blue-800 w-fit max-w-full transition-colors"
+            className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-[#762F3D] dark:text-[#D4AD7A] px-2.5 py-1 rounded-md text-[11px] font-bold mb-2 border border-dashed border-[#C49A65]/45 dark:border-[#C49A65]/30 w-fit max-w-full transition-colors"
           >
             <LinkIcon size={11} className="shrink-0" />
             <span className="truncate">
@@ -595,7 +595,7 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
         )}
       </div>
 
-      <div className="flex flex-col justify-center items-start md:items-end gap-2.5 md:border-l border-slate-100 dark:border-slate-800 md:pl-5 min-w-[195px]">
+      <div className="flex flex-col justify-center items-start md:items-end gap-2.5 md:border-l border-[#C49A65]/25 dark:border-[#C49A65]/20 md:pl-5 min-w-[195px]">
         <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${config.bg} ${config.color} ${config.border}`}>
           {config.icon} {config.label}
         </div>
@@ -627,7 +627,7 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
               <button
                 type="button"
                 onClick={(e) => onDeleteDraft(e, data)}
-                className="w-full flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 dark:bg-slate-900 dark:hover:bg-red-900/20 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-red-600 py-1.5 px-3 rounded-xl text-xs font-bold transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 dark:bg-slate-900 dark:hover:bg-red-900/20 border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-slate-500 hover:text-red-600 py-1.5 px-3 rounded-xl text-xs font-bold transition-colors"
               >
                 <Trash2 size={13} /> Excluir Rascunho
               </button>
@@ -638,14 +638,14 @@ const CardProducao = ({ data, navigate, onDeleteDraft }) => {
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/minha-producao/${data.id}`) }}
-                className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 py-2 px-4 rounded-xl text-xs font-bold transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-[#EAE4D6] dark:bg-[#223530] dark:hover:bg-slate-700 border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#D7D2C6] py-2 px-4 rounded-xl text-xs font-bold transition-colors"
               >
                 <Eye size={15} /> Visualizar
               </button>
               <button
                 type="button"
                 onClick={handleDuplicate}
-                className="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 py-2 px-4 rounded-xl text-xs font-bold transition-colors hover:border-blue-300 dark:hover:border-blue-600"
+                className="w-full flex items-center justify-center gap-2 bg-white hover:bg-[#F3EFE5] dark:bg-[#141F1C] dark:hover:bg-slate-700 border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#D7D2C6] py-2 px-4 rounded-xl text-xs font-bold transition-colors hover:border-blue-300 dark:hover:border-blue-600"
               >
                 <Copy size={14} /> Duplicar como Rascunho
               </button>
@@ -670,11 +670,11 @@ const CardHistorico = ({ data, navigate }) => {
   return (
     <div
       onClick={() => navigate(`/dashboard/producao/${data.id}`, { state: { fromHistory: true } })}
-      className="group flex flex-col md:flex-row gap-5 p-5 md:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
+      className="group flex flex-col md:flex-row gap-5 p-5 md:p-6 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2.5 mb-2.5 flex-wrap">
-          <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border border-slate-200 dark:border-slate-700">
+          <span className="bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border border-[#C49A65]/40 dark:border-[#C49A65]/25">
             {data.disciplina}
           </span>
           {data.status_atual && (
@@ -682,14 +682,14 @@ const CardHistorico = ({ data, navigate }) => {
               {statusBadge.label}
             </span>
           )}
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <span className="text-xs text-[#546862] dark:text-[#B6C2BC] font-medium">
             Revisado em: {data.data_revisao}
           </span>
         </div>
-        <h3 className="text-lg font-extrabold text-slate-900 dark:text-white mb-2 leading-snug group-hover:text-[#1565C0] dark:group-hover:text-blue-400 transition-colors">
+        <h3 className="text-lg font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-2 leading-snug group-hover:text-[#762F3D] dark:group-hover:text-[#D4AD7A] transition-colors">
           {data.titulo}
         </h3>
-        <div className="flex items-center gap-3 text-xs font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
+        <div className="flex items-center gap-3 text-xs font-semibold text-[#546862] dark:text-[#B6C2BC] flex-wrap">
           <span className="inline-flex items-center gap-1.5">
             <User size={13} /> Autor: {data.autor_anonimo || "Anônimo"}
           </span>
@@ -701,7 +701,7 @@ const CardHistorico = ({ data, navigate }) => {
         </div>
       </div>
 
-      <div className="flex flex-col justify-center items-start md:items-end gap-1 md:border-l border-slate-100 dark:border-slate-800 md:pl-5 min-w-[190px]">
+      <div className="flex flex-col justify-center items-start md:items-end gap-1 md:border-l border-[#C49A65]/25 dark:border-[#C49A65]/20 md:pl-5 min-w-[190px]">
         <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
           Seu Parecer
         </span>
@@ -710,7 +710,7 @@ const CardHistorico = ({ data, navigate }) => {
         </div>
         <button
           type="button"
-          className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 py-2 px-4 rounded-xl text-xs font-bold transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-[#EAE4D6] dark:bg-[#223530] dark:hover:bg-slate-700 border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#D7D2C6] py-2 px-4 rounded-xl text-xs font-bold transition-colors"
         >
           <Eye size={15} /> Ver Detalhes
         </button>

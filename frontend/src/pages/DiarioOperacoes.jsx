@@ -438,9 +438,9 @@ export default function DiarioOperacoes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F7FE] dark:bg-slate-950 flex flex-col items-center justify-center gap-3">
+      <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] flex flex-col items-center justify-center gap-3">
         <Loader2 size={32} className="animate-spin text-amber-500" />
-        <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">
+        <p className="text-[#546862] dark:text-[#B6C2BC] font-bold text-sm">
           Carregando CRM &amp; Diário de Operações...
         </p>
       </div>
@@ -448,12 +448,12 @@ export default function DiarioOperacoes() {
   }
 
   const inputClass =
-    "w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:border-[#1565C0] outline-none transition-all dark:text-white placeholder-slate-400"
+    "w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3.5 py-2.5 text-sm focus:border-[#762F3D] outline-none transition-all dark:text-white placeholder-slate-400"
   const labelClass =
-    "block text-[11px] font-black text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wider"
+    "block text-[11px] font-black text-[#485E57] dark:text-[#C9C4B6] mb-1.5 uppercase tracking-wider"
 
   return (
-    <div className="w-full min-h-screen bg-[#F4F7FE] dark:bg-slate-950 p-4 md:p-8 pb-20 transition-colors duration-200">
+    <div className="w-full min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 md:p-8 pb-20 transition-colors duration-200">
       <div className="max-w-[1400px] mx-auto">
         {/* Cabeçalho */}
         <header className="mb-7">
@@ -461,7 +461,7 @@ export default function DiarioOperacoes() {
             <button
               type="button"
               onClick={() => navigate("/dashboard/central-admin")}
-              className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-[#1565C0] font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2 rounded-xl cursor-pointer"
+              className="inline-flex items-center gap-2 text-[#485E57] dark:text-[#C9C4B6] hover:text-[#762F3D] font-bold text-sm bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 px-3.5 py-2 rounded-xl cursor-pointer"
             >
               <ArrowLeft size={16} /> Voltar à Central
             </button>
@@ -470,14 +470,14 @@ export default function DiarioOperacoes() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 px-3.5 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 px-3.5 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
               >
                 <FileSpreadsheet size={15} /> Exportar CSV
               </button>
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="inline-flex items-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-extrabold text-xs md:text-sm border-none cursor-pointer shadow-md shadow-blue-500/20"
+                className="inline-flex items-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-white px-5 py-2.5 rounded-xl font-extrabold text-xs md:text-sm border-none cursor-pointer shadow-md shadow-blue-500/20"
               >
                 <Plus size={18} /> Novo Registro
               </button>
@@ -489,10 +489,10 @@ export default function DiarioOperacoes() {
               <FileText size={28} className="text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight m-0">
+              <h1 className="font-editorial text-2xl md:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight m-0">
                 CRM &amp; Diário de Operações
               </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-0">
+              <p className="text-sm text-[#546862] dark:text-[#B6C2BC] mt-1 mb-0">
                 Acompanhe visitas escolares, oficinas, suporte técnico e próximos passos da equipe UnB.
               </p>
             </div>
@@ -501,21 +501,21 @@ export default function DiarioOperacoes() {
 
         {/* KPIs do Diário */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
-            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#762F3D] dark:text-[#D4AD7A]">
               <Calendar size={20} />
             </div>
             <div>
               <span className="block text-[10px] font-black uppercase text-slate-400">
                 Registros
               </span>
-              <span className="text-2xl font-black text-slate-900 dark:text-white">
+              <span className="text-2xl font-black text-[#263C36] dark:text-[#F3EFE5]">
                 {kpis.total}
               </span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
             <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400">
               <AlertCircle size={20} />
             </div>
@@ -529,7 +529,7 @@ export default function DiarioOperacoes() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
               <Clock size={20} />
             </div>
@@ -543,7 +543,7 @@ export default function DiarioOperacoes() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 flex items-center gap-3.5 shadow-xs">
             <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
               <Users size={20} />
             </div>
@@ -559,7 +559,7 @@ export default function DiarioOperacoes() {
         </div>
 
         {/* Barra de Filtros + Seletor de Modo (Kanban / Timeline) */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-4 mb-6 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
           <div className="relative flex-1">
             <Search
               size={15}
@@ -570,7 +570,7 @@ export default function DiarioOperacoes() {
               value={buscaTimeline}
               onChange={(e) => setBuscaTimeline(e.target.value)}
               placeholder="Buscar por assunto, docente, descrição ou tag..."
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm outline-none focus:border-[#1565C0] dark:text-white"
+              className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm outline-none focus:border-[#762F3D] dark:text-white"
             />
           </div>
 
@@ -578,7 +578,7 @@ export default function DiarioOperacoes() {
             <select
               value={filtroTipo}
               onChange={(e) => setFiltroTipo(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+              className="bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
             >
               <option value="Todos">Todos os tipos</option>
               <option value="Reunião">Reunião</option>
@@ -592,7 +592,7 @@ export default function DiarioOperacoes() {
               <select
                 value={filtroStatus}
                 onChange={(e) => setFiltroStatus(e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+                className="bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
               >
                 <option value="Todos">Todos os status</option>
                 <option value="Pendente">Pendentes</option>
@@ -604,7 +604,7 @@ export default function DiarioOperacoes() {
             <select
               value={filtroTag}
               onChange={(e) => setFiltroTag(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
+              className="bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl px-3 py-2 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none cursor-pointer"
             >
               <option value="Todas">Todas as tags</option>
               {todasAsTags.map((t) => (
@@ -615,13 +615,13 @@ export default function DiarioOperacoes() {
             </select>
 
             {/* Alternador Kanban / Timeline */}
-            <div className="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <div className="inline-flex bg-[#EAE4D6] dark:bg-[#223530] p-1 rounded-xl border border-[#C49A65]/40 dark:border-[#C49A65]/25">
               <button
                 type="button"
                 onClick={() => setViewMode("kanban")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border-none cursor-pointer transition-all ${
                   viewMode === "kanban"
-                    ? "bg-white dark:bg-slate-900 text-[#1565C0] dark:text-blue-400 shadow-xs"
+                    ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#762F3D] dark:text-[#D4AD7A] shadow-xs"
                     : "bg-transparent text-slate-500"
                 }`}
               >
@@ -632,7 +632,7 @@ export default function DiarioOperacoes() {
                 onClick={() => setViewMode("timeline")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border-none cursor-pointer transition-all ${
                   viewMode === "timeline"
-                    ? "bg-white dark:bg-slate-900 text-[#1565C0] dark:text-blue-400 shadow-xs"
+                    ? "bg-[#FAF7F0] dark:bg-[#1B2A26] text-[#762F3D] dark:text-[#D4AD7A] shadow-xs"
                     : "bg-transparent text-slate-500"
                 }`}
               >
@@ -669,10 +669,10 @@ export default function DiarioOperacoes() {
               return (
                 <div
                   key={col.status}
-                  className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 ${col.accent} p-4 shadow-xs`}
+                  className={`bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 border-t-4 ${col.accent} p-4 shadow-xs`}
                 >
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-                    <h3 className="text-sm font-black text-slate-800 dark:text-white m-0">
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#C49A65]/25 dark:border-[#C49A65]/20">
+                    <h3 className="text-sm font-black text-[#263C36] dark:text-[#F3EFE5] m-0">
                       {col.title}
                     </h3>
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${col.badge}`}>
@@ -682,7 +682,7 @@ export default function DiarioOperacoes() {
 
                   <div className="space-y-3">
                     {items.length === 0 ? (
-                      <p className="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl m-0">
+                      <p className="text-xs text-slate-400 text-center py-8 border border-dashed border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl m-0">
                         Nenhum item em {col.title.toLowerCase()}.
                       </p>
                     ) : (
@@ -708,16 +708,16 @@ export default function DiarioOperacoes() {
           </div>
         ) : (
           /* VISUALIZAÇÃO TIMELINE */
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 md:p-7 shadow-xs">
+          <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 p-5 md:p-7 shadow-xs">
             {logsFiltrados.length === 0 ? (
               <div className="text-center py-14 text-slate-400 text-sm">
                 Nenhum registro encontrado com estes filtros.
               </div>
             ) : (
-              <div className="relative ml-3 border-l-2 border-slate-200 dark:border-slate-800 space-y-6">
+              <div className="relative ml-3 border-l-2 border-[#C49A65]/35 dark:border-[#C49A65]/25 space-y-6">
                 {logsFiltrados.map((log) => (
                   <div key={log.id} className="relative pl-6">
-                    <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-[#1565C0] border-2 border-white dark:border-slate-900" />
+                    <div className="absolute -left-[9px] top-4 w-4 h-4 rounded-full bg-[#762F3D] border-2 border-white dark:border-slate-900" />
                     <DiarioCard
                       log={log}
                       wide
@@ -748,13 +748,13 @@ export default function DiarioOperacoes() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[92vh] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-2xl max-h-[92vh] bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-[#C49A65]/35 dark:border-[#C49A65]/25 shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white text-base">
+            <div className="px-6 py-4 bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border-b border-[#C49A65]/35 dark:border-[#C49A65]/25 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-black text-[#263C36] dark:text-[#F3EFE5] text-base">
                 {editingLog ? (
                   <>
-                    <Pencil size={18} className="text-[#1565C0]" /> Editar Registro #{editingLog.id}
+                    <Pencil size={18} className="text-[#762F3D]" /> Editar Registro #{editingLog.id}
                   </>
                 ) : (
                   <>
@@ -766,7 +766,7 @@ export default function DiarioOperacoes() {
                 type="button"
                 aria-label="Fechar modal"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 bg-transparent border-none cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-[#DFD7C5] dark:hover:bg-[#2A403A] bg-transparent border-none cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -788,7 +788,7 @@ export default function DiarioOperacoes() {
                         key={tpl.label}
                         type="button"
                         onClick={() => applyTemplate(tpl)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 hover:bg-blue-100 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 dark:bg-blue-900/30 text-[#762F3D] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 hover:bg-blue-100 cursor-pointer"
                       >
                         + {tpl.label}
                       </button>
@@ -893,7 +893,7 @@ export default function DiarioOperacoes() {
                   />
                 </div>
                 {mostrarAutocomplete && buscaUsuario && usuariosAutocomplete.length > 0 && (
-                  <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 overflow-hidden max-h-56 overflow-y-auto">
+                  <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-[#C49A65]/40 dark:border-[#C49A65]/25 rounded-xl shadow-xl z-50 overflow-hidden max-h-56 overflow-y-auto">
                     {usuariosAutocomplete.map((u) => (
                       <div
                         key={u.id}
@@ -908,7 +908,7 @@ export default function DiarioOperacoes() {
                         }}
                         className="px-3.5 py-2.5 text-xs hover:bg-blue-50 dark:hover:bg-slate-700 cursor-pointer border-b border-slate-100 dark:border-slate-700/50"
                       >
-                        <div className="font-extrabold text-slate-800 dark:text-white">
+                        <div className="font-extrabold text-[#263C36] dark:text-[#F3EFE5]">
                           {u.nome}{" "}
                           <span className="font-normal text-slate-400">
                             (@{u.username})
@@ -940,7 +940,7 @@ export default function DiarioOperacoes() {
                           className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer inline-flex items-center gap-1 transition-colors ${
                             active
                               ? "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700"
-                              : "bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
+                              : "bg-[#F3EFE5] dark:bg-[#141F1C] text-slate-500 border-[#C49A65]/40 dark:border-[#C49A65]/25"
                           }`}
                         >
                           {active && <Check size={11} />} #{tag}
@@ -966,7 +966,7 @@ export default function DiarioOperacoes() {
                   <button
                     type="button"
                     onClick={addCustomTag}
-                    className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer hover:bg-slate-200"
+                    className="px-3.5 py-2 rounded-xl bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#EAE4D6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-xs font-bold cursor-pointer hover:bg-slate-200"
                   >
                     + Tag
                   </button>
@@ -1004,7 +1004,7 @@ export default function DiarioOperacoes() {
               <div>
                 <label className={labelClass}>Foto / Print de Evidência (Opcional)</label>
                 {fotoPreview ? (
-                  <div className="relative inline-block rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <div className="relative inline-block rounded-xl overflow-hidden border border-[#C49A65]/40 dark:border-[#C49A65]/25">
                     <img
                       src={fotoPreview}
                       alt="Preview do anexo"
@@ -1030,7 +1030,7 @@ export default function DiarioOperacoes() {
                     />
                     <label
                       htmlFor="foto-diario-modal"
-                      className="flex items-center justify-center gap-2 p-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-slate-500 text-xs font-bold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="flex items-center justify-center gap-2 p-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C]/40 text-slate-500 text-xs font-bold cursor-pointer hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
                     >
                       <Camera size={17} /> Clique para anexar foto ou print
                     </label>
@@ -1038,18 +1038,18 @@ export default function DiarioOperacoes() {
                 )}
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-none cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#EAE4D6] dark:bg-[#223530] text-[#485E57] dark:text-[#C9C4B6] border-none cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#1565C0] hover:bg-blue-700 text-white border-none cursor-pointer shadow-md disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#762F3D] hover:bg-[#5E232F] text-white border-none cursor-pointer shadow-md disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 size={15} className="animate-spin" />
@@ -1070,7 +1070,7 @@ export default function DiarioOperacoes() {
 function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatus }) {
   const tipoBadge = {
     Treinamento: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
-    Reunião: "bg-blue-50 text-[#1565C0] dark:bg-blue-900/30 dark:text-blue-300",
+    Reunião: "bg-blue-50 text-[#762F3D] dark:bg-blue-900/30 dark:text-blue-300",
     "Visita Escolar": "bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
     Suporte: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
   }[log.tipo] || "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -1083,7 +1083,7 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
   }[log.tipo] || FileText
 
   return (
-    <div className="bg-slate-50/70 dark:bg-slate-800/40 rounded-xl p-4 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+    <div className="bg-[#F3EFE5]/70 dark:bg-[#141F1C]/55 rounded-xl p-4 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span
@@ -1101,7 +1101,7 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
             type="button"
             title="Ver detalhes e notas"
             onClick={onView}
-            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-[#1565C0] dark:text-blue-400 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-blue-50"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-[#762F3D] dark:text-[#D4AD7A] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:bg-blue-50"
           >
             <Eye size={13} />
           </button>
@@ -1109,7 +1109,7 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
             type="button"
             title="Editar registro"
             onClick={onEdit}
-            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-100"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-[#485E57] dark:text-[#C9C4B6] border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:bg-slate-100"
           >
             <Pencil size={13} />
           </button>
@@ -1117,7 +1117,7 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
             type="button"
             title="Excluir"
             onClick={onDelete}
-            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-red-500 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-red-50"
+            className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-red-500 border border-[#C49A65]/40 dark:border-[#C49A65]/25 cursor-pointer hover:bg-red-50"
           >
             <Trash2 size={13} />
           </button>
@@ -1126,12 +1126,12 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
 
       <h4
         onClick={onView}
-        className="text-sm font-black text-slate-900 dark:text-white leading-snug mb-1.5 cursor-pointer hover:text-[#1565C0]"
+        className="text-sm font-black text-[#263C36] dark:text-[#F3EFE5] leading-snug mb-1.5 cursor-pointer hover:text-[#762F3D]"
       >
         {log.titulo}
       </h4>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-[#546862] dark:text-[#B6C2BC] mb-2">
         <span className="inline-flex items-center gap-1">
           <Users size={11} /> {log.contato}
         </span>
@@ -1164,7 +1164,7 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
             .map((tag) => (
               <span
                 key={tag}
-                className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300"
+                className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700/60 text-[#485E57] dark:text-[#C9C4B6]"
               >
                 #{tag}
               </span>
@@ -1183,7 +1183,7 @@ function DiarioCard({ log, wide = false, onView, onEdit, onDelete, onChangeStatu
           src={log.foto}
           alt="Anexo"
           onClick={onView}
-          className="mt-2.5 max-h-24 rounded-lg border border-slate-200 dark:border-slate-700 object-cover cursor-pointer"
+          className="mt-2.5 max-h-24 rounded-lg border border-[#C49A65]/40 dark:border-[#C49A65]/25 object-cover cursor-pointer"
         />
       )}
 

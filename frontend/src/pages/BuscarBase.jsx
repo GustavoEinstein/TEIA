@@ -89,7 +89,7 @@ const BuscarBase = () => {
       showCancelButton: true,
       confirmButtonText: "Sim, usar esta",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#1565C0",
+      confirmButtonColor: "#762F3D",
     }).then((result) => {
       if (result.isConfirmed) {
         setPreviewItem(null)
@@ -111,14 +111,14 @@ const BuscarBase = () => {
   const hasActiveFilter = Boolean(busca.trim() || disciplina || nivel || onlyFavorites)
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 md:p-8 pb-20 transition-colors duration-200">
+    <div className="min-h-screen bg-[#F3EFE5] dark:bg-[#141F1C] p-4 sm:p-6 md:p-8 pb-20 transition-colors duration-200">
       <div className="w-full max-w-5xl mx-auto">
         {/* Voltar */}
         <div className="mb-6">
           <button
             type="button"
             onClick={() => navigate("/dashboard/catalogar")}
-            className="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-bold text-sm transition-colors"
+            className="inline-flex items-center gap-2 text-[#546862] dark:text-[#B6C2BC] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] font-bold text-sm transition-colors"
           >
             <ArrowLeft size={17} /> Voltar aos Métodos
           </button>
@@ -126,30 +126,30 @@ const BuscarBase = () => {
 
         {/* Título */}
         <div className="mb-8">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#263C36] dark:text-[#F3EFE5] tracking-tight mb-2">
             Escolher Prática Base para Releitura
           </h2>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#546862] dark:text-[#B6C2BC] leading-relaxed">
             Explore o acervo validado pela comunidade, pré-visualize o conteúdo e selecione a prática que vai adaptar para a sua turma.
           </p>
         </div>
 
         {/* Barra de Busca e Filtros */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm mb-6 space-y-3.5">
+        <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-2xl p-4 sm:p-5 shadow-sm mb-6 space-y-3.5">
           <div className="relative group">
             <Search
               size={19}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1565C0] dark:group-focus-within:text-blue-400 transition-colors"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#762F3D] dark:group-focus-within:text-blue-400 transition-colors"
             />
             <input
               type="text"
               placeholder="Buscar por título, disciplina, código BNCC, metodologia ou modelo de IA..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-11 pr-24 py-3 text-sm font-medium focus:border-[#1565C0] dark:focus:border-blue-500 outline-none transition-all dark:text-white placeholder-slate-400"
+              className="w-full bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 rounded-xl pl-11 pr-24 py-3 text-sm font-medium focus:border-[#762F3D] dark:focus:border-[#D4AD7A] outline-none transition-all dark:text-white placeholder-slate-400"
             />
             {loading && (
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-xs font-bold text-[#1565C0] dark:text-blue-400">
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-xs font-bold text-[#762F3D] dark:text-[#D4AD7A]">
                 <Loader2 size={14} className="animate-spin" /> Buscando
               </div>
             )}
@@ -163,7 +163,7 @@ const BuscarBase = () => {
             <select
               value={disciplina}
               onChange={(e) => setDisciplina(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-[#1565C0]"
+              className="px-3 py-2 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none focus:border-[#762F3D]"
             >
               <option value="">Todas as disciplinas</option>
               {filterOptions.disciplinas.map((d) => (
@@ -174,7 +174,7 @@ const BuscarBase = () => {
             <select
               value={nivel}
               onChange={(e) => setNivel(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-[#1565C0]"
+              className="px-3 py-2 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none focus:border-[#762F3D]"
             >
               <option value="">Todos os níveis</option>
               {filterOptions.niveis.map((n) => (
@@ -185,7 +185,7 @@ const BuscarBase = () => {
             <select
               value={order}
               onChange={(e) => setOrder(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-[#1565C0]"
+              className="px-3 py-2 rounded-xl bg-[#F3EFE5] dark:bg-[#141F1C] border border-[#C49A65]/35 dark:border-[#C49A65]/25 text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] outline-none focus:border-[#762F3D]"
             >
               <option value="populares">Mais curtidas</option>
               <option value="recentes">Mais recentes</option>
@@ -198,7 +198,7 @@ const BuscarBase = () => {
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
                 onlyFavorites
                   ? "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700"
-                  : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-amber-300"
+                  : "bg-[#F3EFE5] dark:bg-[#141F1C] text-[#485E57] dark:text-[#C9C4B6] border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-amber-300"
               }`}
             >
               <Bookmark size={13} className={onlyFavorites ? "fill-current" : ""} /> Apenas minhas salvas
@@ -223,13 +223,13 @@ const BuscarBase = () => {
         {/* Lista de Resultados */}
         {loading && resultados.length === 0 ? (
           <div className="py-16 flex flex-col items-center justify-center text-slate-400">
-            <Loader2 size={28} className="animate-spin text-[#1565C0] mb-3" />
+            <Loader2 size={28} className="animate-spin text-[#762F3D] mb-3" />
             <p className="text-sm font-bold">Carregando práticas da comunidade...</p>
           </div>
         ) : resultados.length === 0 ? (
-          <div className="text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+          <div className="text-center py-14 bg-[#FAF7F0] dark:bg-[#1B2A26] rounded-2xl border border-dashed border-[#C49A65]/50 dark:border-[#C49A65]/30 text-[#546862] dark:text-[#B6C2BC]">
             <BookOpen size={34} className="mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-            <p className="font-extrabold text-base text-slate-700 dark:text-slate-200 mb-1">
+            <p className="font-extrabold text-base text-[#3B514A] dark:text-[#EAE4D6] mb-1">
               {onlyFavorites ? "Você ainda não salvou práticas compatíveis com este filtro." : "Nenhuma prática encontrada."}
             </p>
             <p className="text-xs mb-4">Tente ajustar os filtros ou usar outros termos de busca.</p>
@@ -237,7 +237,7 @@ const BuscarBase = () => {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200"
+                className="px-4 py-2 rounded-xl bg-[#EAE4D6] dark:bg-[#223530] text-xs font-bold text-[#3B514A] dark:text-[#EAE4D6] hover:bg-slate-200"
               >
                 Ver todo o acervo
               </button>
@@ -248,15 +248,15 @@ const BuscarBase = () => {
             {resultados.map((prod) => (
               <div
                 key={prod.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-5 rounded-2xl flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-all"
+                className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/35 dark:border-[#C49A65]/25 hover:border-blue-300 dark:hover:border-blue-700 p-5 rounded-2xl flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition-all"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                    <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider">
+                    <span className="bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6] px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider">
                       {prod.disciplina}
                     </span>
                     {prod.modelo_ia && (
-                      <span className="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300 px-2.5 py-0.5 rounded-md text-[10px] font-bold border border-blue-100 dark:border-blue-800/60">
+                      <span className="inline-flex items-center gap-1 bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A] px-2.5 py-0.5 rounded-md text-[10px] font-bold border border-blue-100 dark:border-blue-800/60">
                         <Bot size={11} /> {prod.modelo_ia}
                       </span>
                     )}
@@ -270,11 +270,11 @@ const BuscarBase = () => {
                     </span>
                   </div>
 
-                  <h4 className="text-base font-extrabold text-slate-900 dark:text-white mb-1.5 leading-snug line-clamp-2">
+                  <h4 className="text-base font-extrabold text-[#263C36] dark:text-[#F3EFE5] mb-1.5 leading-snug line-clamp-2">
                     {prod.titulo}
                   </h4>
 
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3 mb-3">
+                  <p className="text-xs text-[#546862] dark:text-[#B6C2BC] leading-relaxed line-clamp-3 mb-3">
                     {prod.resumo || "Clique em Pré-visualizar para ler os detalhes pedagógicos desta prática."}
                   </p>
 
@@ -289,18 +289,18 @@ const BuscarBase = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2 pt-3 border-t border-[#C49A65]/25 dark:border-[#C49A65]/20">
                   <button
                     type="button"
                     onClick={() => handleOpenPreview(prod)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-[#EAE4D6] dark:bg-[#223530] dark:hover:bg-slate-700 border border-[#C49A65]/40 dark:border-[#C49A65]/25 text-[#3B514A] dark:text-[#EAE4D6] text-xs font-bold transition-colors"
                   >
                     <Eye size={14} /> Pré-visualizar
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSelect(prod)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-xs font-bold shadow-sm transition-colors"
                   >
                     <GitMerge size={14} /> Usar como base
                   </button>
@@ -318,23 +318,23 @@ const BuscarBase = () => {
           onClick={() => setPreviewItem(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl p-6 sm:p-7 relative border border-slate-200 dark:border-slate-800 max-h-[88vh] overflow-y-auto"
+            className="bg-[#FAF7F0] dark:bg-[#1B2A26] w-full max-w-2xl rounded-2xl shadow-2xl p-6 sm:p-7 relative border border-[#C49A65]/35 dark:border-[#C49A65]/25 max-h-[88vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setPreviewItem(null)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-[#EAE4D6] dark:hover:bg-[#223530] rounded-full transition-colors"
             >
               <X size={20} />
             </button>
 
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-[#EAE4D6] dark:bg-[#223530] text-[#3B514A] dark:text-[#D7D2C6]">
                 {previewItem.disciplina}
               </span>
               {previewItem.nivel && (
-                <span className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-300">
+                <span className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#F3EFE5] dark:bg-[#223530] text-[#762F3D] dark:text-[#D4AD7A]">
                   {previewItem.nivel}
                 </span>
               )}
@@ -345,24 +345,24 @@ const BuscarBase = () => {
               )}
             </div>
 
-            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-4 pr-8">
+            <h3 className="text-xl font-black text-[#263C36] dark:text-[#F3EFE5] mb-4 pr-8">
               {previewItem.titulo}
             </h3>
 
             {loadingPreview ? (
               <div className="py-10 flex items-center justify-center gap-2 text-sm text-slate-400 font-bold">
-                <Loader2 size={18} className="animate-spin text-[#1565C0]" /> Carregando detalhes completos...
+                <Loader2 size={18} className="animate-spin text-[#762F3D]" /> Carregando detalhes completos...
               </div>
             ) : (
-              <div className="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+              <div className="space-y-4 text-sm text-[#485E57] dark:text-[#C9C4B6]">
                 {previewItem.metodologia && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                  <div className="p-3.5 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Metodologia</p>
-                    <p className="font-semibold text-slate-800 dark:text-slate-100 m-0">{previewItem.metodologia}</p>
+                    <p className="font-semibold text-[#263C36] dark:text-[#F3EFE5] m-0">{previewItem.metodologia}</p>
                   </div>
                 )}
                 {previewItem.bncc && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                  <div className="p-3.5 rounded-xl bg-[#F3EFE5]/85 dark:bg-[#141F1C]/75 border border-[#C49A65]/35 dark:border-[#C49A65]/25">
                     <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Alinhamento BNCC</p>
                     <p className="whitespace-pre-line m-0">{previewItem.bncc}</p>
                   </div>
@@ -384,18 +384,18 @@ const BuscarBase = () => {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row justify-end gap-2.5 mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row justify-end gap-2.5 mt-6 pt-4 border-t border-[#C49A65]/35 dark:border-[#C49A65]/25">
               <button
                 type="button"
                 onClick={() => setPreviewItem(null)}
-                className="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="px-4 py-2.5 rounded-xl text-sm font-bold text-[#485E57] dark:text-[#C9C4B6] hover:bg-[#EAE4D6] dark:hover:bg-[#223530]"
               >
                 Fechar
               </button>
               <button
                 type="button"
                 onClick={() => handleSelect(previewItem)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1565C0] hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#762F3D] hover:bg-[#5E232F] text-white text-sm font-bold shadow-sm transition-colors"
               >
                 <GitMerge size={16} /> Usar esta prática como base
               </button>

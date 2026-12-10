@@ -192,21 +192,21 @@ const CookieConsentBanner = () => {
       aria-label="Preferências de cookies e privacidade"
       aria-describedby="cookie-banner-desc"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
+      <div className="bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/50 dark:border-[#C49A65]/30 rounded-2xl shadow-2xl overflow-hidden animate-fade-in text-[#263C36] dark:text-[#F3EFE5]">
         {/* Cabeçalho */}
-        <div className="flex items-start justify-between gap-3 p-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-start justify-between gap-3 p-4 border-b border-[#C49A65]/30 dark:border-[#C49A65]/20">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
-              <Cookie size={18} className="text-amber-600 dark:text-amber-400" />
+            <div className="w-9 h-9 rounded-xl bg-[#F3EFE5] dark:bg-[#263C36] border border-[#C49A65]/50 flex items-center justify-center shrink-0">
+              <Cookie size={18} className="text-[#762F3D] dark:text-[#D4AD7A]" />
             </div>
             <div>
               <h3
                 id="cookie-banner-desc"
-                className="font-black text-slate-900 dark:text-white text-sm leading-tight"
+                className="font-editorial font-semibold text-[#263C36] dark:text-[#F3EFE5] text-sm leading-tight"
               >
-                Sua privacidade no T.E.I.A
+                Sua privacidade no T.E.I.A.
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                 Usamos cookies essenciais para segurança e sessão. Opcionais dependem da sua escolha.
               </p>
             </div>
@@ -215,7 +215,7 @@ const CookieConsentBanner = () => {
           <button
             type="button"
             onClick={() => setShowCustomize((prev) => !prev)}
-            className="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0 transition-colors"
+            className="flex items-center gap-1 text-[11px] font-semibold text-[#4C625B] dark:text-[#D7D2C6] hover:text-[#762F3D] dark:hover:text-[#D4AD7A] px-2.5 py-1 rounded-lg bg-[#F3EFE5] dark:bg-[#263C36] border border-[#C49A65]/40 cursor-pointer shrink-0 transition-colors"
             aria-expanded={showCustomize}
           >
             <SlidersHorizontal size={12} />
@@ -226,32 +226,32 @@ const CookieConsentBanner = () => {
 
         {/* Personalização granular real */}
         {showCustomize && (
-          <div className="p-4 bg-slate-50/70 dark:bg-slate-950/60 border-b border-slate-100 dark:border-slate-800 space-y-2.5 max-h-[45vh] overflow-y-auto">
+          <div className="p-4 bg-[#F3EFE5]/80 dark:bg-[#141F1C]/80 border-b border-[#C49A65]/25 space-y-2.5 max-h-[45vh] overflow-y-auto">
             {/* Essenciais */}
-            <div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50">
+            <div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#263C36]/25 dark:border-[#C49A65]/30">
               <div className="flex items-start gap-2.5">
-                <Shield size={16} className="text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+                <Shield size={16} className="text-[#263C36] dark:text-[#D4AD7A] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">
-                    Essenciais <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 ml-1">Sempre ativo</span>
+                  <p className="text-xs font-semibold text-[#263C36] dark:text-[#F3EFE5]">
+                    Essenciais <span className="text-[10px] font-semibold text-[#762F3D] dark:text-[#D4AD7A] ml-1">Sempre ativo</span>
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                     Autenticação JWT (HttpOnly), proteção CSRF e funcionamento básico.
                   </p>
                 </div>
               </div>
-              <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
+              <Check size={16} className="text-[#263C36] dark:text-[#D4AD7A] shrink-0 mt-1" />
             </div>
 
             {/* Análise */}
-            <div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/30">
               <div className="flex items-start gap-2.5">
-                <Database size={16} className="text-[#1565C0] dark:text-blue-400 mt-0.5 shrink-0" />
+                <Database size={16} className="text-[#762F3D] dark:text-[#D4AD7A] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  <p className="text-xs font-semibold text-[#263C36] dark:text-[#F3EFE5]">
                     Análise e Desempenho
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                     Métricas anonimizadas para melhorar a estabilidade e a experiência.
                   </p>
                 </div>
@@ -265,11 +265,11 @@ const CookieConsentBanner = () => {
                   setPrefs((p) => ({ ...p, analytics_consent: !p.analytics_consent }))
                 }
                 className={`relative shrink-0 w-10 h-6 rounded-full transition-colors p-0.5 border-none cursor-pointer ${
-                  prefs.analytics_consent ? "bg-[#1565C0]" : "bg-slate-300 dark:bg-slate-700"
+                  prefs.analytics_consent ? "bg-[#762F3D]" : "bg-[#D5CEBF] dark:bg-[#2E423C]"
                 }`}
               >
                 <span
-                  className={`block w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                  className={`block w-5 h-5 bg-[#FAF7F0] rounded-full shadow transition-transform ${
                     prefs.analytics_consent ? "translate-x-4" : "translate-x-0"
                   }`}
                 />
@@ -277,14 +277,14 @@ const CookieConsentBanner = () => {
             </div>
 
             {/* Comunicação */}
-            <div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#FAF7F0] dark:bg-[#1B2A26] border border-[#C49A65]/30">
               <div className="flex items-start gap-2.5">
-                <Megaphone size={16} className="text-purple-600 dark:text-purple-400 mt-0.5 shrink-0" />
+                <Megaphone size={16} className="text-[#B08752] dark:text-[#D4AD7A] mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  <p className="text-xs font-semibold text-[#263C36] dark:text-[#F3EFE5]">
                     Comunicação e Novidades
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] mt-0.5">
                     Avisos sobre novidades, oficinas e eventos da comunidade T.E.I.A.
                   </p>
                 </div>
@@ -298,11 +298,11 @@ const CookieConsentBanner = () => {
                   setPrefs((p) => ({ ...p, marketing_consent: !p.marketing_consent }))
                 }
                 className={`relative shrink-0 w-10 h-6 rounded-full transition-colors p-0.5 border-none cursor-pointer ${
-                  prefs.marketing_consent ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-700"
+                  prefs.marketing_consent ? "bg-[#762F3D]" : "bg-[#D5CEBF] dark:bg-[#2E423C]"
                 }`}
               >
                 <span
-                  className={`block w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                  className={`block w-5 h-5 bg-[#FAF7F0] rounded-full shadow transition-transform ${
                     prefs.marketing_consent ? "translate-x-4" : "translate-x-0"
                   }`}
                 />
@@ -313,7 +313,7 @@ const CookieConsentBanner = () => {
               type="button"
               onClick={saveCustom}
               disabled={saving}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity border-none cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-full text-xs font-semibold bg-[#263C36] dark:bg-[#D4AD7A] text-[#F3EFE5] dark:text-[#141F1C] hover:opacity-90 transition-opacity border-none cursor-pointer disabled:opacity-50"
             >
               {saving ? "Salvando..." : "Salvar minhas preferências"}
             </button>
@@ -327,7 +327,7 @@ const CookieConsentBanner = () => {
               type="button"
               onClick={rejectNonEssential}
               disabled={saving}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-semibold bg-[#F3EFE5] dark:bg-[#263C36] hover:bg-[#EAE4D6] dark:hover:bg-[#2F4A42] text-[#263C36] dark:text-[#F3EFE5] border border-[#C49A65]/50 transition-colors cursor-pointer disabled:opacity-50"
             >
               <X size={14} /> Rejeitar opcionais
             </button>
@@ -335,7 +335,7 @@ const CookieConsentBanner = () => {
               type="button"
               onClick={acceptAll}
               disabled={saving}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-[#1565C0] hover:bg-blue-700 text-white border border-[#1565C0] transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-semibold bg-[#762F3D] hover:bg-[#5E232F] text-[#F3EFE5] border border-[#762F3D] transition-colors cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <>
@@ -349,20 +349,20 @@ const CookieConsentBanner = () => {
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center leading-relaxed">
+          <p className="text-[11px] text-[#546862] dark:text-[#B6C2BC] text-center leading-relaxed">
             Consulte nossa{" "}
-            <Link to="/privacidade" className="text-[#1565C0] dark:text-blue-400 font-semibold hover:underline">
+            <Link to="/privacidade" className="text-[#762F3D] dark:text-[#D4AD7A] font-semibold underline decoration-[#C49A65]/60 underline-offset-2">
               Política de Privacidade
             </Link>
             ,{" "}
-            <Link to="/retencao" className="text-[#1565C0] dark:text-blue-400 font-semibold hover:underline">
+            <Link to="/retencao" className="text-[#762F3D] dark:text-[#D4AD7A] font-semibold underline decoration-[#C49A65]/60 underline-offset-2">
               Retenção de Dados
             </Link>{" "}
             ou ajuste depois em{" "}
             <button
               type="button"
               onClick={goToSettings}
-              className="text-[#1565C0] dark:text-blue-400 font-semibold hover:underline bg-transparent border-none p-0 cursor-pointer"
+              className="text-[#762F3D] dark:text-[#D4AD7A] font-semibold underline decoration-[#C49A65]/60 underline-offset-2 bg-transparent border-none p-0 cursor-pointer"
             >
               Configurações
             </button>

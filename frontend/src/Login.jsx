@@ -1,7 +1,6 @@
 import React, { useState } from "react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
 import {
-  ArrowLeft,
   User,
   Lock,
   Loader2,
@@ -10,45 +9,22 @@ import {
   Clock,
   ShieldCheck,
   X,
+  Eye,
+  EyeOff,
+  ArrowRight,
 } from "lucide-react"
 import { useAuth } from "./context/AuthContext"
 import { Alert } from "./utils/alerts"
-
-// Novo Ícone Exclusivo: Teia com a aranha descendo!
-const SpiderWebIcon = ({ size = 32, className = "" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    {/* Teia principal */}
-    <path d="M12 2v10" />
-    <path d="M2 12h20" />
-    <path d="M4.93 4.93l14.14 14.14" />
-    <path d="M19.07 4.93L4.93 19.07" />
-    <path d="M12 7 L15.53 8.47 L17 12 L15.53 15.53 L12 17 L8.47 15.53 L7 12 L8.47 8.47 Z" />
-    <path d="M12 3 L18.36 5.64 L21 12 L18.36 18.36 L12 21 L5.64 18.36 L3 12 L5.64 5.64 Z" />
-    {/* Fio da aranha caindo */}
-    <path
-      d="M12 12 v7"
-      strokeDasharray="2 2"
-      className="animate-pulse opacity-70"
-    />
-    {/* Aranhazinha */}
-    <circle cx="12" cy="19" r="1.5" fill="currentColor" />
-    <path d="M10 18l1 1 M14 18l-1 1 M10 20l1-1 M14 20l-1-1" />
-  </svg>
-)
+import AuthEditorialShell, {
+  EditorialSpiderWebIcon,
+  AUTH_INPUT_CLASS,
+  AUTH_LABEL_CLASS,
+} from "./components/AuthEditorialShell"
 
 const Login = () => {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [limboInfo, setLimboInfo] = useState(null)
@@ -57,7 +33,6 @@ const Login = () => {
   const location = useLocation()
   const { login } = useAuth()
 
-  // Verifica se a URL contém o parâmetro indicando que a sessão expirou
   const isExpired = new URLSearchParams(location.search).get("expired")
 
   const handleLogin = async (e) => {
@@ -77,14 +52,14 @@ const Login = () => {
       ) {
         setLimboInfo(err.response.data)
       } else if (err.code === "ERR_NETWORK") {
-        setError("Erro de conexão. Verifique se o servidor está rodando.")
+        setError("Erro de conexão. Verifique se o servidor está acessível.")
       } else if (err.response && err.response.status === 429) {
-        setError("Muitas tentativas falhadas. Aguarde 1 minuto.")
+        setError("Muitas tentativas seguidas. Aguarde 1 minuto e tente novamente.")
       } else if (err.response && err.response.status === 401) {
         const detailMessage = err.response.data?.detail
         setError(detailMessage || "Usuário ou senha incorretos.")
       } else {
-        setError("Ocorreu um erro inesperado.")
+        setError("Ocorreu um erro inesperado ao entrar.")
       }
     } finally {
       setIsLoading(false)
@@ -128,172 +103,185 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-slate-50 dark:bg-slate-950 p-4 relative overflow-hidden transition-colors duration-300">
-      {/* Círculo de fundo decorativo */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-500/10 dark:bg-blue-600/5 blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] rounded-full bg-emerald-500/10 dark:bg-emerald-600/5 blur-3xl pointer-events-none"></div>
+    <>
+      <AuthEditorialShell
+        backTo="/"
+        backLabel="Voltar ao início"
+        asideEyebrow="Acesso Docente"
+        asideTitle={
+          <>
+            Retome sua escrita pedagógica e{" "}
+            <em className="italic font-normal text-[#E2C290]">colabore com a rede</em>.
+          </>
+        }
+        asideSubtitle="Acesse suas produções, rascunhos, pareceres de revisão por pares e o acervo público alinhado à BNCC."
+        asideHighlight="“Cada prática compartilhada fortalece o repertório vivo da educação pública.”"
+      >
+        <div className="mb-7 space-y-2">
+          <div className="inline-flex items-center gap-2.5 mb-1">
+            <span className="w-8 h-8 rounded-full bg-[#F3EFE5] border border-[#C49A65]/55 flex items-center justify-center">
+              <EditorialSpiderWebIcon size={19} />
+            </span>
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#762F3D]">
+              Entrar no T.E.I.A.
+            </span>
+          </div>
+          <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#263C36] tracking-tight">
+            Bem-vindo(a) de volta
+          </h2>
+          <p className="text-sm text-[#4C625B]">
+            Informe seu usuário e senha cadastrados para continuar.
+          </p>
+        </div>
 
-      <div className="w-full max-w-[420px] z-10">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-blue-400 font-semibold text-sm mb-6 transition-colors bg-transparent border-none cursor-pointer"
-        >
-          <ArrowLeft size={16} /> Voltar ao Início
-        </button>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-8 md:p-10">
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/30 text-[#1565C0] dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100 dark:border-blue-800/50">
-              <SpiderWebIcon size={32} />
-            </div>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-1 tracking-tight">
-              T.E.I.A
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Tecendo Educação com Inteligência Artificial
+        {/* AVISO DE SESSÃO EXPIRADA */}
+        {isExpired && (
+          <div className="mb-6 flex items-start gap-3 bg-[#F3EFE5] border border-[#C49A65]/70 border-l-4 border-l-[#C49A65] p-4 rounded-xl text-[#263C36]">
+            <AlertCircle size={18} className="shrink-0 mt-0.5 text-[#762F3D]" />
+            <p className="text-xs sm:text-sm font-normal m-0 leading-relaxed text-[#3B514A]">
+              Sua sessão expirou por inatividade. Faça login novamente para continuar de onde parou.
             </p>
           </div>
+        )}
 
-          {/* AVISO DE SESSÃO EXPIRADA */}
-          {isExpired && (
-            <div className="mb-6 flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg text-amber-800 dark:text-amber-300">
-              <AlertCircle size={20} className="shrink-0 mt-0.5" />
-              <p className="text-sm font-medium m-0 leading-relaxed">
-                Sua sessão expirou por inatividade. Por favor, faça login
-                novamente para continuar de onde parou.
-              </p>
+        <form onSubmit={handleLogin} className="flex flex-col gap-5">
+          <div>
+            <label htmlFor="login-username" className={AUTH_LABEL_CLASS}>
+              Usuário
+            </label>
+            <div className="relative group">
+              <User
+                size={17}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7C8D87] group-focus-within:text-[#762F3D] transition-colors"
+              />
+              <input
+                id="login-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Seu nome de usuário"
+                autoComplete="username"
+                required
+                className={AUTH_INPUT_CLASS}
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label htmlFor="login-password" className={`${AUTH_LABEL_CLASS} mb-0`}>
+                Senha
+              </label>
+              <Link
+                to="/esqueceu-senha"
+                className="text-xs font-medium text-[#762F3D] hover:text-[#5E232F] underline underline-offset-4 decoration-[#C49A65]/70 transition-colors"
+              >
+                Esqueceu a senha?
+              </Link>
+            </div>
+            <div className="relative group">
+              <Lock
+                size={17}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7C8D87] group-focus-within:text-[#762F3D] transition-colors"
+              />
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Sua senha"
+                autoComplete="current-password"
+                required
+                className={`${AUTH_INPUT_CLASS} pr-11`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7C8D87] hover:text-[#263C36] p-1 bg-transparent border-none cursor-pointer transition-colors"
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <div className="bg-[#762F3D]/8 border border-[#762F3D]/30 text-[#762F3D] p-3.5 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 font-medium">
+              <AlertCircle size={17} className="shrink-0 mt-0.5" />
+              <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="flex flex-col gap-5">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wide">
-                Usuário
-              </label>
-              <div className="relative group">
-                <User
-                  size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1565C0] dark:group-focus-within:text-blue-400 transition-colors"
-                />
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Seu usuário"
-                  required
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm focus:border-[#1565C0] dark:focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder-slate-400"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wide">
-                Senha
-              </label>
-              <div className="relative group">
-                <Lock
-                  size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1565C0] dark:group-focus-within:text-blue-400 transition-colors"
-                />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Sua senha"
-                  required
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm focus:border-[#1565C0] dark:focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all dark:text-white placeholder-slate-400"
-                />
-              </div>
-              <div className="text-right mt-2">
-                <Link
-                  to="/esqueceu-senha"
-                  className="text-xs font-semibold text-slate-500 hover:text-[#1565C0] dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
-                >
-                  Esqueceu a senha?
-                </Link>
-              </div>
-            </div>
-
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 text-red-600 dark:text-red-400 p-3 rounded-lg text-sm text-center font-medium">
-                {error}
-              </div>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#762F3D] hover:bg-[#5E232F] text-[#F3EFE5] font-medium py-3.5 rounded-full transition-colors shadow-sm disabled:opacity-65 disabled:cursor-not-allowed mt-1 border-none cursor-pointer text-sm tracking-wide"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 size={17} className="animate-spin" /> Conectando...
+              </>
+            ) : (
+              <>
+                Entrar na plataforma <ArrowRight size={16} />
+              </>
             )}
+          </button>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 bg-[#1565C0] hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-blue-500/20 disabled:opacity-70 disabled:cursor-not-allowed mt-2 border-none cursor-pointer"
+          <div className="text-center mt-2 border-t border-[#C49A65]/30 pt-5 text-sm text-[#4C625B]">
+            Ainda não tem conta?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-[#762F3D] hover:text-[#5E232F] underline underline-offset-4 decoration-[#C49A65]"
             >
-              {isLoading ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" /> Conectando...
-                </>
-              ) : (
-                "Entrar"
-              )}
-            </button>
+              Solicitar cadastro
+            </Link>
+          </div>
+        </form>
+      </AuthEditorialShell>
 
-            <div className="text-center mt-4 border-t border-slate-100 dark:border-slate-800 pt-6">
-              <span className="text-sm text-slate-500 dark:text-slate-400">
-                Não tem conta?{" "}
-              </span>
-              <Link
-                to="/register"
-                className="text-sm font-bold text-[#1565C0] dark:text-blue-400 hover:underline"
-              >
-                Cadastre-se
-              </Link>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      {/* CARD / MODAL DE PERÍODO DE ARREPENDIMENTO (CONTA NO LIMBO DE 30 DIAS) */}
+      {/* MODAL DE PERÍODO DE ARREPENDIMENTO (CONTA NO LIMBO DE 30 DIAS) */}
       {limboInfo && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#182823]/70 backdrop-blur-sm p-4 animate-fade-in font-sans-clean"
           role="dialog"
           aria-modal="true"
           aria-labelledby="limbo-modal-title"
         >
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
-            {/* Topo decorativo acolhedor */}
-            <div className="bg-gradient-to-r from-[#1565C0] to-indigo-600 p-6 text-white relative">
+          <div className="w-full max-w-md bg-[#FAF7F0] border border-[#C49A65]/55 rounded-2xl shadow-2xl overflow-hidden text-[#263C36]">
+            {/* Topo acolhedor em Verde Floresta */}
+            <div className="bg-[#263C36] p-6 text-[#F3EFE5] relative border-b border-[#C49A65]/35">
               <button
                 onClick={handleKeepDeletion}
                 disabled={isRestoring}
                 aria-label="Fechar"
-                className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg p-1.5 transition-colors border-none cursor-pointer"
+                className="absolute top-4 right-4 text-[#F3EFE5]/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg p-1.5 transition-colors border-none cursor-pointer"
               >
                 <X size={16} />
               </button>
-              <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-3 border border-white/20">
-                <RotateCcw size={24} className="text-white" />
+              <div className="w-11 h-11 rounded-full bg-[#FAF7F0]/12 border border-[#C49A65]/50 flex items-center justify-center mb-3">
+                <RotateCcw size={21} className="text-[#C49A65]" />
               </div>
               <h3
                 id="limbo-modal-title"
-                className="text-xl font-black tracking-tight"
+                className="font-editorial text-xl font-medium tracking-tight"
               >
                 Que bom ver você de volta!
               </h3>
-              <p className="text-xs text-blue-100 mt-1 font-medium">
+              <p className="text-xs text-[#D7D2C6] mt-1">
                 Sua conta ainda está guardada no período de arrependimento.
               </p>
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3.5 flex items-start gap-3">
-                <Clock
-                  size={18}
-                  className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
-                />
-                <div className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                  <p className="font-bold">
+              <div className="bg-[#F3EFE5] border border-[#C49A65]/60 rounded-xl p-3.5 flex items-start gap-3">
+                <Clock size={18} className="text-[#762F3D] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#263C36] leading-relaxed">
+                  <p className="font-semibold">
                     Pedido de exclusão ativo
-                    {limboInfo.protocolo ? ` • ${limboInfo.protocolo}` : ""}
+                    {limboInfo.protocolo ? ` · ${limboInfo.protocolo}` : ""}
                   </p>
-                  <p className="mt-0.5 text-amber-800/90 dark:text-amber-300/90">
+                  <p className="mt-0.5 text-[#485E57]">
                     {limboInfo.dias_restantes > 0
                       ? `Ainda restam ${limboInfo.dias_restantes} dia(s) antes do encerramento definitivo em ${formatarDataLimbo(limboInfo.expira_em)}.`
                       : "Sua conta está na fila final para encerramento definitivo, mas ainda pode ser recuperada agora."}
@@ -301,22 +289,19 @@ const Login = () => {
                 </div>
               </div>
 
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Olá, <strong className="text-slate-900 dark:text-white">{limboInfo.nome}</strong>!
+              <p className="text-sm text-[#3F544D] leading-relaxed">
+                Olá, <strong className="text-[#263C36]">{limboInfo.nome}</strong>!
                 Você solicitou a exclusão da sua conta no T.E.I.A. Ao clicar em{" "}
-                <strong className="text-[#1565C0] dark:text-blue-400">
-                  Entrar e cancelar exclusão
-                </strong>
-                , o seu pedido será cancelado na hora e você terá todos os seus
-                acessos, produções e conquistas reestabelecidos.
+                <strong className="text-[#762F3D]">Entrar e cancelar exclusão</strong>, o
+                pedido será cancelado imediatamente e todos os seus acessos, produções e
+                conquistas serão reestabelecidos.
               </p>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
-                <ShieldCheck size={15} className="text-slate-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-[#546862] leading-relaxed flex items-start gap-2">
+                <ShieldCheck size={15} className="text-[#C49A65] shrink-0 mt-0.5" />
                 <span>
-                  Se preferir continuar com o encerramento da conta, clique em{" "}
-                  <strong>Cancelar</strong> — o processo de exclusão seguirá
-                  normalmente sem alterações.
+                  Se preferir manter o encerramento da conta, clique em{" "}
+                  <strong>Cancelar</strong> — o processo seguirá normalmente sem alterações.
                 </span>
               </p>
 
@@ -325,23 +310,23 @@ const Login = () => {
                   type="button"
                   onClick={handleKeepDeletion}
                   disabled={isRestoring}
-                  className="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-3 px-4 rounded-full text-xs sm:text-sm font-medium bg-transparent hover:bg-[#263C36]/5 text-[#263C36] border border-[#263C36]/30 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Cancelar (manter exclusão)
+                  Manter exclusão
                 </button>
                 <button
                   type="button"
                   onClick={handleCancelDeletionAndLogin}
                   disabled={isRestoring}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold bg-[#1565C0] hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 transition-all border-none cursor-pointer disabled:opacity-60"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs sm:text-sm font-medium bg-[#762F3D] hover:bg-[#5E232F] text-[#F3EFE5] transition-colors border-none cursor-pointer disabled:opacity-60"
                 >
                   {isRestoring ? (
                     <>
-                      <Loader2 size={16} className="animate-spin" /> Reativando...
+                      <Loader2 size={15} className="animate-spin" /> Reativando...
                     </>
                   ) : (
                     <>
-                      <RotateCcw size={16} /> Entrar e cancelar exclusão
+                      <RotateCcw size={15} /> Entrar e cancelar
                     </>
                   )}
                 </button>
@@ -350,7 +335,7 @@ const Login = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }
 

@@ -313,7 +313,7 @@ export default function LandingPage() {
                 </h1>
 
                 <p className="text-base sm:text-lg leading-relaxed text-[#425851] max-w-xl font-normal">
-                  O <strong className="font-semibold text-[#263C36]">T.E.I.A.</strong> (Tecnologias Educacionais com
+                  O <strong className="font-semibold text-[#263C36]">T.E.I.A.</strong> (Tecendo a Educação com
                   Inteligência Artificial) é um espaço público para planejar aulas alinhadas à BNCC, fortalecer
                   práticas por meio de revisão por pares duplo-cega e compartilhar conhecimento entre educadores.
                 </p>
@@ -702,7 +702,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <p className="font-editorial text-base font-semibold text-[#263C36]">
-                  T.E.I.A. · Tecnologias Educacionais com Inteligência Artificial
+                  T.E.I.A. · Tecendo a Educação com Inteligência Artificial
                 </p>
                 <p className="text-xs text-[#546862] mt-0.5">
                   Projeto acadêmico voltado à educação pública · Universidade de Brasília (UnB)

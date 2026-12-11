@@ -31,11 +31,11 @@ services:
       - backups_locais:/app/backups
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
-      interval: 30s
-      timeout: 15s
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/health/"]
+      interval: 10s
+      timeout: 5s
       retries: 5
-      start_period: 60s
+      start_period: 15s
     security_opt:
       - no-new-privileges:true
     logging:
@@ -100,16 +100,13 @@ services:
       - .env.frontend
     ports:
       - "3000:8080"
-    depends_on:
-      teia-backend:
-        condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 15s
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 8s
     security_opt:
       - no-new-privileges:true
     logging:

@@ -1,4 +1,4 @@
-# Dependências enxutas de produção do backend T.E.I.A (Django + LGPD + WeasyPrint + Drive)
+# Dependências enxutas de produção do backend T.E.I.A (Django + LGPD + Typst + Drive)
 # Pacotes pesados não utilizados (numpy, grpcio, google-genai, google-generativeai, protobuf, virtualenv)
 # foram removidos — IA/Voz, Feed, Revisão e Leitura rápida rodam no teia-rust-gateway!
 

@@ -7,3 +7,6 @@ dist-ssr/
 !.env.example
 !.env.production
 *.log
+*.test.js
+eslint.config.js
+*.md

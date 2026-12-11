@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-import pathlib
 import re
 import uuid
 from typing import Any
@@ -19,26 +17,10 @@ from .softgoals import evaluate_operational_softgoals
 
 BNCC_CODE_RE = re.compile(r"\b((?:EF|EM|EI)\d{2}[A-Z]{2,4}\d{2,3})\b", re.IGNORECASE)
 BNCC_EXACT_RE = re.compile(r"^(?:EF|EM|EI)\d{2}[A-Z]{2,4}\d{2,3}$", re.IGNORECASE)
-DEFAULT_MODEL_PATH = pathlib.Path(__file__).resolve().parent / "default_teia_istar_model.json"
-
-
-def load_default_teia_istar_json() -> dict[str, Any]:
-    if DEFAULT_MODEL_PATH.is_file():
-        return json.loads(DEFAULT_MODEL_PATH.read_text(encoding="utf-8"))
-    return {
-        "actors": [],
-        "orphans": [],
-        "dependencies": [],
-        "links": [],
-        "display": {},
-        "tool": "pistar.2.1.0",
-        "istar": "2.0",
-        "diagram": {"width": 1800, "height": 1200, "name": "T.E.I.A. — iStar 2.0"},
-    }
 
 
 def build_teia_agents() -> dict[str, BaseAgent]:
-    """Instancia os 5 agentes arquiteturais definidos nas Etapas 1 e 2 (Tropos/AUML)."""
+    """Instancia os 5 agentes arquiteturais operacionais do T.E.I.A. (AUML/BDI)."""
     gateway_rust = BaseAgent(
         agent_id="GatewayBNCCAgent",
         group="TEIA_Core",
@@ -46,15 +28,15 @@ def build_teia_agents() -> dict[str, BaseAgent]:
         runtime_layer="Rust (Axum + Tokio + SQLx)",
         goals=[
             "Validar códigos BNCC em RAM (< 1ms)",
-            "Validar modelos iStar 2.0 e envelopes FIPA ACL",
+            "Validar envelopes FIPA ACL e telemetria em tempo real",
             "Garantir quórum atômico e blindagem duplo-cego",
         ],
         services=[
             AgentServiceSpec(
-                name="ValidateBNCC_and_IStar",
-                description="Valida códigos BNCC contra o índice oficial (1.578 habilidades), valida JSON piStar/iStar 2.0 e envelopes FIPA ACL.",
-                protocols=["sd_geracao_plano_bncc", "sd_validacao_istar"],
-                ontologies=["TEIA-BNCC-Ontology", "iStar2-Metamodel-Ontology"],
+                name="ValidateBNCC_and_ACL",
+                description="Valida códigos BNCC contra o índice oficial (1.578 habilidades) e envelopes FIPA ACL.",
+                protocols=["sd_geracao_plano_bncc", "sd_revisao_contract_net"],
+                ontologies=["TEIA-BNCC-Ontology", "TEIA-PeerReview-Ontology"],
             ),
             AgentServiceSpec(
                 name="RecordBlindVote",

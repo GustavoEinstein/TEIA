@@ -253,7 +253,6 @@ async fn main() {
         .route("/api/admin/ranking/action/", post(ranking_admin::admin_ranking_action))
         // Motor Determinístico MAS & Telemetria Real (Superusuário)
         .route("/api/mas/telemetry/", get(mas_validator::mas_telemetry_endpoint))
-        .route("/api/mas/istar/validate/", post(mas_validator::validate_istar_endpoint))
         .route("/api/mas/acl/validate/", post(mas_validator::validate_acl_endpoint))
         .route("/api/mas/bncc/verify/", post(mas_validator::verify_bncc_endpoint))
         // Todas as demais rotas (Auth, Escritas Admin, LGPD, PDF, Backup...) -> Proxy Django transparente

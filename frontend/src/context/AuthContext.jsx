@@ -13,6 +13,8 @@ import api, {
 } from "../services/api"
 
 const AuthContext = createContext(null)
+export const LAST_ACTIVITY_STORAGE_KEY = "teia_last_activity_at"
+export const LOGOUT_BROADCAST_KEY = "teia_logout_event"
 
 /**
  * Armazenamento seguro de tokens:
@@ -90,6 +92,11 @@ export const AuthProvider = ({ children }) => {
     // Atualiza o token de forma SÍNCRONA no api.js antes da próxima requisição
     setInMemoryAccessToken(access)
     setAccessToken(access)
+    try {
+      localStorage.setItem(LAST_ACTIVITY_STORAGE_KEY, String(Date.now()))
+    } catch {
+      // Ignora ambientes sem localStorage
+    }
 
     // Busca dados do usuário já enviando o Bearer token explicitamente
     const userResponse = await api.get("api/user/me/", {
@@ -104,11 +111,16 @@ export const AuthProvider = ({ children }) => {
     return response.data
   }, [])
 
-  const logout = useCallback(async () => {
-    try {
-      await api.post("api/logout/")
-    } catch (e) {
-      console.warn("Erro ao chamar logout no backend:", e)
+  const logout = useCallback(async (options = {}) => {
+    const redirectTo = options.redirectTo || "/"
+    const skipApiCall = Boolean(options.skipApiCall)
+
+    if (!skipApiCall) {
+      try {
+        await api.post("api/logout/")
+      } catch (e) {
+        console.warn("Erro ao chamar logout no backend:", e)
+      }
     }
 
     setInMemoryAccessToken(null)
@@ -116,11 +128,23 @@ export const AuthProvider = ({ children }) => {
     setUser(null)
     clearSessionStorageKeys()
 
+    try {
+      localStorage.removeItem(LAST_ACTIVITY_STORAGE_KEY)
+      if (!skipApiCall) {
+        localStorage.setItem(
+          LOGOUT_BROADCAST_KEY,
+          JSON.stringify({ at: Date.now(), redirectTo }),
+        )
+      }
+    } catch {
+      // Ignora ambientes sem localStorage
+    }
+
     window.dispatchEvent(
       new CustomEvent("authChanged", { detail: { isLoggedIn: false } }),
     )
 
-    window.location.href = "/"
+    window.location.href = redirectTo
   }, [])
 
   const updateUser = useCallback((userData) => {

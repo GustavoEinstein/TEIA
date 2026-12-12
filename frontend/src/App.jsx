@@ -18,6 +18,7 @@ import MainContent from "./components/MainContent"
 import PrivateRoute, { AdminRoute, SuperuserRoute } from "./components/PrivateRoute"
 import CookieConsentBanner from "./components/CookieConsentBanner"
 import ConsentReacceptModal from "./components/ConsentReacceptModal"
+import SessionInactivityGuard from "./components/SessionInactivityGuard"
 
 // --- LAZY LOADING (Code Splitting para reduzir bundle inicial) ---
 const TermosDeUso = lazy(() => import("./pages/TermosDeUso"))
@@ -140,6 +141,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      <SessionInactivityGuard />
       <ConsentReacceptModal />
       <CookieConsentBanner />
     </Router>

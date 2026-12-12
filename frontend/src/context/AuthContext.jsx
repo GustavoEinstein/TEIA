@@ -6,6 +6,8 @@ import React, {
   useEffect,
 } from "react"
 import api, {
+  clearSessionStorageKeys,
+  refreshAccessToken,
   setAccessTokenGetter,
   setInMemoryAccessToken,
 } from "../services/api"
@@ -47,8 +49,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const refreshResponse = await api.post("api/token/refresh/")
-        const newAccess = refreshResponse.data?.access
+        const newAccess = await refreshAccessToken()
 
         if (newAccess) {
           // Atualiza de forma SÍNCRONA antes de chamar /api/user/me/
@@ -113,11 +114,7 @@ export const AuthProvider = ({ children }) => {
     setInMemoryAccessToken(null)
     setAccessToken(null)
     setUser(null)
-    localStorage.removeItem("access_token")
-    localStorage.removeItem("user_name")
-    localStorage.removeItem("user_disciplina")
-    localStorage.removeItem("user_avatar")
-    localStorage.removeItem("is_superuser")
+    clearSessionStorageKeys()
 
     window.dispatchEvent(
       new CustomEvent("authChanged", { detail: { isLoggedIn: false } }),

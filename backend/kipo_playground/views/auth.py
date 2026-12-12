@@ -177,6 +177,54 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
+REFRESH_COOKIE_NAME = 'refresh_token'
+LEGACY_REFRESH_COOKIE_PATH = '/api/token/refresh/'
+
+
+def _get_refresh_cookie_path():
+    return settings.SIMPLE_JWT.get('AUTH_COOKIE_PATH', '/api/')
+
+
+def _get_refresh_cookie_samesite():
+    return 'Lax' if settings.DEBUG else 'Strict'
+
+
+def _set_refresh_cookie(response, token_value):
+    response.set_cookie(
+        REFRESH_COOKIE_NAME,
+        token_value,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite=_get_refresh_cookie_samesite(),
+        path=_get_refresh_cookie_path(),
+        max_age=60 * 60 * 24 * 7,
+    )
+
+
+def _clear_refresh_cookie(response, request=None):
+    # Se a requisição não trouxe o cookie no path atual (/api/), tenta limpar
+    # eventual cookie legado criado antes da migração em /api/token/refresh/.
+    path = _get_refresh_cookie_path()
+    if request is not None and REFRESH_COOKIE_NAME not in request.COOKIES:
+        path = LEGACY_REFRESH_COOKIE_PATH
+    response.delete_cookie(
+        REFRESH_COOKIE_NAME,
+        path=path,
+        samesite=_get_refresh_cookie_samesite(),
+    )
+
+
+def _blacklist_request_refresh_cookie(request):
+    refresh_cookie = request.COOKIES.get(REFRESH_COOKIE_NAME)
+    if refresh_cookie:
+        try:
+            RefreshToken(refresh_cookie).blacklist()
+            return True
+        except Exception:
+            pass
+    return False
+
+
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     authentication_classes = []
@@ -190,15 +238,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         if response.status_code == 200:
             refresh_token = response.data.get('refresh')
             if refresh_token:
-                response.set_cookie(
-                    'refresh_token',
-                    refresh_token,
-                    httponly=True,
-                    secure=not settings.DEBUG,
-                    samesite='Lax' if settings.DEBUG else 'Strict',
-                    path='/api/token/refresh/',
-                    max_age=60 * 60 * 24 * 7
-                )
+                _set_refresh_cookie(response, refresh_token)
                 del response.data['refresh']
 
         return response
@@ -212,47 +252,62 @@ class CookieTokenRefreshView(TokenRefreshView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
-    def post(self, request, *args, **kwargs):
-        refresh_token = request.COOKIES.get('refresh_token')
+    def _extract_candidate_tokens(self, request):
+        """
+        Extrai todos os valores de refresh_token do cabeçalho Cookie (priorizando o mais recente).
+        Garante transição suave caso um navegador ainda possua cookie legado em /api/token/refresh/
+        ao lado do novo cookie em /api/.
+        """
+        candidates = []
+        raw_cookie = request.META.get('HTTP_COOKIE', '')
+        for chunk in raw_cookie.split(';'):
+            if '=' not in chunk:
+                continue
+            k, v = chunk.split('=', 1)
+            if k.strip() == REFRESH_COOKIE_NAME:
+                val = v.strip().strip('"')
+                if val and val not in candidates:
+                    candidates.append(val)
+        # RFC 6265 envia paths mais longos primeiro (/api/token/refresh/ antes de /api/),
+        # então invertemos para testar /api/ primeiro e usar legado apenas como fallback.
+        candidates.reverse()
+        primary = request.COOKIES.get(REFRESH_COOKIE_NAME)
+        if primary and primary not in candidates:
+            candidates.insert(0, primary)
+        return candidates
 
-        if not refresh_token:
+    def post(self, request, *args, **kwargs):
+        candidates = self._extract_candidate_tokens(request)
+
+        if not candidates:
             return Response(
                 {'detail': 'Refresh token não encontrado no cookie.'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
 
-        serializer = self.get_serializer(data={'refresh': refresh_token})
+        last_error = None
+        for refresh_token in candidates:
+            serializer = self.get_serializer(data={'refresh': refresh_token})
+            try:
+                serializer.is_valid(raise_exception=True)
+                data = dict(serializer.validated_data)
+                new_refresh = data.pop('refresh', None)
 
-        try:
-            serializer.is_valid(raise_exception=True)
-            data = dict(serializer.validated_data)
-            new_refresh = data.pop('refresh', None)
+                response = Response(data, status=status.HTTP_200_OK)
 
-            response = Response(data, status=status.HTTP_200_OK)
+                if new_refresh:
+                    _set_refresh_cookie(response, new_refresh)
 
-            if new_refresh:
-                response.set_cookie(
-                    'refresh_token',
-                    new_refresh,
-                    httponly=True,
-                    secure=not settings.DEBUG,
-                    samesite='Lax' if settings.DEBUG else 'Strict',
-                    path='/api/token/refresh/',
-                    max_age=60 * 60 * 24 * 7
-                )
+                return response
+            except TokenError as e:
+                last_error = e
 
-            return response
-        except TokenError as e:
-            response = Response(
-                {'detail': str(e)},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
-            response.delete_cookie(
-                'refresh_token',
-                path='/api/token/refresh/',
-                samesite='Lax' if settings.DEBUG else 'Strict'
-            )
-            return response
+        response = Response(
+            {'detail': str(last_error) if last_error else 'Refresh token inválido.'},
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+        _clear_refresh_cookie(response, request=request)
+        return response
 
 
 @api_view(['GET'])
@@ -631,16 +686,13 @@ def api_freeze_account(request):
     profile.freeze_reason = reason
     profile.save()
 
-    # Fazer logout imediato (invalidar refresh token)
+    # Fazer logout imediato (invalidar refresh token na blacklist + limpar cookie)
+    _blacklist_request_refresh_cookie(request)
     response = Response({
         'mensagem': 'Conta congelada com sucesso. Você será desconectado.',
         'frozen_at': profile.frozen_at.isoformat()
     })
-    response.delete_cookie(
-        'refresh_token',
-        path='/api/token/refresh/',
-        samesite='Lax' if settings.DEBUG else 'Strict'
-    )
+    _clear_refresh_cookie(response, request=request)
     return response
 
 
@@ -699,12 +751,7 @@ def api_delete_my_account(request):
     solicitacao = colocar_conta_em_limbo(user, motivo=deletion_reason)
 
     # Invalidar refresh token do cookie (blacklist) para encerrar sessão com segurança
-    refresh_cookie = request.COOKIES.get('refresh_token')
-    if refresh_cookie:
-        try:
-            RefreshToken(refresh_cookie).blacklist()
-        except Exception:
-            pass
+    _blacklist_request_refresh_cookie(request)
 
     data_fmt = timezone.localtime(solicitacao.expira_em).strftime('%d/%m/%Y')
     response = Response({
@@ -718,11 +765,7 @@ def api_delete_my_account(request):
         'dias_limbo': policy.dias_limbo_exclusao,
         'status': solicitacao.status,
     })
-    response.delete_cookie(
-        'refresh_token',
-        path='/api/token/refresh/',
-        samesite='Lax' if settings.DEBUG else 'Strict'
-    )
+    _clear_refresh_cookie(response, request=request)
     return response
 
 
@@ -981,22 +1024,10 @@ def api_logout(request):
     Endpoint de logout que invalida (blacklist) e limpa o cookie HttpOnly do refresh_token.
     O access_token em memória é limpo pelo frontend.
     """
-    refresh_cookie = request.COOKIES.get('refresh_token')
-    if refresh_cookie:
-        try:
-            RefreshToken(refresh_cookie).blacklist()
-        except Exception:
-            pass
+    _blacklist_request_refresh_cookie(request)
 
     response = Response({'mensagem': 'Logout realizado com sucesso.'})
-
-    # Deletar cookie HttpOnly do refresh_token
-    response.delete_cookie(
-        'refresh_token',
-        path='/api/token/refresh/',
-        samesite='Lax' if settings.DEBUG else 'Strict'
-    )
-
+    _clear_refresh_cookie(response, request=request)
     return response
 
 

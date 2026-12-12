@@ -48,7 +48,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 )
 
-const clearSessionStorageKeys = () => {
+export const clearSessionStorageKeys = () => {
   localStorage.removeItem("access_token")
   localStorage.removeItem("user_name")
   localStorage.removeItem("user_disciplina")
@@ -56,6 +56,46 @@ const clearSessionStorageKeys = () => {
   localStorage.removeItem("user_pontos")
   localStorage.removeItem("user_nivel")
   localStorage.removeItem("is_superuser")
+}
+
+// Single-flight lock para refresh de token: evita race condition com
+// ROTATE_REFRESH_TOKENS + BLACKLIST_AFTER_ROTATION quando múltiplas requisições
+// recebem 401 ao mesmo tempo (ex.: Header disparando /me e /notificacoes juntos).
+let refreshPromise = null
+let isRedirectingToLogin = false
+
+export const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post("api/token/refresh/")
+      .then((refreshResponse) => {
+        const newAccess = refreshResponse.data?.access
+        if (!newAccess) {
+          throw new Error("Token de acesso não retornado na renovação.")
+        }
+        // Atualiza imediatamente em memória antes de liberar requisições na fila
+        setInMemoryAccessToken(newAccess)
+        window.dispatchEvent(
+          new CustomEvent("tokenRefreshed", {
+            detail: { accessToken: newAccess },
+          }),
+        )
+        return newAccess
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
+const redirectToExpiredLogin = () => {
+  setInMemoryAccessToken(null)
+  clearSessionStorageKeys()
+  if (!isRedirectingToLogin) {
+    isRedirectingToLogin = true
+    window.location.href = "/login?expired=true"
+  }
 }
 
 // 2. INTERCEPTOR DE RESPOSTA (Renova token via cookie HttpOnly se expirar)
@@ -69,44 +109,45 @@ api.interceptors.response.use(
       const isPublicAuthPage =
         currentPath === "/" ||
         currentPath.includes("/login") ||
-        currentPath.includes("/register")
-      const isRefreshRequest =
-        originalRequest.url?.includes("api/token/refresh/")
+        currentPath.includes("/register") ||
+        currentPath.includes("/esqueceu-senha") ||
+        currentPath.includes("/redefinir-senha") ||
+        currentPath.includes("/nova-senha")
+      const isAuthLifecycleRequest =
+        originalRequest.url?.includes("api/token/") ||
+        originalRequest.url?.includes("api/logout/")
 
-      if (!isPublicAuthPage && !isRefreshRequest) {
+      if (!isPublicAuthPage && !isAuthLifecycleRequest) {
         const isTokenError =
           error.response.data && error.response.data.code === "token_not_valid"
 
         if (isTokenError && !originalRequest._retry) {
           originalRequest._retry = true
 
+          // Se outro request paralelo acabou de renovar o token enquanto este
+          // ainda estava em voo com o token antigo, reutiliza o token já renovado.
+          const sentAuthHeader = originalRequest.headers?.Authorization
+          if (
+            inMemoryAccessToken &&
+            sentAuthHeader &&
+            sentAuthHeader !== `Bearer ${inMemoryAccessToken}`
+          ) {
+            originalRequest.headers.Authorization = `Bearer ${inMemoryAccessToken}`
+            return api(originalRequest)
+          }
+
           try {
-            const refreshResponse = await api.post("api/token/refresh/")
-            const newAccess = refreshResponse.data.access
-
-            // Atualiza imediatamente em memória antes de refazer a requisição
-            setInMemoryAccessToken(newAccess)
-
-            window.dispatchEvent(
-              new CustomEvent("tokenRefreshed", {
-                detail: { accessToken: newAccess },
-              }),
-            )
-
+            const newAccess = await refreshAccessToken()
             originalRequest.headers.Authorization = `Bearer ${newAccess}`
             return api(originalRequest)
           } catch (refreshError) {
-            setInMemoryAccessToken(null)
-            clearSessionStorageKeys()
-            window.location.href = "/?expired=true"
+            redirectToExpiredLogin()
             return Promise.reject(refreshError)
           }
         }
 
         if (isTokenError) {
-          setInMemoryAccessToken(null)
-          clearSessionStorageKeys()
-          window.location.href = "/?expired=true"
+          redirectToExpiredLogin()
         }
       }
     }

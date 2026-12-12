@@ -278,7 +278,31 @@ class AuthAndResetTokenTests(TestCase):
         self.assertIn('refresh_token', response.cookies)
         refresh_cookie = response.cookies['refresh_token']
         self.assertTrue(refresh_cookie['httponly'])
-        self.assertEqual(refresh_cookie['path'], '/api/token/refresh/')
+        self.assertEqual(refresh_cookie['path'], '/api/')
+
+    def test_logout_blacklists_refresh_cookie(self):
+        """Logout em /api/logout/ deve receber o cookie (path=/api/) e invalidá-lo na blacklist."""
+        # 1. Login obtém access + cookie refresh_token com path=/api/
+        login_res = self.client.post('/api/token/', {
+            'username': 'jwtuser',
+            'password': 'jwtpass123'
+        }, format='json')
+        self.assertEqual(login_res.status_code, 200)
+        access = login_res.data['access']
+        raw_refresh = login_res.cookies['refresh_token'].value
+        self.assertEqual(login_res.cookies['refresh_token']['path'], '/api/')
+
+        # 2. Logout autenticado (APIClient envia cookie compatível com /api/logout/)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
+        logout_res = self.client.post('/api/logout/')
+        self.assertEqual(logout_res.status_code, 200)
+        self.assertEqual(logout_res.cookies['refresh_token']['path'], '/api/')
+
+        # 3. Tentar reutilizar o refresh_token antigo após logout deve falhar (blacklisted)
+        attacker_client = APIClient()
+        attacker_client.cookies['refresh_token'] = raw_refresh
+        refresh_res = attacker_client.post('/api/token/refresh/')
+        self.assertEqual(refresh_res.status_code, 401)
 
     def test_access_token_expiry(self):
         """Access token deve ter lifetime de ~45 min."""

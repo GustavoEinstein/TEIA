@@ -188,7 +188,7 @@ SIMPLE_JWT = {
     'AUTH_COOKIE_HTTP_ONLY': True,
     'AUTH_COOKIE_SECURE': not DEBUG,          # True em produção (HTTPS), False em dev (HTTP)
     'AUTH_COOKIE_SAMESITE': 'Strict' if not DEBUG else 'Lax',  # CSRF protection
-    'AUTH_COOKIE_PATH': '/api/token/refresh/', # Cookie só enviado no endpoint de refresh
+    'AUTH_COOKIE_PATH': '/api/',               # Cookie enviado apenas nas rotas /api/ (refresh, logout, conta)
     'AUTH_COOKIE_DOMAIN': None,                # None = domínio atual
 }
 

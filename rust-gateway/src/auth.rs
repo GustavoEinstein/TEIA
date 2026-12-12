@@ -67,11 +67,23 @@ impl AuthUser {
 pub struct AuthRejection {
     status: StatusCode,
     message: &'static str,
+    code: Option<&'static str>,
 }
 
 impl IntoResponse for AuthRejection {
     fn into_response(self) -> Response {
-        (self.status, Json(json!({ "detail": self.message, "erro": self.message }))).into_response()
+        let body = match self.code {
+            Some(code) => json!({
+                "detail": self.message,
+                "erro": self.message,
+                "code": code,
+            }),
+            None => json!({
+                "detail": self.message,
+                "erro": self.message,
+            }),
+        };
+        (self.status, Json(body)).into_response()
     }
 }
 
@@ -95,6 +107,7 @@ pub async fn load_auth_user_from_token(
         return Err(AuthRejection {
             status: StatusCode::INTERNAL_SERVER_ERROR,
             message: "SECRET_KEY não configurada no gateway.",
+            code: None,
         });
     }
 
@@ -109,6 +122,7 @@ pub async fn load_auth_user_from_token(
     .map_err(|_| AuthRejection {
         status: StatusCode::UNAUTHORIZED,
         message: "Token inválido ou expirado.",
+        code: Some("token_not_valid"),
     })?;
 
     if let Some(ref tt) = decoded.claims.token_type {
@@ -116,6 +130,7 @@ pub async fn load_auth_user_from_token(
             return Err(AuthRejection {
                 status: StatusCode::UNAUTHORIZED,
                 message: "Tipo de token inválido.",
+                code: Some("token_not_valid"),
             });
         }
     }
@@ -144,11 +159,13 @@ pub async fn load_auth_user_from_token(
     .map_err(|_| AuthRejection {
         status: StatusCode::INTERNAL_SERVER_ERROR,
         message: "Erro ao consultar usuário.",
+        code: None,
     })?;
 
     let row = row.ok_or(AuthRejection {
         status: StatusCode::UNAUTHORIZED,
         message: "Usuário não encontrado.",
+        code: Some("user_not_found"),
     })?;
 
     let is_active: bool = row.try_get("is_active").unwrap_or(false);
@@ -157,6 +174,7 @@ pub async fn load_auth_user_from_token(
         return Err(AuthRejection {
             status: StatusCode::UNAUTHORIZED,
             message: "Conta inativa ou em processo de exclusão.",
+            code: Some("user_inactive"),
         });
     }
 
@@ -202,6 +220,7 @@ where
         let token = extract_bearer_token(parts).ok_or(AuthRejection {
             status: StatusCode::UNAUTHORIZED,
             message: "Credenciais de autenticação não fornecidas.",
+            code: None,
         })?;
         load_auth_user_from_token(&app_state, token).await
     }
@@ -222,7 +241,8 @@ where
         if !user.is_superuser {
             return Err(AuthRejection {
                 status: StatusCode::FORBIDDEN,
-                message: "A catalogação por voz está liberada apenas para superusuários durante a fase de testes.",
+                message: "Acesso restrito a superusuários.",
+                code: None,
             });
         }
         Ok(SuperuserAuth(user))

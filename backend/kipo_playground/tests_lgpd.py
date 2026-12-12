@@ -354,25 +354,45 @@ class LGPDLimboAndAnonymizationTests(TestCase):
         from django.test import override_settings
 
         from kipo_playground.management.commands.backup_db import (
+            BACKUP_AES256GCM_MAGIC,
             Command as BackupCmd,
+            decrypt_file_auto,
             decrypt_file_fernet,
+            encrypt_file_aes256,
             encrypt_file_fernet,
         )
 
-        # 1. Testa criptografia e descriptografia Fernet (AES)
+        # 1. Testa criptografia e descriptografia AES-256-GCM (PQC) + detecção de adulteração
         key = Fernet.generate_key().decode('utf-8')
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             sample = tmp / 'dados.txt'
             sample.write_bytes(b'conteudo-sensivel-teia-lgpd')
-            enc = encrypt_file_fernet(sample, key)
+            enc = encrypt_file_aes256(sample, key)
             self.assertFalse(sample.exists())
             self.assertTrue(enc.exists())
-            self.assertNotIn(b'conteudo-sensivel', enc.read_bytes())
+            enc_bytes = enc.read_bytes()
+            self.assertTrue(enc_bytes.startswith(BACKUP_AES256GCM_MAGIC))
+            self.assertNotIn(b'conteudo-sensivel', enc_bytes)
 
             restored = tmp / 'restored.txt'
-            decrypt_file_fernet(enc, key, restored)
+            decrypt_file_auto(enc, key, restored)
             self.assertEqual(restored.read_bytes(), b'conteudo-sensivel-teia-lgpd')
+
+            # Adulteração de 1 byte deve falhar na autenticação GCM
+            tampered = tmp / 'tampered.enc'
+            tampered_bytes = bytearray(enc_bytes)
+            tampered_bytes[-1] ^= 0xFF
+            tampered.write_bytes(bytes(tampered_bytes))
+            with self.assertRaises(Exception):
+                decrypt_file_auto(tampered, key, tmp / 'tampered_out.txt')
+
+            # 1b. Retrocompatibilidade: backups antigos criptografados com Fernet (AES-128) continuam restauráveis
+            legacy_enc = tmp / 'legacy_backup.sqlite3.gz.enc'
+            legacy_enc.write_bytes(Fernet(key.encode('utf-8')).encrypt(b'backup-antigo-fernet'))
+            legacy_out = tmp / 'legacy_out.bin'
+            decrypt_file_fernet(legacy_enc, key, legacy_out)
+            self.assertEqual(legacy_out.read_bytes(), b'backup-antigo-fernet')
 
             # 2. Testa backup SQLite online + criptografia + upload automático (Drive mockado) + test-restore
             fake_db = tmp / 'test_source.sqlite3'

@@ -37,7 +37,9 @@ class ResilientSMTPEmailBackend(DjangoEmailBackend):
         return super().send_messages(email_messages)
 
     def _build_ssl_context(self):
-        return ssl.create_default_context(cafile=certifi.where())
+        ctx = ssl.create_default_context(cafile=certifi.where())
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        return ctx
 
     def _open_direct(self, host, port, use_tls, use_ssl, timeout):
         ssl_context = self._build_ssl_context()

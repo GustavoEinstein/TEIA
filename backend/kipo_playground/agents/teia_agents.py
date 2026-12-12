@@ -167,7 +167,7 @@ def build_teia_agents() -> dict[str, BaseAgent]:
             "N6: Práticas aprovadas de contas excluídas são anonimizadas irreversivelmente; rascunhos são eliminados.",
         ],
         perceived_events=["AccountDeletionRequested", "LimboQuarantineExpired (timer 30d)"],
-        initial_beliefs={"limbo_days": 30, "encryption": "AES-Fernet"},
+        initial_beliefs={"limbo_days": 30, "encryption": "AES-256-GCM"},
     )
 
     return {

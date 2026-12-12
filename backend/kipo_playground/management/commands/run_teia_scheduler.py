@@ -109,7 +109,10 @@ def _check_system_health() -> tuple[list[str], dict]:
     for url in health_urls:
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'TEIA-HealthMonitor/1.0'})
-            ctx = ssl.create_default_context(cafile=certifi.where()) if url.startswith('https://') else None
+            ctx = None
+            if url.startswith('https://'):
+                ctx = ssl.create_default_context(cafile=certifi.where())
+                ctx.minimum_version = ssl.TLSVersion.TLSv1_2
             with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
                 data = json.loads(resp.read().decode('utf-8'))
                 if resp.status == 200 and data.get('status') == 'healthy':

@@ -153,6 +153,40 @@ services:
       - no-new-privileges:true
     command: ["python", "manage.py", "run_teia_scheduler"]
 
+  # Edge Reverse Proxy com Criptografia Pós-Quântica (TLS 1.3 + X25519MLKEM768 / OpenSSL 3.5+)
+  # Ativado com: sudo bash edge-proxy/ativar-pqc.sh (ou docker compose --profile edge-pqc up -d teia-edge-proxy)
+  teia-edge-proxy:
+    image: nginx:alpine
+    profiles:
+      - edge-pqc
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./edge-proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+      - ./media_files:/usr/share/nginx/teia_media:ro
+      - ./backend/static_files:/usr/share/nginx/teia_static:ro
+    depends_on:
+      teia-frontend:
+        condition: service_healthy
+      teia-rust-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
+
 volumes:
   dados_db:
     driver: local

@@ -49,29 +49,88 @@ except ImportError:
     PG_AVAILABLE = False
 
 
-def encrypt_file_fernet(filepath: Path, key: str) -> Path:
-    """Criptografa arquivo usando Fernet (AES-128-CBC + HMAC-SHA256) e remove o arquivo em texto claro."""
-    from cryptography.fernet import Fernet
+BACKUP_AES256GCM_MAGIC = b'TEIA256\x01'
+BACKUP_AES256GCM_SALT_LEN = 16
+BACKUP_AES256GCM_NONCE_LEN = 12
+BACKUP_AES256GCM_INFO = b'teia-backup-aes256gcm-v1'
 
-    fernet = Fernet(key.encode('utf-8') if isinstance(key, str) else key)
-    encrypted_path = Path(f"{filepath}.enc")
+
+def _derive_aes256_key(key: str, salt: bytes) -> bytes:
+    """Deriva chave de 256 bits via HKDF-SHA256 (128 bits efetivos pós-quânticos sob Grover)."""
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+    key_bytes = key.encode('utf-8') if isinstance(key, str) else key
+    hkdf = HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        info=BACKUP_AES256GCM_INFO,
+    )
+    return hkdf.derive(key_bytes)
+
+
+def encrypt_file_aes256(filepath: Path, key: str) -> Path:
+    """
+    Criptografa arquivo usando AES-256-GCM + HKDF-SHA256 (padrão simétrico pós-quântico NIST)
+    e remove o arquivo em texto claro.
+    Formato: MAGIC (8B) || SALT (16B) || NONCE (12B) || CIPHERTEXT+TAG.
+    """
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    salt = os.urandom(BACKUP_AES256GCM_SALT_LEN)
+    nonce = os.urandom(BACKUP_AES256GCM_NONCE_LEN)
+    aes_key = _derive_aes256_key(key, salt)
+    aad = BACKUP_AES256GCM_MAGIC + salt
+
     raw_bytes = filepath.read_bytes()
-    encrypted_bytes = fernet.encrypt(raw_bytes)
-    encrypted_path.write_bytes(encrypted_bytes)
+    ciphertext = AESGCM(aes_key).encrypt(nonce, raw_bytes, aad)
+
+    encrypted_path = Path(f"{filepath}.enc")
+    encrypted_path.write_bytes(BACKUP_AES256GCM_MAGIC + salt + nonce + ciphertext)
     filepath.unlink(missing_ok=True)
     return encrypted_path
 
 
-def decrypt_file_fernet(filepath: Path, key: str, target_path: Path) -> Path:
-    """Descriptografa arquivo .enc usando Fernet para target_path."""
-    from cryptography.fernet import Fernet
-
+def decrypt_file_auto(filepath: Path, key: str, target_path: Path) -> Path:
+    """
+    Descriptografa arquivo .enc automaticamente:
+    - Formato novo (prefixo TEIA256\\x01): AES-256-GCM + HKDF-SHA256.
+    - Formato legado (sem prefixo): Fernet (AES-128-CBC + HMAC-SHA256), garantindo
+      100% de retrocompatibilidade com backups antigos já armazenados no Google Drive.
+    """
     if not key:
         raise CommandError('Arquivo criptografado (.enc), mas BACKUP_ENCRYPTION_KEY não está definida no .env.')
-    fernet = Fernet(key.encode('utf-8') if isinstance(key, str) else key)
-    decrypted_bytes = fernet.decrypt(filepath.read_bytes())
+
+    raw = filepath.read_bytes()
+    if raw.startswith(BACKUP_AES256GCM_MAGIC):
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+        header_len = len(BACKUP_AES256GCM_MAGIC)
+        salt_end = header_len + BACKUP_AES256GCM_SALT_LEN
+        nonce_end = salt_end + BACKUP_AES256GCM_NONCE_LEN
+        if len(raw) <= nonce_end + 16:
+            raise CommandError('Arquivo de backup AES-256-GCM corrompido ou truncado.')
+
+        salt = raw[header_len:salt_end]
+        nonce = raw[salt_end:nonce_end]
+        ciphertext = raw[nonce_end:]
+        aes_key = _derive_aes256_key(key, salt)
+        aad = BACKUP_AES256GCM_MAGIC + salt
+        decrypted_bytes = AESGCM(aes_key).decrypt(nonce, ciphertext, aad)
+    else:
+        from cryptography.fernet import Fernet
+
+        fernet = Fernet(key.encode('utf-8') if isinstance(key, str) else key)
+        decrypted_bytes = fernet.decrypt(raw)
+
     target_path.write_bytes(decrypted_bytes)
     return target_path
+
+
+# Aliases preservados para retrocompatibilidade com scripts/testes existentes
+encrypt_file_fernet = encrypt_file_aes256
+decrypt_file_fernet = decrypt_file_auto
 
 
 class Command(BaseCommand):
@@ -247,6 +306,7 @@ class Command(BaseCommand):
             'engine': self.engine,
             'database': str(self.db_config.get('NAME')),
             'encrypted': encrypted,
+            'encryption_algorithm': 'AES-256-GCM (HKDF-SHA256)' if encrypted else None,
             'files': [],
             'total_size': 0,
         }
@@ -298,7 +358,7 @@ class Command(BaseCommand):
         self.stdout.write(f'Destino local: {output_dir}')
         self.stdout.write(f'Pasta Drive: {" / ".join(drive_path_parts)}')
         self.stdout.write(f'Tipo: {"DB apenas" if db_only else "Mídia apenas" if media_only else "Completo (DB + Mídia)"}')
-        self.stdout.write(f'Criptografia (AES/Fernet): {"Ativa" if should_encrypt else "Desativada"}')
+        self.stdout.write(f'Criptografia (AES-256-GCM / PQC): {"Ativa" if should_encrypt else "Desativada"}')
 
         # 1. Banco de Dados
         if not media_only:
@@ -446,7 +506,7 @@ class Command(BaseCommand):
             dt = backup['datetime'][:19].replace('T', ' ')
             size_mb = backup['total_size'] / 1024 / 1024
             drive_tag = '☁️ Drive OK' if backup.get('drive_uploaded') else '💾 Local'
-            enc_tag = '🔒 AES' if backup.get('encrypted') else ''
+            enc_tag = '🔒 AES-256' if backup.get('encrypted') else ''
             self.stdout.write(f'  {i}. [{backup["type"].upper()}] {dt} — {size_mb:.2f} MB — {drive_tag} {enc_tag}')
             for f in backup['files']:
                 fp = self.backup_root / f

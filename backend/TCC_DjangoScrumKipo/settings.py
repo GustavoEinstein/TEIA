@@ -108,6 +108,15 @@ else:
             'NAME': Path(_sqlite_path) if _sqlite_path else (BASE_DIR / 'db.sqlite3'),
             'OPTIONS': {
                 'timeout': 30,
+                'transaction_mode': 'IMMEDIATE',
+                'init_command': (
+                    'PRAGMA journal_mode=WAL;'
+                    'PRAGMA synchronous=NORMAL;'
+                    'PRAGMA busy_timeout=15000;'
+                    'PRAGMA temp_store=MEMORY;'
+                    'PRAGMA cache_size=-16000;'
+                    'PRAGMA mmap_size=67108864;'
+                ),
             },
         }
     }

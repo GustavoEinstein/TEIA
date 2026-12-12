@@ -227,6 +227,17 @@ class Command(BaseCommand):
                 self.stderr.write(f'Erro cleanup_old_logs: {exc}')
                 errors.append(f'Limpeza de logs: {exc}')
 
+            # Otimização leve e não bloqueante do SQLite (índices + checkpoint WAL passivo)
+            try:
+                from django.db import connection
+                if connection.vendor == 'sqlite':
+                    with connection.cursor() as cursor:
+                        cursor.execute('PRAGMA optimize;')
+                        cursor.execute('PRAGMA wal_checkpoint(PASSIVE);')
+                    self.stdout.write('  ⚡ SQLite otimizado (PRAGMA optimize + wal_checkpoint PASSIVE).')
+            except Exception as exc:
+                logger.warning(f'Falha na otimização periódica do SQLite: {exc}')
+
         try:
             backup_res = run_backup_programmatic(
                 db_only=False,
